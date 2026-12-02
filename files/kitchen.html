@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kitchen | YO CHINA</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script src="config.js"></script></head><body>
 <div id=login></div>
-<div id=app hidden><header><b>Kitchen</b><button class=alt onclick="logout()">Logout</button></header><main><div id=calls></div><div id=list class=grid></div></main></div>
+<div id=app hidden><header><b>Kitchen <small>v2 GST</small></b><button class=alt onclick="logout()">Logout</button></header><main><div id=calls></div><div id=list class=grid></div></main></div>
 <script>
 function beep(){try{const c=new AudioContext(),o=c.createOscillator();o.connect(c.destination);o.frequency.value=880;o.start();setTimeout(()=>o.stop(),400)}catch(e){}}
 staffPage(['kitchen','admin','owner'],()=>{load();

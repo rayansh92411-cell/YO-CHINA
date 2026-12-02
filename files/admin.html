@@ -70,7 +70,7 @@
       <div class="stat"><div class="label">AVERAGE ORDER VALUE</div><strong id="averageOrder">₹0</strong><small>Across fetched orders</small></div>
       <div class="stat"><div class="label">CANCELLED ORDERS</div><strong id="cancelledCount">0</strong><small>Marked cancelled</small></div>
     </div>
-    <div class="panel"><div class="panel-head"><h2>Sales summary</h2><button class="btn secondary small" id="exportCsv">Export orders CSV</button></div><div class="table-wrap"><table><thead><tr><th>DATE</th><th>ORDERS</th><th>SALES</th></tr></thead><tbody id="salesBody"></tbody></table></div></div>
+    <div class="panel"><div class="panel-head"><h2>Sales summary</h2><button class="btn secondary small" id="exportCsv">Export orders CSV</button><button class="btn small" id="exportXls" style="margin-left:6px">📊 Excel (CA)</button></div><div class="table-wrap"><table><thead><tr><th>DATE</th><th>ORDERS</th><th>SALES</th></tr></thead><tbody id="salesBody"></tbody></table></div></div>
     <div class="panel"><div class="panel-head"><h2>Best-selling dishes</h2></div><div class="table-wrap"><table><thead><tr><th>DISH</th><th>QUANTITY SOLD</th></tr></thead><tbody id="bestSellers"></tbody></table></div></div>
   </section>
 <section id="staff" class="section"><div class="panel"><div class="panel-head"><h2>Staff</h2></div>
@@ -190,7 +190,26 @@ $('signOutBtn').onclick=async()=>{await db.auth.signOut();currentUser=null;showL
 $('refreshBtn').onclick=refreshAll;$('mobileMenu').onclick=()=>$('sidebar').classList.toggle('open');
 $('addItemBtn').onclick=$('quickAdd').onclick=()=>openItem();$('cancelItem').onclick=()=>$('itemModal').classList.remove('show');$('itemForm').addEventListener('submit',saveItem);
 $('closeOrder').onclick=()=>$('orderModal').classList.remove('show');$('orderSearch').oninput=renderOrders;$('orderStatus').onchange=renderOrders;$('orderDate').onchange=renderOrders;
-$('menuSearch').oninput=renderMenu;$('menuCategory').onchange=renderMenu;$('menuAvailability').onchange=renderMenu;$('exportCsv').onclick=exportCsv;
+function loadXLSX(){return window.XLSX?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=()=>no(new Error('Excel library load nahi hui, internet check karein'));document.head.append(s)})}
+async function excelAdmin(){try{
+ const m=prompt('Kaunsa mahina? (jaise 2026-12). Sab orders ke liye khali chhodein','');if(m===null)return;
+ const mm=m.trim();if(mm&&!/^\d{4}-\d{2}$/.test(mm))return alert('Format galat hai. Aise likhein: 2026-12');
+ await loadXLSX();
+ const r2=n=>Math.round(n*100)/100,p2=n=>String(n).padStart(2,'0');
+ const X=orders.map(o=>{const d=new Date(o.created_at),a=Number(o.amount)||0,g=Math.round(a*2.5)/100;return{o,d,a,g,t:r2(a+g*2),ym:d.getFullYear()+'-'+p2(d.getMonth()+1),key:d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}}).filter(x=>!mm||x.ym===mm).sort((a,b)=>a.d-b.d);
+ const rows=[['Order ID','Date','Time','Table','Customer Name','Mobile','Payment','Status','Subtotal','SGST 2.5%','CGST 2.5%','Total (with GST)'],...X.map(x=>[x.o.id,x.d.toLocaleDateString('en-GB'),x.d.toLocaleTimeString('en-GB'),x.o.table_number,x.o.customer_name||'',String(x.o.whatsapp||''),x.o.payment_method||'',x.o.status,x.a,x.g,x.g,x.t])];
+ const done=X.filter(x=>x.o.status==='COMPLETED'),sum=(arr,f)=>r2(arr.reduce((s,x)=>s+f(x),0));
+ const S=[['YO CHINA - Sales Summary (sirf COMPLETED orders)'],['Period',mm||'Sab orders'],[],['Orders',done.length],['Subtotal',sum(done,x=>x.a)],['SGST 2.5%',sum(done,x=>x.g)],['CGST 2.5%',sum(done,x=>x.g)],['Total (with GST)',sum(done,x=>x.t)],[],['Payment Method','Orders','Subtotal','SGST','CGST','Total']];
+ const grp=(arr,k)=>{const g={};arr.forEach(x=>{const v=k(x);(g[v]=g[v]||[]).push(x)});return g};
+ const pm=grp(done,x=>x.o.payment_method||'-');Object.keys(pm).forEach(k=>S.push([k,pm[k].length,sum(pm[k],x=>x.a),sum(pm[k],x=>x.g),sum(pm[k],x=>x.g),sum(pm[k],x=>x.t)]));
+ S.push([],['Date','Orders','Subtotal','SGST','CGST','Total']);
+ const dy=grp(done,x=>x.key);Object.keys(dy).sort().forEach(k=>S.push([k.split('-').reverse().join('/'),dy[k].length,sum(dy[k],x=>x.a),sum(dy[k],x=>x.g),sum(dy[k],x=>x.g),sum(dy[k],x=>x.t)]));
+ const wb=XLSX.utils.book_new(),w1=XLSX.utils.aoa_to_sheet(S),w2=XLSX.utils.aoa_to_sheet(rows);
+ w1['!cols']=[{wch:30},{wch:14},{wch:14},{wch:12},{wch:12},{wch:16}];w2['!cols']=[10,12,10,7,20,14,12,12,11,11,11,15].map(w=>({wch:w}));
+ XLSX.utils.book_append_sheet(wb,w1,'Summary');XLSX.utils.book_append_sheet(wb,w2,'Orders');
+ XLSX.writeFile(wb,'yo-china-report-'+(mm||'all')+'.xlsx');
+}catch(e){notice(e.message||'Excel error')}}
+$('menuSearch').oninput=renderMenu;$('menuCategory').onchange=renderMenu;$('menuAvailability').onchange=renderMenu;$('exportCsv').onclick=exportCsv;$('exportXls').onclick=excelAdmin;
 $('itemImageUrl').oninput=()=>{$('imagePreview').src=$('itemImageUrl').value};$('itemImageFile').onchange=e=>{let f=e.target.files[0];if(f)$('imagePreview').src=URL.createObjectURL(f)};
 (async()=>{if(!db){$('loginError').textContent='Supabase library failed to load.';return}try{let {data:{session}}=await db.auth.getSession();if(session&&await gate(session.user)){currentUser=session.user;showApp()}else showLogin();db.auth.onAuthStateChange((_event,session)=>{if(session&&$('appView').classList.contains('hidden')){setTimeout(async()=>{if(await gate(session.user)){currentUser=session.user;showApp()}},0)}else if(!session)showLogin()})}catch(e){showLogin()}})();
 
