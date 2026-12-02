@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#7f1717">
+<title>YO CHINA — Admin Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+:root{--red:#8b1e24;--deep:#641419;--gold:#c6a15b;--ink:#211d1b;--muted:#77716c;--bg:#f7f4ef;--paper:#fff;--line:#e9e2da;--green:#28734e;--shadow:0 12px 34px rgba(40,24,18,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}.hidden{display:none!important}.login-wrap{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 80% 15%,#e9d6bd,transparent 34%),linear-gradient(135deg,#211d1b,#641419)}.login-card{width:min(420px,100%);background:#fff;border-radius:22px;padding:32px;box-shadow:0 25px 80px #0004}.logo{display:flex;align-items:center;gap:12px;margin-bottom:28px}.logo-mark{width:46px;height:46px;border-radius:14px;background:var(--red);color:#fff;display:grid;place-items:center;font:26px Georgia}.logo strong{letter-spacing:.16em;font-size:15px}.logo small{display:block;color:var(--muted);font-size:10px;letter-spacing:.2em;margin-top:4px}.login-card h1{font:500 30px Georgia;margin:0 0 8px}.muted{color:var(--muted)}.login-card p{font-size:13px;line-height:1.6;margin:0 0 22px}.field{display:grid;gap:7px;margin:13px 0}.field label{font-size:11px;font-weight:750;color:#514a45}.field input,.field select,.field textarea,.toolbar input,.toolbar select{width:100%;border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff;outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--gold)}.btn{border:0;border-radius:10px;background:var(--red);color:white;padding:11px 16px;font-size:12px;font-weight:750}.btn:hover{background:#a52a31}.btn:disabled{opacity:.55;cursor:wait}.btn.secondary{background:#f2ece5;color:var(--ink)}.btn.dark{background:var(--ink)}.btn.danger{background:#a32b2b}.btn.small{padding:8px 11px}.app{min-height:100vh}.sidebar{position:fixed;inset:0 auto 0 0;width:245px;background:#211d1b;color:#fff;padding:24px 17px;display:flex;flex-direction:column;z-index:5}.sidebar .logo{padding:0 8px;margin-bottom:34px}.sidebar .logo-mark{background:var(--red)}.sidebar .logo small{color:#bdb1a7}.nav-label{font-size:9px;color:#a99b90;letter-spacing:.2em;padding:0 12px;margin:10px 0}.nav-btn{width:100%;border:0;background:transparent;color:#d8cec6;text-align:left;padding:13px 12px;border-radius:10px;font-size:12px;margin:2px 0}.nav-btn.active,.nav-btn:hover{background:#3b302c;color:#fff}.nav-btn span{display:inline-block;width:25px}.side-bottom{margin-top:auto}.main{margin-left:245px;padding:26px 30px;max-width:1600px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:25px}.topbar h1{font:500 30px Georgia;margin:0}.topbar p{font-size:12px;color:var(--muted);margin:6px 0 0}.top-actions{display:flex;gap:9px;align-items:center}.status-dot{width:8px;height:8px;border-radius:50%;background:#b7a99d;display:inline-block;margin-right:6px}.status-dot.ok{background:#3d9a68}.status-text{font-size:11px;color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:20px}.stat{background:var(--paper);border:1px solid var(--line);border-radius:15px;padding:18px;box-shadow:var(--shadow)}.stat .label{font-size:11px;color:var(--muted)}.stat strong{display:block;font:500 27px Georgia;margin:10px 0 4px}.stat small{font-size:10px;color:var(--muted)}.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:20px;box-shadow:var(--shadow);margin-bottom:18px}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.panel-head h2{font:500 21px Georgia;margin:0}.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}.toolbar input{max-width:260px}.toolbar select{max-width:180px}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:700px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #f0ebe5;font-size:11px;vertical-align:middle}th{color:var(--muted);font-weight:750;background:#fcfaf7}td strong{font-size:12px}.pill{display:inline-block;border-radius:30px;padding:5px 9px;font-size:9px;font-weight:800;background:#f3eee8;color:#66584c}.pill.green{background:#e7f4eb;color:#28734e}.pill.red{background:#fae9e7;color:#a32b2b}.pill.gold{background:#f8f0dc;color:#8b6723}.actions{display:flex;gap:6px;flex-wrap:wrap}.thumb{width:42px;height:42px;object-fit:cover;border-radius:9px;background:#f2ece5}.empty{padding:35px;text-align:center;color:var(--muted);font-size:12px}.section{display:none}.section.active{display:block}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.form-grid .wide{grid-column:1/-1}.modal{position:fixed;inset:0;background:#17110f88;z-index:20;display:none;place-items:center;padding:18px}.modal.show{display:grid}.modal-card{background:#fff;border-radius:18px;padding:23px;width:min(620px,100%);max-height:92vh;overflow:auto}.modal-card h2{font:500 25px Georgia;margin:0 0 8px}.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}.preview{width:74px;height:74px;object-fit:cover;border-radius:12px;background:#f2ece5}.notice{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);background:#211d1b;color:white;padding:12px 18px;border-radius:30px;font-size:12px;opacity:0;transition:.2s;z-index:40;max-width:90%;text-align:center}.notice.show{opacity:1;transform:translate(-50%,0)}.mobile-menu{display:none}
+@media(max-width:900px){.sidebar{width:205px}.main{margin-left:205px;padding:22px}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:650px){.sidebar{width:0;padding:0;overflow:hidden;transition:.2s}.sidebar.open{width:245px;padding:20px 15px}.main{margin-left:0;padding:17px}.mobile-menu{display:inline-block}.topbar h1{font-size:24px}.topbar{align-items:flex-start}.top-actions .status-text{display:none}.stats{gap:9px}.stat{padding:14px}.stat strong{font-size:23px}.panel{padding:14px}.form-grid{grid-template-columns:1fr}.form-grid .wide{grid-column:auto}}
+</style>
+</head>
+<body>
+<div id="loginView" class="login-wrap">
+  <form id="loginForm" class="login-card">
+    <div class="logo"><div class="logo-mark">中</div><div><strong>YO CHINA</strong><small>RESTAURANT ADMIN</small></div></div>
+    <h1>Welcome back</h1><p class="muted">Sign in with your authorized Supabase admin account to manage your restaurant.</p>
+    <div class="field"><label>EMAIL ADDRESS</label><input id="email" type="email" autocomplete="username" required placeholder="admin@example.com"></div>
+    <div class="field"><label>PASSWORD</label><input id="password" type="password" autocomplete="current-password" required placeholder="Your password"></div>
+    <button class="btn" style="width:100%;margin-top:10px" id="loginBtn">Sign in to dashboard</button>
+    <p id="loginError" style="color:#a32b2b;margin-top:14px"></p>
+    <p class="muted" style="font-size:10px;margin:10px 0 0">Admin access is controlled by Supabase Auth and database Row Level Security.</p>
+  </form>
+</div>
+<div id="appView" class="app hidden">
+<aside class="sidebar" id="sidebar">
+  <div class="logo"><div class="logo-mark">中</div><div><strong>YO CHINA</strong><small>ADMIN CONSOLE</small></div></div>
+  <div class="nav-label">WORKSPACE</div>
+  <button class="nav-btn active" data-page="overview"><span>▦</span>Overview</button>
+  <button class="nav-btn" data-page="orders"><span>▤</span>Orders</button>
+  <button class="nav-btn" data-page="menu"><span>♨</span>Menu management</button>
+  <button class="nav-btn" data-page="reports"><span>▥</span>Sales & reports</button>
+  <button class="nav-btn" data-page="offers"><span>🎁</span>Offers & rates</button>
+  <button class="nav-btn" data-page="staff"><span>☺</span>Staff</button>
+  <button class="nav-btn" data-page="settings"><span>⚙</span>Settings</button>
+  <button class="nav-btn" onclick="location.href='crm.html'"><span>☎</span>Customers (CRM)</button>
+  <div class="side-bottom"><div class="nav-label">ACCOUNT</div><button class="nav-btn" id="signOutBtn"><span>↪</span>Sign out</button></div>
+</aside>
+<main class="main">
+  <header class="topbar"><div style="display:flex;gap:12px;align-items:flex-start"><button class="btn secondary mobile-menu" id="mobileMenu">☰</button><div><h1 id="pageTitle">Dashboard overview</h1><p id="todayLabel">YO CHINA · Restaurant operations</p></div></div><div class="top-actions"><span class="status-text"><i class="status-dot" id="dbDot"></i><span id="dbStatus">Connecting</span></span><button class="btn secondary small" id="refreshBtn">↻ Refresh</button></div></header>
+  <section id="overview" class="section active">
+    <div class="stats">
+      <div class="stat"><div class="label">TODAY'S SALES</div><strong id="todaySales">₹0</strong><small>Based on orders created today</small></div>
+      <div class="stat"><div class="label">TOTAL ORDERS</div><strong id="totalOrders">0</strong><small>Orders found in database</small></div>
+      <div class="stat"><div class="label">PENDING ORDERS</div><strong id="pendingOrders">0</strong><small>Awaiting action</small></div>
+      <div class="stat"><div class="label">MENU ITEMS</div><strong id="menuCount">0</strong><small id="availableCount">0 available</small></div>
+    </div>
+    <div class="panel"><div class="panel-head"><h2>Recent orders</h2><button class="btn secondary small" data-goto="orders">View all</button></div><div class="table-wrap"><table><thead><tr><th>ORDER</th><th>TABLE</th><th>CUSTOMER</th><th>AMOUNT</th><th>STATUS</th><th>TIME</th></tr></thead><tbody id="recentOrders"></tbody></table></div></div>
+    <div class="panel"><div class="panel-head"><h2>Quick actions</h2></div><div class="actions"><button class="btn" id="quickAdd">＋ Add menu item</button><button class="btn secondary" data-goto="orders">Manage orders</button><button class="btn secondary" data-goto="reports">View reports</button></div></div>
+  </section>
+  <section id="orders" class="section">
+    <div class="panel"><div class="panel-head"><h2>Order management</h2><span class="muted" style="font-size:11px">Live data from Supabase</span></div>
+      <div class="toolbar"><input id="orderSearch" placeholder="Search order, table or customer"><select id="orderStatus"><option value="">All statuses</option><option>NEW</option><option>ACCEPTED</option><option>PREPARING</option><option>READY</option><option>COMPLETED</option><option>CANCELLED</option></select><input id="orderDate" type="date"></div>
+      <div class="table-wrap"><table><thead><tr><th>ORDER ID</th><th>TABLE</th><th>CUSTOMER</th><th>ITEMS</th><th>AMOUNT</th><th>STATUS</th><th>UPDATE</th><th>DETAILS</th></tr></thead><tbody id="ordersBody"></tbody></table></div>
+    </div>
+  </section>
+  <section id="menu" class="section">
+    <div class="panel"><div class="panel-head"><h2>Menu items</h2><button class="btn" id="addItemBtn">＋ Add item</button></div>
+      <div class="toolbar"><input id="menuSearch" placeholder="Search dish or category"><select id="menuCategory"><option value="">All categories</option></select><select id="menuAvailability"><option value="">All availability</option><option value="true">Available</option><option value="false">Unavailable</option></select></div>
+      <div class="table-wrap"><table><thead><tr><th>PHOTO</th><th>ITEM</th><th>CATEGORY</th><th>TYPE</th><th>PRICE</th><th>AVAILABILITY</th><th>ACTIONS</th></tr></thead><tbody id="menuBody"></tbody></table></div>
+    </div>
+  </section>
+  <section id="reports" class="section">
+    <div class="stats">
+      <div class="stat"><div class="label">ALL-TIME REVENUE</div><strong id="allRevenue">₹0</strong><small>Sum of recorded order amounts</small></div>
+      <div class="stat"><div class="label">COMPLETED ORDERS</div><strong id="completedCount">0</strong><small>Marked completed</small></div>
+      <div class="stat"><div class="label">AVERAGE ORDER VALUE</div><strong id="averageOrder">₹0</strong><small>Across fetched orders</small></div>
+      <div class="stat"><div class="label">CANCELLED ORDERS</div><strong id="cancelledCount">0</strong><small>Marked cancelled</small></div>
+    </div>
+    <div class="panel"><div class="panel-head"><h2>Sales summary</h2><button class="btn secondary small" id="exportCsv">Export orders CSV</button></div><div class="table-wrap"><table><thead><tr><th>DATE</th><th>ORDERS</th><th>SALES</th></tr></thead><tbody id="salesBody"></tbody></table></div></div>
+    <div class="panel"><div class="panel-head"><h2>Best-selling dishes</h2></div><div class="table-wrap"><table><thead><tr><th>DISH</th><th>QUANTITY SOLD</th></tr></thead><tbody id="bestSellers"></tbody></table></div></div>
+  </section>
+<section id="staff" class="section"><div class="panel"><div class="panel-head"><h2>Staff</h2></div>
+<div class="toolbar"><input id="stEmail" type="email" placeholder="Staff ka email"><input id="stName" placeholder="Naam"><select id="stRole"></select><button class="btn" id="stAdd">＋ Staff jodein</button></div>
+<p class="muted" style="font-size:11px;padding:0 16px">Staff ko apne email se kitchen.html par Sign up karna hoga.</p>
+<div class="table-wrap"><table><thead><tr><th>NAME</th><th>EMAIL</th><th>ROLE</th><th></th></tr></thead><tbody id="staffBody"></tbody></table></div></div></section>
+<section id="settings" class="section"><div class="panel"><div class="panel-head"><h2>Settings</h2></div>
+<div class="toolbar"><input id="setUpi" placeholder="UPI ID (jaise name@oksbi)"><input id="setReview" placeholder="Google Review ka link"><button class="btn" id="setSave">Save</button></div></div></section>
+<section id="offers" class="section">
+<div class="panel"><div class="panel-head"><h2>Coupon banayein</h2></div>
+<div class="toolbar"><input id="cpCode" placeholder="Code (jaise DIWALI20)"><select id="cpKind"><option value="percent">% off</option><option value="flat">₹ flat off</option><option value="freebie">Freebie</option></select><input id="cpVal" type="number" placeholder="Value (10 = 10%)"><input id="cpFree" placeholder="Freebie (jaise Free Cold Drink)"><input id="cpMin" type="number" placeholder="Min order ₹"><input id="cpDays" type="number" placeholder="Kitne din valid"><input id="cpLim" type="number" placeholder="Max use (khaali = unlimited)"><button class="btn" id="cpAdd">＋ Coupon</button></div>
+<div class="table-wrap"><table><thead><tr><th>CODE</th><th>OFFER</th><th>KISKE LIYE</th><th>USE</th><th>EXPIRY</th><th></th></tr></thead><tbody id="cpBody"></tbody></table></div></div>
+<div class="panel"><div class="panel-head"><h2>Wapas bulayein</h2></div><p class="muted" style="font-size:11px">Jo customer itne din se nahi aaye, unke liye personal coupon banakar WhatsApp kholein.</p>
+<div class="toolbar"><input id="wbDays" type="number" value="30" placeholder="Kitne din se nahi aaye"><input id="wbPct" type="number" value="15" placeholder="Coupon % off"></div><div id="wbInfo" class="muted" style="font-size:11px"></div><div id="wbList"></div></div>
+<div class="panel"><div class="panel-head"><h2>Special day offer sabko bhejein</h2></div>
+<div class="toolbar"><select id="spCode"></select><input id="spOcc" placeholder="Occasion (jaise Diwali ki shubhkamnayein)"></div><div id="spList"></div></div>
+<div class="panel"><div class="panel-head"><h2>Poori category ka rate badlein</h2></div>
+<div class="toolbar"><select id="catSel"></select><input id="catPct" type="number" placeholder="% (badhane ke liye 10, ghatane ke liye -10)"><button class="btn" id="catGo">Rate badlein</button></div></div>
+</section>
+</main>
+</div>
+<div class="modal" id="itemModal"><form class="modal-card" id="itemForm">
+  <h2 id="modalTitle">Add menu item</h2><p class="muted" style="font-size:12px">Changes are saved to the existing Supabase <b>menu</b> table.</p>
+  <input type="hidden" id="itemId">
+  <div class="form-grid">
+    <div class="field"><label>ITEM NAME *</label><input id="itemName" required></div>
+    <div class="field"><label>CATEGORY *</label><input id="itemCategory" required placeholder="Noodles, Rice, Momos..."></div>
+    <div class="field"><label>PRICE (₹) *</label><input id="itemPrice" type="number" min="0" step="0.01" required></div>
+    <div class="field"><label>FOOD TYPE</label><select id="itemVeg"><option value="true">Vegetarian</option><option value="false">Non-vegetarian</option></select></div>
+    <div class="field wide"><label>DESCRIPTION</label><textarea id="itemDescription" rows="2"></textarea></div>
+    <div class="field"><label>PRODUCT IMAGE</label><input id="itemImageFile" type="file" accept="image/*"><small class="muted">Uploads to Supabase Storage bucket: menu-images</small></div>
+    <div class="field"><label>OR IMAGE URL</label><input id="itemImageUrl" type="url" placeholder="https://..."></div>
+    <div class="field wide"><label>IMAGE PREVIEW</label><img id="imagePreview" class="preview" alt="Preview"></div>
+    <div class="field"><label>AVAILABILITY</label><select id="itemAvailable"><option value="true">Available</option><option value="false">Unavailable</option></select></div>
+  </div>
+  <div class="modal-actions"><button type="button" class="btn secondary" id="cancelItem">Cancel</button><button class="btn" id="saveItemBtn">Save item</button></div>
+</form></div>
+<div class="modal" id="orderModal"><div class="modal-card"><h2>Order details</h2><div id="orderDetails"></div><div class="modal-actions"><button class="btn secondary" id="closeOrder">Close</button></div></div></div>
+<div class="notice" id="notice"></div>
+<script>
+const SUPABASE_URL='https://ljvaokidwqzimwpfzuid.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_AAOXo4GDNsSxsFPwAqA7ig_qH6Mye8A';
+const db=window.supabase?.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+let menuItems=[],orders=[],currentUser=null,ROLE='';
+const S2D={NEW:'placed',ACCEPTED:'accepted',PREPARING:'preparing',READY:'ready',COMPLETED:'served',CANCELLED:'rejected'},D2S=Object.fromEntries(Object.entries(S2D).map(([a,b])=>[b,a]));
+const $=id=>document.getElementById(id);
+const money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function notice(msg){const n=$('notice');n.textContent=msg;n.classList.add('show');setTimeout(()=>n.classList.remove('show'),3200)}
+function setDb(ok,msg){$('dbDot').classList.toggle('ok',!!ok);$('dbStatus').textContent=msg}
+function statusPill(s){let v=String(s||'NEW').toUpperCase(),c=['COMPLETED','READY'].includes(v)?'green':['CANCELLED'].includes(v)?'red':['NEW','PENDING'].includes(v)?'gold':'';return `<span class="pill ${c}">${esc(v)}</span>`}
+function fmtDate(v){if(!v)return '—';let d=new Date(v);return isNaN(d)?esc(v):d.toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'})}
+async function gate(u){const {data}=await db.from('staff').select('role,name').eq('email',u.email).eq('active',true).maybeSingle();if(!data||!['admin','owner'].includes(data.role)){await db.auth.signOut();currentUser=null;showLogin();$('loginError').textContent='Is page ka access aapke paas nahi hai.';return false}ROLE=data.role;return true}
+function showApp(){ $('loginView').classList.add('hidden');$('appView').classList.remove('hidden');$('todayLabel').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});refreshAll()}
+function showLogin(){ $('appView').classList.add('hidden');$('loginView').classList.remove('hidden')}
+async function loadMenu(){
+ const {data,error}=await db.from('menu').select('id,name,category,price,veg,available,image,description').order('name');
+ if(error)throw error;menuItems=data||[];renderMenu();$('menuCount').textContent=menuItems.length;$('availableCount').textContent=menuItems.filter(x=>x.available!==false).length+' available';
+}
+async function loadOrders(){
+ const {data,error}=await db.from('orders').select('id,table_number,customer_name,instructions,payment_method,items,amount,status,reject_reason,prep_minutes,created_at').order('created_at',{ascending:false}).limit(1000);
+ let W={};try{const r=await db.rpc('orders_report',{p_limit:1000});(r.data||[]).forEach(x=>W[x.id]=x.whatsapp)}catch(_){}
+ if(error)throw error;orders=(data||[]).map(o=>({...o,whatsapp:W[o.id]||'',status:D2S[o.status]||String(o.status||'NEW').toUpperCase()}));renderOrders();renderOverview();renderReports();
+}
+async function refreshAll(){if(!db)return;setDb(false,'Refreshing…');try{await Promise.all([loadMenu(),loadOrders(),loadExtra()]);setDb(true,'Supabase connected')}catch(e){setDb(false,'Database error');notice(e.message||'Could not load data');console.error(e)}}
+function renderOverview(){
+ let today=new Date();today.setHours(0,0,0,0);
+ const todayOrders=orders.filter(o=>{let d=new Date(o.created_at||o.createdAt||0);return d>=today});
+ $('todaySales').textContent=money(todayOrders.filter(o=>String(o.status).toUpperCase()!=='CANCELLED').reduce((s,o)=>s+Number(o.amount||0),0));
+ $('totalOrders').textContent=orders.length;$('pendingOrders').textContent=orders.filter(o=>['NEW','PENDING'].includes(String(o.status||'').toUpperCase())).length;
+ $('recentOrders').innerHTML=orders.slice(0,7).map(o=>`<tr><td><strong>${esc(o.id)}</strong></td><td>${esc(o.table_number||'—')}</td><td>${esc(o.customer_name||'Guest')}</td><td>${money(o.amount)}</td><td>${statusPill(o.status)}</td><td>${fmtDate(o.created_at)}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">No orders found.</td></tr>';
+}
+function renderOrders(){
+ let q=$('orderSearch').value.toLowerCase(),st=$('orderStatus').value,date=$('orderDate').value;
+ let list=orders.filter(o=>(!q||[o.id,o.table_number,o.customer_name,o.whatsapp].join(' ').toLowerCase().includes(q))&&(!st||String(o.status).toUpperCase()===st)&&(!date||String(o.created_at||'').slice(0,10)===date));
+ $('ordersBody').innerHTML=list.map(o=>{let items=Array.isArray(o.items)?o.items:[];return `<tr><td><strong>${esc(o.id)}</strong><br><small class="muted">${fmtDate(o.created_at)}</small></td><td>${esc(o.table_number||'—')}</td><td>${esc(o.customer_name||'Guest')}<br><small class="muted">${esc(o.whatsapp||'')}</small></td><td>${items.reduce((s,x)=>s+Number(x.qty||1),0)} item(s)</td><td>${money(o.amount)}</td><td>${statusPill(o.status)}</td><td><select data-status="${esc(o.id)}" style="padding:7px;border:1px solid #e9e2da;border-radius:8px;font-size:10px">${['NEW','ACCEPTED','PREPARING','READY','COMPLETED','CANCELLED'].map(s=>`<option ${String(o.status||'NEW').toUpperCase()===s?'selected':''}>${s}</option>`).join('')}</select></td><td><button class="btn secondary small" data-detail="${esc(o.id)}">View</button></td></tr>`}).join('')||'<tr><td colspan="8" class="empty">No matching orders.</td></tr>';
+ $('ordersBody').querySelectorAll('[data-status]').forEach(el=>el.addEventListener('change',()=>updateOrderStatus(el.dataset.status,el.value)));
+ $('ordersBody').querySelectorAll('[data-detail]').forEach(el=>el.addEventListener('click',()=>showOrder(el.dataset.detail)));
+}
+async function updateOrderStatus(id,status){try{let upd={status:S2D[status]||String(status).toLowerCase()};if(status==='CANCELLED'){const r=prompt('Cancel/Reject ka karan likhein');if(!r){refreshAll();return}upd.reject_reason=r}if(status==='ACCEPTED'){const m=prompt('Kitne minute lagenge?','20');if(m&&+m>0)upd.prep_minutes=+m}
+const {error}=await db.from('orders').update(upd).eq('id',id);if(error)throw error;let o=orders.find(x=>String(x.id)===String(id));if(o)o.status=status;renderOrders();renderOverview();renderReports();notice('Order status updated.')}catch(e){notice('Update failed: '+e.message);refreshAll()}}
+function showOrder(id){let o=orders.find(x=>String(x.id)===String(id));if(!o)return;let items=Array.isArray(o.items)?o.items:[];$('orderDetails').innerHTML=`<p><b>Order:</b> ${esc(o.id)} &nbsp; ${statusPill(o.status)}</p><p><b>Table:</b> ${esc(o.table_number||'—')} &nbsp; <b>Customer:</b> ${esc(o.customer_name||'Guest')}</p><p><b>Phone:</b> ${esc(o.whatsapp||'—')}</p><p><b>Time:</b> ${fmtDate(o.created_at)}</p><p><b>Payment:</b> ${esc(o.payment_method||'—')}</p><p><b>Instructions:</b> ${esc(o.instructions||'—')}</p><hr>${items.map(x=>`<p>${esc(x.name)} × ${Number(x.qty||1)} <span style="float:right">${money(Number(x.price||0)*Number(x.qty||1))}</span></p>`).join('')}<hr><h3>Total: ${money(o.amount)}</h3>`;$('orderModal').classList.add('show')}
+function renderMenu(){
+ const q=$('menuSearch').value.toLowerCase(),cat=$('menuCategory').value,av=$('menuAvailability').value;
+ const cats=[...new Set(menuItems.map(x=>x.category).filter(Boolean))].sort(),old=$('menuCategory').value;
+ $('menuCategory').innerHTML='<option value="">All categories</option>'+cats.map(c=>`<option>${esc(c)}</option>`).join('');$('menuCategory').value=old;
+ let list=menuItems.filter(x=>(!q||(x.name+' '+x.category).toLowerCase().includes(q))&&(!cat||x.category===cat)&&(!av||String(x.available!==false)===av));
+ $('menuBody').innerHTML=list.map(x=>`<tr><td>${x.image?`<img class="thumb" src="${esc(x.image)}" alt="">`:'<div class="thumb"></div>'}</td><td><strong>${esc(x.name)}</strong><br><small class="muted">${esc(x.description||'')}</small></td><td>${esc(x.category||'—')}</td><td>${x.veg===false?'<span class="pill red">Non-veg</span>':'<span class="pill green">Veg</span>'}</td><td><b>${money(x.price)}</b></td><td>${x.available===false?'<span class="pill red">Unavailable</span>':'<span class="pill green">Available</span>'}</td><td><div class="actions"><button class="btn secondary small" data-edit="${esc(x.id)}">Edit</button><button class="btn ${x.available===false?'small':'secondary small'}" data-toggle="${esc(x.id)}">${x.available===false?'Enable':'Disable'}</button><button class="btn danger small" data-delete="${esc(x.id)}">Delete</button></div></td></tr>`).join('')||'<tr><td colspan="7" class="empty">No menu items found.</td></tr>';
+ $('menuBody').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openItem(b.dataset.edit));
+ $('menuBody').querySelectorAll('[data-toggle]').forEach(b=>b.onclick=()=>toggleAvailability(b.dataset.toggle));
+ $('menuBody').querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>deleteItem(b.dataset.delete));
+}
+async function toggleAvailability(id){let x=menuItems.find(i=>String(i.id)===String(id));if(!x)return;try{let {error}=await db.from('menu').update({available:x.available===false}).eq('id',id);if(error)throw error;await loadMenu();notice('Availability updated.')}catch(e){notice(e.message)}}
+async function deleteItem(id){let x=menuItems.find(i=>String(i.id)===String(id));if(!x||!confirm(`Delete "${x.name}"? This cannot be undone.`))return;try{let {error}=await db.from('menu').delete().eq('id',id);if(error)throw error;await loadMenu();notice('Menu item deleted.')}catch(e){notice('Delete failed: '+e.message)}}
+function openItem(id=null){$('itemForm').reset();$('itemId').value='';$('imagePreview').src='';$('modalTitle').textContent=id?'Edit menu item':'Add menu item';if(id){let x=menuItems.find(i=>String(i.id)===String(id));if(!x)return;$('itemId').value=x.id;$('itemName').value=x.name||'';$('itemCategory').value=x.category||'';$('itemPrice').value=x.price??'';$('itemVeg').value=String(x.veg!==false);$('itemDescription').value=x.description||'';$('itemImageUrl').value=x.image||'';$('itemAvailable').value=String(x.available!==false);if(x.image)$('imagePreview').src=x.image}$('itemModal').classList.add('show')}
+async function saveItem(e){e.preventDefault();let btn=$('saveItemBtn');btn.disabled=true;btn.textContent='Saving…';try{
+ let image=$('itemImageUrl').value.trim(),file=$('itemImageFile').files[0];
+ if(file){let ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'');let path=`menu/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;let {error}=await db.storage.from('menu-images').upload(path,file,{upsert:false,contentType:file.type});if(error)throw new Error('Image upload failed. Check that Supabase Storage bucket "menu-images" exists and upload policy allows admins. '+error.message);let {data}=db.storage.from('menu-images').getPublicUrl(path);image=data.publicUrl}
+ let payload={name:$('itemName').value.trim(),category:$('itemCategory').value.trim(),price:Number($('itemPrice').value),veg:$('itemVeg').value==='true',available:$('itemAvailable').value==='true',image,description:$('itemDescription').value.trim()};
+ let id=$('itemId').value,resp=id?await db.from('menu').update(payload).eq('id',id):await db.from('menu').insert(payload);if(resp.error)throw resp.error;
+ $('itemModal').classList.remove('show');await loadMenu();notice(id?'Menu item updated.':'Menu item added.');
+ }catch(err){notice(err.message||'Could not save item.')}finally{btn.disabled=false;btn.textContent='Save item'}}
+function renderReports(){
+ const valid=orders.filter(o=>String(o.status).toUpperCase()!=='CANCELLED'),revenue=valid.reduce((s,o)=>s+Number(o.amount||0),0);
+ $('allRevenue').textContent=money(revenue);$('completedCount').textContent=orders.filter(o=>String(o.status).toUpperCase()==='COMPLETED').length;$('cancelledCount').textContent=orders.filter(o=>String(o.status).toUpperCase()==='CANCELLED').length;$('averageOrder').textContent=money(valid.length?revenue/valid.length:0);
+ let days={};orders.forEach(o=>{let d=String(o.created_at||'').slice(0,10)||'Unknown';if(!days[d])days[d]={count:0,sales:0};days[d].count++;if(String(o.status).toUpperCase()!=='CANCELLED')days[d].sales+=Number(o.amount||0)});
+ $('salesBody').innerHTML=Object.entries(days).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,30).map(([d,x])=>`<tr><td>${esc(d)}</td><td>${x.count}</td><td>${money(x.sales)}</td></tr>`).join('')||'<tr><td colspan="3" class="empty">No sales data.</td></tr>';
+ let best={};orders.forEach(o=>(Array.isArray(o.items)?o.items:[]).forEach(i=>{best[i.name]=(best[i.name]||0)+Number(i.qty||1)}));
+ $('bestSellers').innerHTML=Object.entries(best).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([n,q])=>`<tr><td>${esc(n)}</td><td>${q}</td></tr>`).join('')||'<tr><td colspan="2" class="empty">No item data found.</td></tr>';
+}
+function exportCsv(){let rows=[['Order ID','Date','Table','Customer','Phone','Amount','Status','Items'],...orders.map(o=>[o.id,o.created_at,o.table_number,o.customer_name,o.whatsapp,o.amount,o.status,JSON.stringify(o.items||[])])];let csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/^([=+\-@])/,"'$1").replace(/"/g,'""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='yo-china-orders.csv';a.click();URL.revokeObjectURL(a.href)}
+function navigate(page){document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===page));document.querySelectorAll('.nav-btn[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));$('pageTitle').textContent=({overview:'Dashboard overview',orders:'Order management',menu:'Menu management',reports:'Sales & reports',staff:'Staff',settings:'Settings',offers:'Offers & rates'})[page]||'Dashboard';$('sidebar').classList.remove('open')}
+document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page)));
+document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.goto)));
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginBtn').disabled=true;$('loginBtn').textContent='Signing in…';$('loginError').textContent='';try{if(!db)throw Error('Supabase client unavailable. Check internet connection.');let {data,error}=await db.auth.signInWithPassword({email:$('email').value,password:$('password').value});if(error)throw error;currentUser=data.user;if(await gate(data.user))showApp()}catch(err){$('loginError').textContent=err.message||'Sign in failed'}finally{$('loginBtn').disabled=false;$('loginBtn').textContent='Sign in to dashboard'}});
+$('signOutBtn').onclick=async()=>{await db.auth.signOut();currentUser=null;showLogin()};
+$('refreshBtn').onclick=refreshAll;$('mobileMenu').onclick=()=>$('sidebar').classList.toggle('open');
+$('addItemBtn').onclick=$('quickAdd').onclick=()=>openItem();$('cancelItem').onclick=()=>$('itemModal').classList.remove('show');$('itemForm').addEventListener('submit',saveItem);
+$('closeOrder').onclick=()=>$('orderModal').classList.remove('show');$('orderSearch').oninput=renderOrders;$('orderStatus').onchange=renderOrders;$('orderDate').onchange=renderOrders;
+$('menuSearch').oninput=renderMenu;$('menuCategory').onchange=renderMenu;$('menuAvailability').onchange=renderMenu;$('exportCsv').onclick=exportCsv;
+$('itemImageUrl').oninput=()=>{$('imagePreview').src=$('itemImageUrl').value};$('itemImageFile').onchange=e=>{let f=e.target.files[0];if(f)$('imagePreview').src=URL.createObjectURL(f)};
+(async()=>{if(!db){$('loginError').textContent='Supabase library failed to load.';return}try{let {data:{session}}=await db.auth.getSession();if(session&&await gate(session.user)){currentUser=session.user;showApp()}else showLogin();db.auth.onAuthStateChange((_event,session)=>{if(session&&$('appView').classList.contains('hidden')){setTimeout(async()=>{if(await gate(session.user)){currentUser=session.user;showApp()}},0)}else if(!session)showLogin()})}catch(e){showLogin()}})();
+
+async function loadExtra(){try{
+ $('stRole').innerHTML='<option>kitchen</option>'+(ROLE=='owner'?'<option>admin</option><option>owner</option>':'');
+ const {data:st}=await db.from('staff').select('*').order('role');
+ $('staffBody').innerHTML=(st||[]).map(x=>`<tr><td>${esc(x.name||'')}</td><td>${esc(x.email)}</td><td><span class="pill">${esc(x.role)}</span></td><td>${x.email===currentUser?.email?'':`<button class="btn secondary small" data-rm="${esc(x.email)}">Hatayein</button>`}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">Koi staff nahi.</td></tr>';
+ $('staffBody').querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{if(!confirm('Hatana hai?'))return;const {error}=await db.from('staff').delete().eq('email',b.dataset.rm);if(error)notice(error.message);loadExtra()});
+ const {data:se}=await db.from('settings').select('*');const m=Object.fromEntries((se||[]).map(x=>[x.key,x.value]));$('setUpi').value=m.upi_id||'';$('setReview').value=m.review_url||'';loadOffers();
+}catch(e){console.error(e)}}
+$('stAdd').onclick=async()=>{const e=$('stEmail').value.trim().toLowerCase();if(!e)return;const {error}=await db.from('staff').upsert({email:e,name:$('stName').value,role:$('stRole').value,active:true});if(error)return notice(error.message);$('stEmail').value=$('stName').value='';loadExtra();notice('Staff jud gaya.')};
+$('setSave').onclick=async()=>{const {error}=await db.from('settings').upsert([{key:'upi_id',value:$('setUpi').value.trim()},{key:'review_url',value:$('setReview').value.trim()}]);notice(error?error.message:'Save ho gaya.')};
+setInterval(()=>{if(!$('appView').classList.contains('hidden'))loadOrders().catch(()=>{})},15000);
+
+let CP=[],CU=[];
+const wa=(ph,t)=>'https://wa.me/91'+ph+'?text='+encodeURIComponent(t);
+const cpDesc=x=>x.kind=='percent'?x.value+'% off':x.kind=='flat'?'₹'+x.value+' off':(x.freebie_text||'Freebie');
+async function loadOffers(){try{
+ const {data:c}=await db.from('coupons').select('*').order('created_at',{ascending:false});CP=c||[];
+ $('cpBody').innerHTML=CP.map(x=>`<tr><td><b>${esc(x.code)}</b></td><td>${esc(cpDesc(x))}${x.min_order>0?' (min ₹'+x.min_order+')':''}</td><td>${x.phone?esc(x.phone):'Sabke liye'}</td><td>${x.used}/${x.usage_limit||'∞'}</td><td>${x.expires_at?new Date(x.expires_at).toLocaleDateString('en-IN'):'—'}</td><td><button class="btn secondary small" data-cp="${esc(x.code)}" data-on="${x.active}">${x.active?'Band karein':'Chalu karein'}</button></td></tr>`).join('')||'<tr><td colspan="6" class="empty">Koi coupon nahi.</td></tr>';
+ $('cpBody').querySelectorAll('[data-cp]').forEach(b=>b.onclick=async()=>{await db.from('coupons').update({active:b.dataset.on!=='true'}).eq('code',b.dataset.cp);loadOffers()});
+ const pub=CP.filter(x=>!x.phone&&x.active);$('spCode').innerHTML=pub.map(x=>`<option value="${esc(x.code)}">${esc(x.code)} — ${esc(cpDesc(x))}</option>`).join('')||'<option value="">Pehle sabke liye coupon banayein</option>';
+ const {data:mc}=await db.from('menu').select('category');$('catSel').innerHTML=[...new Set((mc||[]).map(x=>x.category||'Menu'))].sort().map(x=>`<option>${esc(x)}</option>`).join('');
+ const {data:u}=await db.rpc('crm');CU=u||[];renderWb();renderSp();
+ const n=CU.filter(x=>(Date.now()-new Date(x.last_order))/864e5>=30).length;if(n&&!window._rem){window._rem=1;notice(n+' customer 30+ din se nahi aaye. Offers & rates mein jaakar coupon bhejein.')}
+}catch(e){console.error(e)}}
+function renderWb(){const d=+$('wbDays').value||30,now=Date.now();const L=CU.filter(x=>x.consent&&(now-new Date(x.last_order))/864e5>=d).sort((a,b)=>new Date(a.last_order)-new Date(b.last_order));
+ $('wbInfo').textContent=L.length+' customer ('+d+'+ din se nahi aaye, jinhone WhatsApp ki ijazat di hai)';
+ $('wbList').innerHTML=L.map(x=>`<div class="row" style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #eee"><span><b>${esc(x.name||'Guest')}</b> · ${esc(x.phone)}<br><small class="muted">${Math.floor((now-new Date(x.last_order))/864e5)} din pehle · ${x.orders} orders</small></span><button class="btn small" data-wb="${esc(x.phone)}">🎁 Coupon + WhatsApp</button></div>`).join('')||'<p class="empty">Koi customer nahi.</p>';
+ $('wbList').querySelectorAll('[data-wb]').forEach(b=>b.onclick=()=>sendWb(b.dataset.wb))}
+$('wbDays').oninput=renderWb;
+async function sendWb(ph){const x=CU.find(c=>c.phone===ph);const w=window.open('','_blank');const pct=+$('wbPct').value||15,code='WB'+Math.random().toString(36).slice(2,7).toUpperCase();
+ const {error}=await db.from('coupons').insert({code,kind:'percent',value:pct,phone:ph,usage_limit:1,expires_at:new Date(Date.now()+14*864e5).toISOString(),active:true});
+ if(error){if(w)w.close();return notice(error.message)}
+ const d=Math.floor((Date.now()-new Date(x.last_order))/864e5),t=`Namaste ${x.name||''}! YO CHINA ki taraf se 😊 Aapko ${d} din se miss kar rahe hain. Aapke liye ${pct}% off coupon: ${code} (14 din valid). Table par QR scan karke order karte waqt ye code daalein.`;
+ if(w)w.location=wa(ph,t);else location.href=wa(ph,t);notice('Coupon '+code+' ban gaya.');loadOffers()}
+function renderSp(){const code=$('spCode').value,c=CP.find(x=>x.code===code);const L=CU.filter(x=>x.consent);
+ $('spList').innerHTML=c?L.map(x=>{const k='sent_'+code+'_'+x.phone;return `<div class="row" style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #eee"><span><b>${esc(x.name||'Guest')}</b> · ${esc(x.phone)}</span><button class="btn ${localStorage[k]?'secondary ':''}small" data-sp="${esc(x.phone)}">${localStorage[k]?'✓ Bheja':'WhatsApp bhejein'}</button></div>`}).join('')||'<p class="empty">Koi customer nahi.</p>':'';
+ $('spList').querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{const x=CU.find(c=>c.phone===b.dataset.sp);localStorage['sent_'+code+'_'+x.phone]=1;window.open(wa(x.phone,`Namaste ${x.name||''}! YO CHINA mein ${$('spOcc').value.trim()||'khaas offer'}: coupon code ${code} (${cpDesc(c)}). Aaiye aur order kijiye!`),'_blank');renderSp()})}
+$('spCode').onchange=renderSp;
+$('cpAdd').onclick=async()=>{const code=$('cpCode').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,''),kind=$('cpKind').value,val=+$('cpVal').value,fr=$('cpFree').value.trim(),days=+$('cpDays').value;
+ if(!code)return notice('Coupon code likhein');if(kind!=='freebie'&&!(val>0))return notice('Value bharein');if(kind==='freebie'&&!fr)return notice('Freebie likhein');
+ const {error}=await db.from('coupons').insert({code,kind,value:kind==='freebie'?0:val,freebie_text:fr||null,min_order:+$('cpMin').value||0,usage_limit:+$('cpLim').value||null,expires_at:days>0?new Date(Date.now()+days*864e5).toISOString():null,active:true});
+ if(error)return notice(error.message);['cpCode','cpVal','cpFree','cpMin','cpDays','cpLim'].forEach(i=>$(i).value='');notice('Coupon ban gaya.');loadOffers()};
+$('catGo').onclick=async()=>{const c=$('catSel').value,p=+$('catPct').value;if(!c||!p)return notice('Category aur % chunein');if(!confirm(`"${c}" ke sabhi dish ka rate ${Math.abs(p)}% ${p>0?'badhega':'ghatega'}. Pakka?`))return;const {data,error}=await db.rpc('bump_category',{p_cat:c,p_pct:p});if(error)return notice(error.message);notice(data+' dish ka rate badal gaya.');$('catPct').value='';loadMenu()};
+</script>
+</body>
+</html>
