@@ -66,6 +66,9 @@
       <label style="font-size:11px;display:block;margin-bottom:14px"><input type="checkbox" id="tbUnpaidOk" onchange="renderTables()"> Payment se pehle bhi QR wala bill print karne dein</label>
       <div id="tbGrid" class="tgrid"></div></div>
     <div class="panel"><div class="panel-head"><h2>Aaj ke printed bills (dobara print)</h2></div><div id="tbBilled"></div></div>
+    <div class="panel"><div class="panel-head"><h2>Customer-wise orders</h2><span class="muted" style="font-size:11px">Same naam + number = ek customer</span></div>
+      <div class="toolbar"><input id="tbCustQ" placeholder="Naam ya mobile number se khojein" oninput="renderCustGroups()"></div>
+      <div id="tbCust"></div></div>
   </section>
   <section id="menu" class="section">
     <div class="panel"><div class="panel-head"><h2>Menu items</h2><button class="btn" id="addItemBtn">＋ Add item</button></div>
@@ -285,10 +288,10 @@ function renderTables(){
  $('tbStats').innerHTML=`Active tables: <b>${keys.length}</b> · Unpaid orders: <b>${un.length}</b> · Baaki amount (GST ke bina): <b>${money(un.reduce((s,o)=>s+Number(o.amount||0),0))}</b>`;
  grid.innerHTML=keys.map(t=>{
   const L=by[t].sort(byTime),up=L.filter(o=>!o.paid),T=gstOf(L.reduce((s,o)=>s+Number(o.amount||0),0));
-  const rows=L.map(o=>`<div class="tord"><div style="display:flex;justify-content:space-between;gap:8px"><b>#${esc(o.id)}</b><span>${statusPill(o.status)} ${o.paid?'<span class="pill green">PAID</span>':'<span class="pill red">UNPAID</span>'}</span></div><div>${(Array.isArray(o.items)?o.items:[]).map(i=>esc(i.name)+' ×'+Number(i.qty||1)).join(', ')}</div><div style="display:flex;justify-content:space-between;align-items:center"><small>${fmtDate(o.created_at)} · ${esc(o.payment_method||'—')}</small><span><b>${money(o.amount)}</b>${o.paid?'':` <button class="btn secondary small" data-pay="${esc(o.id)}">✓ Paid</button>`}</span></div></div>`).join('');
+  const orderRow=o>`<div class="tord"><div style="display:flex;justify-content:space-between;gap:8px"><b>#${esc(o.id)}</b><span>${statusPill(o.status)} ${o.paid?'<span class="pill green">PAID</span>':'<span class="pill red">UNPAID</span>'}</span></div><div>${(Array.isArray(o.items)?o.items:[]).map(i=>esc(i.name)+' ×'+Number(i.qty||1)).join(', ')}</div><div style="display:flex;justify-content:space-between;align-items:center"><small>${fmtDate(o.created_at)} · ${esc(o.payment_method||'—')}</small><span><b>${money(o.amount)}</b>${o.paid?'':` <button class="btn secondary small" data-pay="${esc(o.id)}">✓ Paid</button>`}</span></div></div>`;const rows=groupCust(L).map(g=>custBlock(g,orderRow)).join('');
   return `<div class="tcard ${up.length?'unpaid':'paidc'}"><div class="thead"><b>Table ${esc(t)}</b>${up.length?`<span class="pill red">${up.length} UNPAID</span>`:'<span class="pill green">SAB PAID</span>'}</div>${rows}<div class="ttot"><span>Bill total (5% GST ke saath)</span><span>${money(T.tot)}</span></div><div class="actions">${up.length?`<button class="btn small" data-payall="${esc(t)}">✓ Sab ka payment mil gaya</button>`:''}${!up.length||unpaidOk()?`<button class="btn dark small" data-bill="${esc(t)}">🧾 Bill print</button>`:'<small class="muted">Bill print ke liye pehle payment confirm karein</small>'}</div></div>`}).join('')||'<div class="empty">Abhi kisi table par koi open order nahi.</div>';
  const g=billedGroups();
- $('tbBilled').innerHTML=Object.keys(g).sort((a,b)=>b.split('|')[1].localeCompare(a.split('|')[1])).map(k=>{const L=g[k],T=gstOf(L.reduce((s,o)=>s+Number(o.amount||0),0));return `<div class="row" style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #eee"><span><b>Table ${esc(k.split('|')[0])}</b> · ${L.length} order(s) · ${money(T.tot)}<br><small class="muted">${fmtDate(L[0].billed_at)}</small></span><button class="btn secondary small" data-rp="${esc(k)}">🖨 Dobara print</button></div>`}).join('')||'<div class="empty">Aaj abhi koi bill print nahi hua.</div>';
+ $('tbBilled').innerHTML=Object.keys(g).sort((a,b)=>b.split('|')[1].localeCompare(a.split('|')[1])).map(k=>{const L=g[k],T=gstOf(L.reduce((s,o)=>s+Number(o.amount||0),0));return `<div class="row" style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #eee"><span><b>Table ${esc(k.split('|')[0])}</b> · ${L.length} order(s) · ${money(T.tot)}<br><small class="muted">${fmtDate(L[0].billed_at)}</small></span><button class="btn secondary small" data-rp="${esc(k)}">🖨 Dobara print</button></div>`}).join('')||'<div class="empty">Aaj abhi koi bill print nahi hua.</div>';renderCustGroups();
 }
 function billedGroups(){const t0=new Date();t0.setHours(0,0,0,0);const g={};orders.forEach(o=>{if(o.status==='CANCELLED'||!o.billed_at||new Date(o.billed_at)<t0)return;(g[tKey(o)+'|'+o.billed_at]=g[tKey(o)+'|'+o.billed_at]||[]).push(o)});return g}
 async function markPaid(ids){
@@ -323,6 +326,24 @@ $('tbGrid').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=
  else if(d.payall!==undefined){const L=openOrders().filter(o=>tKey(o)===d.payall&&!o.paid);if(L.length&&confirm(`Table ${d.payall}: ${money(gstOf(L.reduce((s,o)=>s+Number(o.amount||0),0)).tot)} (GST ke saath) ka payment mil gaya?`))markPaid(L.map(o=>String(o.id)))}
  else if(d.bill!==undefined)printBill(openOrders().filter(o=>tKey(o)===d.bill).sort(byTime),d.bill)};
 $('tbBilled').onclick=e=>{const b=e.target.closest('[data-rp]');if(!b)return;const k=b.dataset.rp,L=(billedGroups()[k]||[]).sort(byTime);printBill(L,k.split('|')[0])};
+
+/* ===== Customer groups (same naam + number) ===== */
+function custKey(o){const ph=String(o.whatsapp||'').replace(/\D/g,'').slice(-10);return String(o.customer_name||'Guest').trim().toLowerCase()+'|'+ph}
+function groupCust(L){const m=new Map();L.forEach(o=>{const k=custKey(o);if(!m.has(k))m.set(k,[]);m.get(k).push(o)});return [...m.values()]}
+function itemTotals(L){const m={};L.forEach(o=>(Array.isArray(o.items)?o.items:[]).forEach(i=>{m[i.name]=(m[i.name]||0)+Number(i.qty||1)}));return Object.entries(m).sort((a,b)=>b[1]-a[1])}
+const itemLine=L=>itemTotals(L).map(([n,q])=>esc(n)+' ×'+q).join(', ')||'—';
+function custBlock(g,orderRow){const o=g[0];g.sort(byTime);
+ return `<div style="border-top:2px solid #e9e2da;padding-top:8px;margin-top:8px"><div><b>👤 ${esc(o.customer_name||'Guest')}</b>${o.whatsapp?' · '+esc(o.whatsapp):''} <small class="muted">· ${g.length} order</small></div>${g.length>1?`<div style="font-size:11px;margin:3px 0 4px"><b>Total order:</b> ${itemLine(g)}</div>`:''}${g.map(orderRow).join('')}</div>`}
+const CUOPEN=new Set();
+function renderCustGroups(){
+ const box=$('tbCust');if(!box)return;
+ const q=($('tbCustQ').value||'').trim().toLowerCase();
+ let G=groupCust(orders.filter(o=>o.status!=='CANCELLED')).map(g=>g.sort(byTime));
+ G=G.filter(g=>!q||((g[0].customer_name||'Guest')+' '+(g[0].whatsapp||'')).toLowerCase().includes(q)).sort((a,b)=>new Date(b[b.length-1].created_at)-new Date(a[a.length-1].created_at));
+ const total=G.length;G=G.slice(0,100);
+ box.innerHTML=(G.map(g=>{const o=g[0],k=custKey(o),spent=g.reduce((s,x)=>s+Number(x.amount||0),0);
+  return `<details data-k="${esc(k)}" ${CUOPEN.has(k)?'open':''} style="border-bottom:1px solid #eee;padding:9px 0"><summary style="cursor:pointer"><b>${esc(o.customer_name||'Guest')}</b>${o.whatsapp?' · '+esc(o.whatsapp):''} <small class="muted">· ${g.length} order · ${money(spent)} · aakhri: ${fmtDate(g[g.length-1].created_at)}</small></summary><div style="font-size:11px;margin:6px 0"><b>Ab tak ka order:</b> ${itemLine(g)}</div>${g.slice().reverse().map(x=>`<div class="tord"><div style="display:flex;justify-content:space-between;gap:8px"><b>#${esc(x.id)} · Table ${esc(x.table_number||'—')}</b><span>${statusPill(x.status)}</span></div><div>${(Array.isArray(x.items)?x.items:[]).map(i=>esc(i.name)+' ×'+Number(i.qty||1)).join(', ')}</div><small>${fmtDate(x.created_at)} · ${money(x.amount)}</small></div>`).join('')}</details>`}).join('')||'<div class="empty">Koi customer nahi mila.</div>')+(total>100?`<p class="muted" style="font-size:11px">Pehle 100 customer dikhaye ja rahe hain. Baaki ke liye search karein.</p>`:'')}
+$('tbCust').addEventListener('toggle',e=>{const d=e.target;if(d.tagName==='DETAILS'){d.open?CUOPEN.add(d.dataset.k):CUOPEN.delete(d.dataset.k)}},true);
 </script>
 </body>
 </html>
