@@ -11,7 +11,7 @@
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}.hidden{display:none!important}.login-wrap{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 80% 15%,#e9d6bd,transparent 34%),linear-gradient(135deg,#211d1b,#641419)}.login-card{width:min(420px,100%);background:#fff;border-radius:22px;padding:32px;box-shadow:0 25px 80px #0004}.logo{display:flex;align-items:center;gap:12px;margin-bottom:28px}.logo-mark{width:46px;height:46px;border-radius:14px;background:var(--red);color:#fff;display:grid;place-items:center;font:26px Georgia}.logo strong{letter-spacing:.16em;font-size:15px}.logo small{display:block;color:var(--muted);font-size:10px;letter-spacing:.2em;margin-top:4px}.login-card h1{font:500 30px Georgia;margin:0 0 8px}.muted{color:var(--muted)}.login-card p{font-size:13px;line-height:1.6;margin:0 0 22px}.field{display:grid;gap:7px;margin:13px 0}.field label{font-size:11px;font-weight:750;color:#514a45}.field input,.field select,.field textarea,.toolbar input,.toolbar select{width:100%;border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff;outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--gold)}.btn{border:0;border-radius:10px;background:var(--red);color:white;padding:11px 16px;font-size:12px;font-weight:750}.btn:hover{background:#a52a31}.btn:disabled{opacity:.55;cursor:wait}.btn.secondary{background:#f2ece5;color:var(--ink)}.btn.dark{background:var(--ink)}.btn.danger{background:#a32b2b}.btn.small{padding:8px 11px}.app{min-height:100vh}.sidebar{position:fixed;inset:0 auto 0 0;width:245px;background:#211d1b;color:#fff;padding:24px 17px;display:flex;flex-direction:column;z-index:5}.sidebar .logo{padding:0 8px;margin-bottom:34px}.sidebar .logo-mark{background:var(--red)}.sidebar .logo small{color:#bdb1a7}.nav-label{font-size:9px;color:#a99b90;letter-spacing:.2em;padding:0 12px;margin:10px 0}.nav-btn{width:100%;border:0;background:transparent;color:#d8cec6;text-align:left;padding:13px 12px;border-radius:10px;font-size:12px;margin:2px 0}.nav-btn.active,.nav-btn:hover{background:#3b302c;color:#fff}.nav-btn span{display:inline-block;width:25px}.side-bottom{margin-top:auto}.main{margin-left:245px;padding:26px 30px;max-width:1600px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:25px}.topbar h1{font:500 30px Georgia;margin:0}.topbar p{font-size:12px;color:var(--muted);margin:6px 0 0}.top-actions{display:flex;gap:9px;align-items:center}.status-dot{width:8px;height:8px;border-radius:50%;background:#b7a99d;display:inline-block;margin-right:6px}.status-dot.ok{background:#3d9a68}.status-text{font-size:11px;color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:20px}.stat{background:var(--paper);border:1px solid var(--line);border-radius:15px;padding:18px;box-shadow:var(--shadow)}.stat .label{font-size:11px;color:var(--muted)}.stat strong{display:block;font:500 27px Georgia;margin:10px 0 4px}.stat small{font-size:10px;color:var(--muted)}.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:20px;box-shadow:var(--shadow);margin-bottom:18px}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.panel-head h2{font:500 21px Georgia;margin:0}.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}.toolbar input{max-width:260px}.toolbar select{max-width:180px}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:700px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #f0ebe5;font-size:11px;vertical-align:middle}th{color:var(--muted);font-weight:750;background:#fcfaf7}td strong{font-size:12px}.pill{display:inline-block;border-radius:30px;padding:5px 9px;font-size:9px;font-weight:800;background:#f3eee8;color:#66584c}.pill.green{background:#e7f4eb;color:#28734e}.pill.red{background:#fae9e7;color:#a32b2b}.pill.gold{background:#f8f0dc;color:#8b6723}.actions{display:flex;gap:6px;flex-wrap:wrap}.thumb{width:42px;height:42px;object-fit:cover;border-radius:9px;background:#f2ece5}.empty{padding:35px;text-align:center;color:var(--muted);font-size:12px}.section{display:none}.section.active{display:block}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.form-grid .wide{grid-column:1/-1}.modal{position:fixed;inset:0;background:#17110f88;z-index:20;display:none;place-items:center;padding:18px}.modal.show{display:grid}.modal-card{background:#fff;border-radius:18px;padding:23px;width:min(620px,100%);max-height:92vh;overflow:auto}.modal-card h2{font:500 25px Georgia;margin:0 0 8px}.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}.preview{width:74px;height:74px;object-fit:cover;border-radius:12px;background:#f2ece5}.notice{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);background:#211d1b;color:white;padding:12px 18px;border-radius:30px;font-size:12px;opacity:0;transition:.2s;z-index:40;max-width:90%;text-align:center}.notice.show{opacity:1;transform:translate(-50%,0)}.mobile-menu{display:none}
 @media(max-width:900px){.sidebar{width:205px}.main{margin-left:205px;padding:22px}.stats{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:650px){.sidebar{width:0;padding:0;overflow:hidden;transition:.2s}.sidebar.open{width:245px;padding:20px 15px}.main{margin-left:0;padding:17px}.mobile-menu{display:inline-block}.topbar h1{font-size:24px}.topbar{align-items:flex-start}.top-actions .status-text{display:none}.stats{gap:9px}.stat{padding:14px}.stat strong{font-size:23px}.panel{padding:14px}.form-grid{grid-template-columns:1fr}.form-grid .wide{grid-column:auto}}
-.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}.tcard{border:1px solid var(--line);border-radius:15px;padding:16px;background:#fff;box-shadow:var(--shadow)}.tcard.unpaid{border-left:5px solid #a32b2b}.tcard.paidc{border-left:5px solid var(--green)}.thead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.thead b{font:500 21px Georgia}.tord{padding:9px 0;border-top:1px solid #f0ebe5;font-size:11px}.tord small{color:var(--muted)}.ttot{display:flex;justify-content:space-between;font-weight:800;font-size:13px;margin:10px 0}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}.tcard{border:1px solid var(--line);border-radius:15px;padding:16px;background:#fff;box-shadow:var(--shadow)}.tcard.unpaid{border-left:5px solid #a32b2b}.tcard.paidc{border-left:5px solid var(--green)}.thead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.thead b{font:500 21px Georgia}.tord{padding:9px 0;border-top:1px solid #f0ebe5;font-size:11px}.tord small{color:var(--muted)}.ttot{display:flex;justify-content:space-between;font-weight:800;font-size:13px;margin:10px 0}
 </style>
 </head>
 <body>
@@ -62,13 +62,9 @@
   <section id="tables" class="section">
     <div class="panel"><div class="panel-head"><h2>Tables & Billing</h2><span class="muted" style="font-size:11px">Har 15 second me auto-refresh</span></div>
       <p id="tbWarn" class="hidden" style="color:#a32b2b;font-size:12px">⚠ Supabase me payment columns nahi hain. Pehle payment_setup.sql chalayein.</p>
-      <div id="tbStats" class="muted" style="font-size:12px;margin-bottom:10px"></div>
-      <label style="font-size:11px;display:block;margin-bottom:14px"><input type="checkbox" id="tbUnpaidOk" onchange="renderTables()"> Payment se pehle bhi QR wala bill print karne dein</label>
+      <div id="tbStats" class="muted" style="font-size:12px;margin-bottom:12px"></div>
       <div id="tbGrid" class="tgrid"></div></div>
     <div class="panel"><div class="panel-head"><h2>Aaj ke printed bills (dobara print)</h2></div><div id="tbBilled"></div></div>
-    <div class="panel"><div class="panel-head"><h2>Customer-wise orders</h2><span class="muted" style="font-size:11px">Same naam + number = ek customer</span></div>
-      <div class="toolbar"><input id="tbCustQ" placeholder="Naam ya mobile number se khojein" oninput="renderCustGroups()"></div>
-      <div id="tbCust"></div></div>
   </section>
   <section id="menu" class="section">
     <div class="panel"><div class="panel-head"><h2>Menu items</h2><button class="btn" id="addItemBtn">＋ Add item</button></div>
@@ -122,6 +118,7 @@
   <div class="modal-actions"><button type="button" class="btn secondary" id="cancelItem">Cancel</button><button class="btn" id="saveItemBtn">Save item</button></div>
 </form></div>
 <div class="modal" id="orderModal"><div class="modal-card"><h2>Order details</h2><div id="orderDetails"></div><div class="modal-actions"><button class="btn secondary" id="closeOrder">Close</button></div></div></div>
+<div class="modal" id="tableModal"><div class="modal-card" style="width:min(720px,100%)"><div id="tbDetail"></div><div class="modal-actions"><button class="btn secondary" id="closeTable">Close</button></div></div></div>
 <div class="notice" id="notice"></div>
 <script>
 const SUPABASE_URL='https://ljvaokidwqzimwpfzuid.supabase.co';
@@ -271,29 +268,41 @@ $('cpAdd').onclick=async()=>{const code=$('cpCode').value.trim().toUpperCase().r
  if(error)return notice(error.message);['cpCode','cpVal','cpFree','cpMin','cpDays','cpLim'].forEach(i=>$(i).value='');notice('Coupon ban gaya.');loadOffers()};
 $('catGo').onclick=async()=>{const c=$('catSel').value,p=+$('catPct').value;if(!c||!p)return notice('Category aur % chunein');if(!confirm(`"${c}" ke sabhi dish ka rate ${Math.abs(p)}% ${p>0?'badhega':'ghatega'}. Pakka?`))return;const {data,error}=await db.rpc('bump_category',{p_cat:c,p_pct:p});if(error)return notice(error.message);notice(data+' dish ka rate badal gaya.');$('catPct').value='';loadMenu()};
 
-/* ===== Tables & Billing ===== */
-let PAYCOLS=true;
+/* ===== Tables & Billing: Table -> Customer -> Order -> Paid -> Bill + QR ===== */
+let PAYCOLS=true,TBOPEN=null;
 const gstOf=sub=>{const g=Math.round(sub*2.5)/100;return{sub,g,tot:Math.round((sub+g*2)*100)/100}};
 function loadQR(){return window.QRCode?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';s.onload=ok;s.onerror=()=>no(new Error('QR library load nahi hui, internet check karein'));document.head.append(s)})}
-const unpaidOk=()=>!!($('tbUnpaidOk')&&$('tbUnpaidOk').checked);
 const byTime=(a,b)=>new Date(a.created_at)-new Date(b.created_at);
 const tKey=o=>String(o.table_number??'?');
+const cKey=o=>String(o.customer_name||'Guest').trim().toLowerCase()+'|'+String(o.whatsapp||'').replace(/\D/g,'').slice(-10);
+const sumAmt=L=>L.reduce((s,o)=>s+Number(o.amount||0),0);
 const openOrders=()=>{const cut=Date.now()-864e5;return orders.filter(o=>o.status!=='CANCELLED'&&!o.billed_at&&new Date(o.created_at)>=cut)};
+const itemsText=o=>(Array.isArray(o.items)?o.items:[]).map(i=>esc(i.name)+' ×'+Number(i.qty||1)).join(', ')||'—';
+function groupBy(L,f){const m=new Map();L.forEach(o=>{const k=f(o);if(!m.has(k))m.set(k,[]);m.get(k).push(o)});return [...m.values()]}
+function tableGroups(){const m={};openOrders().forEach(o=>{(m[tKey(o)]=m[tKey(o)]||[]).push(o)});return m}
+const whoOf=L=>{const o=L[0];return groupBy(L,cKey).length===1?(o.customer_name||'Guest')+(o.whatsapp?' ('+o.whatsapp+')':''):''};
+function billedGroups(){const t0=new Date();t0.setHours(0,0,0,0);const g={};orders.forEach(o=>{if(o.status==='CANCELLED'||!o.billed_at||new Date(o.billed_at)<t0)return;(g[tKey(o)+'|'+o.billed_at]=g[tKey(o)+'|'+o.billed_at]||[]).push(o)});return g}
+
 function renderTables(){
  const grid=$('tbGrid');if(!grid)return;
  $('tbWarn').classList.toggle('hidden',PAYCOLS);
- const open=openOrders(),by={};open.forEach(o=>{(by[tKey(o)]=by[tKey(o)]||[]).push(o)});
- const keys=Object.keys(by).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
- const un=open.filter(o=>!o.paid);
- $('tbStats').innerHTML=`Active tables: <b>${keys.length}</b> · Unpaid orders: <b>${un.length}</b> · Baaki amount (GST ke bina): <b>${money(un.reduce((s,o)=>s+Number(o.amount||0),0))}</b>`;
- grid.innerHTML=keys.map(t=>{
-  const L=by[t].sort(byTime),up=L.filter(o=>!o.paid),T=gstOf(L.reduce((s,o)=>s+Number(o.amount||0),0));
-  const orderRow=o>`<div class="tord"><div style="display:flex;justify-content:space-between;gap:8px"><b>#${esc(o.id)}</b><span>${statusPill(o.status)} ${o.paid?'<span class="pill green">PAID</span>':'<span class="pill red">UNPAID</span>'}</span></div><div>${(Array.isArray(o.items)?o.items:[]).map(i=>esc(i.name)+' ×'+Number(i.qty||1)).join(', ')}</div><div style="display:flex;justify-content:space-between;align-items:center"><small>${fmtDate(o.created_at)} · ${esc(o.payment_method||'—')}</small><span><b>${money(o.amount)}</b>${o.paid?'':` <button class="btn secondary small" data-pay="${esc(o.id)}">✓ Paid</button>`}</span></div></div>`;const rows=groupCust(L).map(g=>custBlock(g,orderRow)).join('');
-  return `<div class="tcard ${up.length?'unpaid':'paidc'}"><div class="thead"><b>Table ${esc(t)}</b>${up.length?`<span class="pill red">${up.length} UNPAID</span>`:'<span class="pill green">SAB PAID</span>'}</div>${rows}<div class="ttot"><span>Bill total (5% GST ke saath)</span><span>${money(T.tot)}</span></div><div class="actions">${up.length?`<button class="btn small" data-payall="${esc(t)}">✓ Sab ka payment mil gaya</button>`:''}${!up.length||unpaidOk()?`<button class="btn dark small" data-bill="${esc(t)}">🧾 Bill print</button>`:'<small class="muted">Bill print ke liye pehle payment confirm karein</small>'}</div></div>`}).join('')||'<div class="empty">Abhi kisi table par koi open order nahi.</div>';
+ const by=tableGroups(),keys=Object.keys(by).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})),un=openOrders().filter(o=>!o.paid);
+ $('tbStats').innerHTML=`Active tables: <b>${keys.length}</b> · Unpaid orders: <b>${un.length}</b> · Baaki amount (GST ke bina): <b>${money(sumAmt(un))}</b>`;
+ grid.innerHTML=keys.map(t=>{const L=by[t],C=groupBy(L,cKey),up=L.filter(o=>!o.paid);
+  return `<div class="tcard ${up.length?'unpaid':'paidc'}" data-open="${esc(t)}" style="cursor:pointer"><div class="thead"><b>Table ${esc(t)}</b>${up.length?`<span class="pill red">${up.length} UNPAID</span>`:'<span class="pill green">SAB PAID</span>'}</div><div style="font-size:12px;margin-bottom:8px">${C.map(g=>'👤 '+esc(g[0].customer_name||'Guest')).join('<br>')}</div><div class="ttot"><span>${C.length} customer · ${L.length} order</span><span>${money(gstOf(sumAmt(L)).tot)}</span></div><small class="muted">Order dekhne ke liye tap karein</small></div>`}).join('')||'<div class="empty">Abhi kisi table par koi open order nahi.</div>';
  const g=billedGroups();
- $('tbBilled').innerHTML=Object.keys(g).sort((a,b)=>b.split('|')[1].localeCompare(a.split('|')[1])).map(k=>{const L=g[k],T=gstOf(L.reduce((s,o)=>s+Number(o.amount||0),0));return `<div class="row" style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #eee"><span><b>Table ${esc(k.split('|')[0])}</b> · ${L.length} order(s) · ${money(T.tot)}<br><small class="muted">${fmtDate(L[0].billed_at)}</small></span><button class="btn secondary small" data-rp="${esc(k)}">🖨 Dobara print</button></div>`}).join('')||'<div class="empty">Aaj abhi koi bill print nahi hua.</div>';renderCustGroups();
+ $('tbBilled').innerHTML=Object.keys(g).sort((a,b)=>b.split('|')[1].localeCompare(a.split('|')[1])).map(k=>{const L=g[k];return `<div class="row" style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #eee"><span><b>Table ${esc(k.split('|')[0])}</b> · ${esc(whoOf(L)||'Poora table')} · ${money(gstOf(sumAmt(L)).tot)}<br><small class="muted">${fmtDate(L[0].billed_at)}</small></span><button class="btn secondary small" data-rp="${esc(k)}">🖨 Dobara print</button></div>`}).join('')||'<div class="empty">Aaj abhi koi bill print nahi hua.</div>';
+ if(TBOPEN!==null)renderTableDetail();
 }
-function billedGroups(){const t0=new Date();t0.setHours(0,0,0,0);const g={};orders.forEach(o=>{if(o.status==='CANCELLED'||!o.billed_at||new Date(o.billed_at)<t0)return;(g[tKey(o)+'|'+o.billed_at]=g[tKey(o)+'|'+o.billed_at]||[]).push(o)});return g}
+function renderTableDetail(){
+ const L=tableGroups()[TBOPEN];
+ if(!L){$('tableModal').classList.remove('show');TBOPEN=null;return}
+ const C=groupBy(L,cKey).map(g=>g.sort(byTime));
+ $('tbDetail').innerHTML=`<h2>Table ${esc(TBOPEN)}</h2><p class="muted" style="font-size:12px">${C.length} customer · ${L.length} order</p>`+C.map(g=>{
+  const o=g[0],paid=g.every(x=>x.paid),T=gstOf(sumAmt(g)),k=cKey(o);
+  return `<div class="tcard ${paid?'paidc':'unpaid'}" style="margin:10px 0"><div class="thead"><b style="font-size:17px">👤 ${esc(o.customer_name||'Guest')}</b>${paid?'<span class="pill green">PAID</span>':'<span class="pill red">UNPAID</span>'}</div>${o.whatsapp?`<small class="muted">${esc(o.whatsapp)}</small>`:''}${g.map(x=>`<div class="tord"><div style="display:flex;justify-content:space-between;gap:8px"><b>#${esc(x.id)}</b><span>${statusPill(x.status)} ${x.paid?'<span class="pill green">PAID</span>':'<span class="pill red">UNPAID</span>'}</span></div><div>${itemsText(x)}</div><div style="display:flex;justify-content:space-between"><small>${fmtDate(x.created_at)} · ${esc(x.payment_method||'—')}</small><b>${money(x.amount)}</b></div></div>`).join('')}<div class="ttot"><span>Bill total (5% GST ke saath)</span><span>${money(T.tot)}</span></div><div class="actions">${paid?`<button class="btn dark small" data-bill="${esc(k)}">🧾 Bill print (QR ke saath)</button>`:`<button class="btn small" data-pay="${esc(k)}">✓ Payment mil gaya</button><small class="muted">Bill payment confirm hone ke baad banega</small>`}</div></div>`}).join('')
+  +(C.length>1&&L.every(o=>o.paid)?'<div class="actions"><button class="btn small" data-billtable="1">🧾 Poore table ka bill (QR ke saath)</button></div>':'');
+}
 async function markPaid(ids){
  if(!PAYCOLS)return notice('Pehle Supabase me payment_setup.sql chalayein.');
  const {error}=await db.from('orders').update({paid:true,paid_at:new Date().toISOString(),paid_by:currentUser?.email||null}).in('id',ids);
@@ -303,47 +312,28 @@ async function printBill(L,table){
  const w=window.open('','_blank');if(!w)return notice('Pop-up block hai. Browser me allow karein.');
  w.document.write('<p style="font:14px sans-serif">Bill ban raha hai…</p>');
  try{
-  if(!L.length){w.close();return notice('Is table par koi order nahi.')}
-  const unpaid=L.some(o=>!o.paid);
-  if(unpaid&&!unpaidOk()){w.close();return notice('Pehle payment confirm karein.')}
+  if(!L.length){w.close();return notice('Koi order nahi mila.')}
+  if(L.some(o=>!o.paid)){w.close();return notice('Pehle payment confirm karein.')}
   const m={};L.forEach(o=>(Array.isArray(o.items)?o.items:[]).forEach(i=>{const k=i.name+'|'+i.price;(m[k]=m[k]||{name:i.name,price:Number(i.price||0),qty:0}).qty+=Number(i.qty||1)}));
-  const lines=Object.values(m),sub=L.reduce((s,o)=>s+Number(o.amount||0),0),itemsSum=lines.reduce((s,x)=>s+x.price*x.qty,0);
-  const disc=Math.round((itemsSum-sub)*100)/100,T=gstOf(sub);
+  const lines=Object.values(m),sub=sumAmt(L),itemsSum=lines.reduce((s,x)=>s+x.price*x.qty,0),disc=Math.round((itemsSum-sub)*100)/100,T=gstOf(sub),who=whoOf(L);
   let qr='';
-  if(unpaid){
-   const {data:se}=await db.from('settings').select('value').eq('key','upi_id').maybeSingle();const upi=((se&&se.value)||'').trim();
-   if(upi){await loadQR();const k=`upi://pay?pa=${encodeURIComponent(upi)}&pn=YO%20CHINA&am=${T.tot.toFixed(2)}&cu=INR&tn=${encodeURIComponent('Table '+table)}`;
-    const d=document.createElement('div');d.style.cssText='position:fixed;left:-9999px';document.body.append(d);new QRCode(d,{text:k,width:220,height:220,correctLevel:QRCode.CorrectLevel.M});
-    const cv=d.querySelector('canvas');qr=cv?cv.toDataURL('image/png'):'';d.remove()}
-   else notice('Settings me UPI ID nahi hai, isliye QR nahi laga.')}
+  const {data:se}=await db.from('settings').select('value').eq('key','upi_id').maybeSingle();const upi=((se&&se.value)||'').trim();
+  if(upi){await loadQR();const k=`upi://pay?pa=${encodeURIComponent(upi)}&pn=YO%20CHINA&am=${T.tot.toFixed(2)}&cu=INR&tn=${encodeURIComponent('Table '+table)}`;
+   const d=document.createElement('div');d.style.cssText='position:fixed;left:-9999px';document.body.append(d);new QRCode(d,{text:k,width:220,height:220,correctLevel:QRCode.CorrectLevel.M});
+   const cv=d.querySelector('canvas');qr=cv?cv.toDataURL('image/png'):'';d.remove()}
+  else notice('Settings me UPI ID nahi hai, isliye QR nahi laga.');
   const r=(a,b,c='')=>`<div class="r ${c}"><span>${a}</span><span>${b}</span></div>`;
-  const html=`<!doctype html><html><head><meta charset="utf-8"><title>Bill Table ${esc(table)}</title><style>@page{size:80mm auto;margin:3mm}body{width:72mm;margin:0 auto;font:12px/1.4 monospace;color:#000}h2,.c{text-align:center;margin:2px 0}hr{border:0;border-top:1px dashed #000;margin:6px 0}.r{display:flex;justify-content:space-between;gap:6px}.b{font-weight:700;font-size:14px}img{display:block;margin:6px auto;width:46mm;height:46mm}</style></head><body><h2>YO CHINA</h2><div class="c">Chinese Kitchen</div><hr>${r('Table '+esc(table),new Date().toLocaleString('en-IN'))}<div>Order: ${L.map(o=>'#'+esc(o.id)).join(', ')}</div><hr>${lines.map(x=>r(esc(x.name)+' x'+x.qty,(x.price*x.qty).toFixed(2))).join('')}<hr>${disc>0.5?r('Discount','-'+disc.toFixed(2)):''}${r('Subtotal',T.sub.toFixed(2))}${r('SGST 2.5%',T.g.toFixed(2))}${r('CGST 2.5%',T.g.toFixed(2))}<hr>${r('TOTAL','Rs.'+T.tot.toFixed(2),'b')}<hr>${qr?`<div class="c">Scan karke Rs.${T.tot.toFixed(2)} pay karein</div><img src="${qr}">`:(unpaid?'':'<div class="c b">*** PAID ***</div>')}<div class="c">Dhanyavaad! Phir aaiyega</div></body></html>`;
+  const html=`<!doctype html><html><head><meta charset="utf-8"><title>Bill Table ${esc(table)}</title><style>@page{size:80mm auto;margin:3mm}body{width:72mm;margin:0 auto;font:12px/1.4 monospace;color:#000}h2,.c{text-align:center;margin:2px 0}hr{border:0;border-top:1px dashed #000;margin:6px 0}.r{display:flex;justify-content:space-between;gap:6px}.b{font-weight:700;font-size:14px}img{display:block;margin:6px auto;width:46mm;height:46mm}</style></head><body><h2>YO CHINA</h2><div class="c">Chinese Kitchen</div><hr>${r('Table '+esc(table),new Date().toLocaleString('en-IN'))}${who?`<div>Customer: ${esc(who)}</div>`:''}<div>Order: ${L.map(o=>'#'+esc(o.id)).join(', ')}</div><hr>${lines.map(x=>r(esc(x.name)+' x'+x.qty,(x.price*x.qty).toFixed(2))).join('')}<hr>${disc>0.5?r('Discount','-'+disc.toFixed(2)):''}${r('Subtotal',T.sub.toFixed(2))}${r('SGST 2.5%',T.g.toFixed(2))}${r('CGST 2.5%',T.g.toFixed(2))}<hr>${r('TOTAL','Rs.'+T.tot.toFixed(2),'b')}<hr>${qr?`<div class="c">Scan karke Rs.${T.tot.toFixed(2)} pay karein</div><img src="${qr}">`:''}<div class="c">Dhanyavaad! Phir aaiyega</div></body></html>`;
   w.document.open();w.document.write(html);w.document.close();setTimeout(()=>w.print(),500);
-  if(!unpaid&&PAYCOLS){const ts=new Date().toISOString(),ids=L.map(o=>o.id);const {error}=await db.from('orders').update({billed_at:ts}).in('id',ids);if(!error){const S=new Set(ids.map(String));orders.forEach(o=>{if(S.has(String(o.id)))o.billed_at=ts});renderTables()}else notice(error.message)}
+  if(PAYCOLS){const ts=new Date().toISOString(),ids=L.map(o=>o.id);const {error}=await db.from('orders').update({billed_at:ts}).in('id',ids);if(!error){const S=new Set(ids.map(String));orders.forEach(o=>{if(S.has(String(o.id)))o.billed_at=ts});renderTables()}else notice(error.message)}
  }catch(e){try{w.close()}catch(_){}notice(e.message||'Bill print error')}}
-$('tbGrid').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.pay){const o=orders.find(x=>String(x.id)===d.pay);if(o&&confirm(`Table ${o.table_number}, order #${o.id}: payment mil gaya? (${money(gstOf(Number(o.amount||0)).tot)} GST ke saath)`))markPaid([d.pay])}
- else if(d.payall!==undefined){const L=openOrders().filter(o=>tKey(o)===d.payall&&!o.paid);if(L.length&&confirm(`Table ${d.payall}: ${money(gstOf(L.reduce((s,o)=>s+Number(o.amount||0),0)).tot)} (GST ke saath) ka payment mil gaya?`))markPaid(L.map(o=>String(o.id)))}
- else if(d.bill!==undefined)printBill(openOrders().filter(o=>tKey(o)===d.bill).sort(byTime),d.bill)};
-$('tbBilled').onclick=e=>{const b=e.target.closest('[data-rp]');if(!b)return;const k=b.dataset.rp,L=(billedGroups()[k]||[]).sort(byTime);printBill(L,k.split('|')[0])};
-
-/* ===== Customer groups (same naam + number) ===== */
-function custKey(o){const ph=String(o.whatsapp||'').replace(/\D/g,'').slice(-10);return String(o.customer_name||'Guest').trim().toLowerCase()+'|'+ph}
-function groupCust(L){const m=new Map();L.forEach(o=>{const k=custKey(o);if(!m.has(k))m.set(k,[]);m.get(k).push(o)});return [...m.values()]}
-function itemTotals(L){const m={};L.forEach(o=>(Array.isArray(o.items)?o.items:[]).forEach(i=>{m[i.name]=(m[i.name]||0)+Number(i.qty||1)}));return Object.entries(m).sort((a,b)=>b[1]-a[1])}
-const itemLine=L=>itemTotals(L).map(([n,q])=>esc(n)+' ×'+q).join(', ')||'—';
-function custBlock(g,orderRow){const o=g[0];g.sort(byTime);
- return `<div style="border-top:2px solid #e9e2da;padding-top:8px;margin-top:8px"><div><b>👤 ${esc(o.customer_name||'Guest')}</b>${o.whatsapp?' · '+esc(o.whatsapp):''} <small class="muted">· ${g.length} order</small></div>${g.length>1?`<div style="font-size:11px;margin:3px 0 4px"><b>Total order:</b> ${itemLine(g)}</div>`:''}${g.map(orderRow).join('')}</div>`}
-const CUOPEN=new Set();
-function renderCustGroups(){
- const box=$('tbCust');if(!box)return;
- const q=($('tbCustQ').value||'').trim().toLowerCase();
- let G=groupCust(orders.filter(o=>o.status!=='CANCELLED')).map(g=>g.sort(byTime));
- G=G.filter(g=>!q||((g[0].customer_name||'Guest')+' '+(g[0].whatsapp||'')).toLowerCase().includes(q)).sort((a,b)=>new Date(b[b.length-1].created_at)-new Date(a[a.length-1].created_at));
- const total=G.length;G=G.slice(0,100);
- box.innerHTML=(G.map(g=>{const o=g[0],k=custKey(o),spent=g.reduce((s,x)=>s+Number(x.amount||0),0);
-  return `<details data-k="${esc(k)}" ${CUOPEN.has(k)?'open':''} style="border-bottom:1px solid #eee;padding:9px 0"><summary style="cursor:pointer"><b>${esc(o.customer_name||'Guest')}</b>${o.whatsapp?' · '+esc(o.whatsapp):''} <small class="muted">· ${g.length} order · ${money(spent)} · aakhri: ${fmtDate(g[g.length-1].created_at)}</small></summary><div style="font-size:11px;margin:6px 0"><b>Ab tak ka order:</b> ${itemLine(g)}</div>${g.slice().reverse().map(x=>`<div class="tord"><div style="display:flex;justify-content:space-between;gap:8px"><b>#${esc(x.id)} · Table ${esc(x.table_number||'—')}</b><span>${statusPill(x.status)}</span></div><div>${(Array.isArray(x.items)?x.items:[]).map(i=>esc(i.name)+' ×'+Number(i.qty||1)).join(', ')}</div><small>${fmtDate(x.created_at)} · ${money(x.amount)}</small></div>`).join('')}</details>`}).join('')||'<div class="empty">Koi customer nahi mila.</div>')+(total>100?`<p class="muted" style="font-size:11px">Pehle 100 customer dikhaye ja rahe hain. Baaki ke liye search karein.</p>`:'')}
-$('tbCust').addEventListener('toggle',e=>{const d=e.target;if(d.tagName==='DETAILS'){d.open?CUOPEN.add(d.dataset.k):CUOPEN.delete(d.dataset.k)}},true);
+$('tbGrid').onclick=e=>{const c=e.target.closest('[data-open]');if(!c)return;TBOPEN=c.dataset.open;renderTableDetail();$('tableModal').classList.add('show')};
+$('closeTable').onclick=()=>{TBOPEN=null;$('tableModal').classList.remove('show')};
+$('tbDetail').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,L=tableGroups()[TBOPEN]||[];
+ if(d.pay){const g=L.filter(o=>cKey(o)===d.pay&&!o.paid);if(g.length&&confirm(`${g[0].customer_name||'Guest'}: ${money(gstOf(sumAmt(g)).tot)} (GST ke saath) ka payment mil gaya?`))markPaid(g.map(o=>String(o.id)))}
+ else if(d.bill)printBill(L.filter(o=>cKey(o)===d.bill).sort(byTime),TBOPEN);
+ else if(d.billtable)printBill(L.slice().sort(byTime),TBOPEN)};
+$('tbBilled').onclick=e=>{const b=e.target.closest('[data-rp]');if(!b)return;const k=b.dataset.rp;printBill((billedGroups()[k]||[]).sort(byTime),k.split('|')[0])};
 </script>
 </body>
 </html>
