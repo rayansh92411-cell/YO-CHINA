@@ -11,6 +11,7 @@
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}.hidden{display:none!important}.login-wrap{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 80% 15%,#e9d6bd,transparent 34%),linear-gradient(135deg,#211d1b,#641419)}.login-card{width:min(420px,100%);background:#fff;border-radius:22px;padding:32px;box-shadow:0 25px 80px #0004}.logo{display:flex;align-items:center;gap:12px;margin-bottom:28px}.logo-mark{width:46px;height:46px;border-radius:14px;background:var(--red);color:#fff;display:grid;place-items:center;font:26px Georgia}.logo strong{letter-spacing:.16em;font-size:15px}.logo small{display:block;color:var(--muted);font-size:10px;letter-spacing:.2em;margin-top:4px}.login-card h1{font:500 30px Georgia;margin:0 0 8px}.muted{color:var(--muted)}.login-card p{font-size:13px;line-height:1.6;margin:0 0 22px}.field{display:grid;gap:7px;margin:13px 0}.field label{font-size:11px;font-weight:750;color:#514a45}.field input,.field select,.field textarea,.toolbar input,.toolbar select{width:100%;border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff;outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--gold)}.btn{border:0;border-radius:10px;background:var(--red);color:white;padding:11px 16px;font-size:12px;font-weight:750}.btn:hover{background:#a52a31}.btn:disabled{opacity:.55;cursor:wait}.btn.secondary{background:#f2ece5;color:var(--ink)}.btn.dark{background:var(--ink)}.btn.danger{background:#a32b2b}.btn.small{padding:8px 11px}.app{min-height:100vh}.sidebar{position:fixed;inset:0 auto 0 0;width:245px;background:#211d1b;color:#fff;padding:24px 17px;display:flex;flex-direction:column;z-index:5}.sidebar .logo{padding:0 8px;margin-bottom:34px}.sidebar .logo-mark{background:var(--red)}.sidebar .logo small{color:#bdb1a7}.nav-label{font-size:9px;color:#a99b90;letter-spacing:.2em;padding:0 12px;margin:10px 0}.nav-btn{width:100%;border:0;background:transparent;color:#d8cec6;text-align:left;padding:13px 12px;border-radius:10px;font-size:12px;margin:2px 0}.nav-btn.active,.nav-btn:hover{background:#3b302c;color:#fff}.nav-btn span{display:inline-block;width:25px}.side-bottom{margin-top:auto}.main{margin-left:245px;padding:26px 30px;max-width:1600px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:25px}.topbar h1{font:500 30px Georgia;margin:0}.topbar p{font-size:12px;color:var(--muted);margin:6px 0 0}.top-actions{display:flex;gap:9px;align-items:center}.status-dot{width:8px;height:8px;border-radius:50%;background:#b7a99d;display:inline-block;margin-right:6px}.status-dot.ok{background:#3d9a68}.status-text{font-size:11px;color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:20px}.stat{background:var(--paper);border:1px solid var(--line);border-radius:15px;padding:18px;box-shadow:var(--shadow)}.stat .label{font-size:11px;color:var(--muted)}.stat strong{display:block;font:500 27px Georgia;margin:10px 0 4px}.stat small{font-size:10px;color:var(--muted)}.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:20px;box-shadow:var(--shadow);margin-bottom:18px}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.panel-head h2{font:500 21px Georgia;margin:0}.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}.toolbar input{max-width:260px}.toolbar select{max-width:180px}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:700px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #f0ebe5;font-size:11px;vertical-align:middle}th{color:var(--muted);font-weight:750;background:#fcfaf7}td strong{font-size:12px}.pill{display:inline-block;border-radius:30px;padding:5px 9px;font-size:9px;font-weight:800;background:#f3eee8;color:#66584c}.pill.green{background:#e7f4eb;color:#28734e}.pill.red{background:#fae9e7;color:#a32b2b}.pill.gold{background:#f8f0dc;color:#8b6723}.actions{display:flex;gap:6px;flex-wrap:wrap}.thumb{width:42px;height:42px;object-fit:cover;border-radius:9px;background:#f2ece5}.empty{padding:35px;text-align:center;color:var(--muted);font-size:12px}.section{display:none}.section.active{display:block}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.form-grid .wide{grid-column:1/-1}.modal{position:fixed;inset:0;background:#17110f88;z-index:20;display:none;place-items:center;padding:18px}.modal.show{display:grid}.modal-card{background:#fff;border-radius:18px;padding:23px;width:min(620px,100%);max-height:92vh;overflow:auto}.modal-card h2{font:500 25px Georgia;margin:0 0 8px}.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}.preview{width:74px;height:74px;object-fit:cover;border-radius:12px;background:#f2ece5}.notice{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);background:#211d1b;color:white;padding:12px 18px;border-radius:30px;font-size:12px;opacity:0;transition:.2s;z-index:40;max-width:90%;text-align:center}.notice.show{opacity:1;transform:translate(-50%,0)}.mobile-menu{display:none}
 @media(max-width:900px){.sidebar{width:205px}.main{margin-left:205px;padding:22px}.stats{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:650px){.sidebar{width:0;padding:0;overflow:hidden;transition:.2s}.sidebar.open{width:245px;padding:20px 15px}.main{margin-left:0;padding:17px}.mobile-menu{display:inline-block}.topbar h1{font-size:24px}.topbar{align-items:flex-start}.top-actions .status-text{display:none}.stats{gap:9px}.stat{padding:14px}.stat strong{font-size:23px}.panel{padding:14px}.form-grid{grid-template-columns:1fr}.form-grid .wide{grid-column:auto}}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}.tcard{border:1px solid var(--line);border-radius:15px;padding:16px;background:#fff;box-shadow:var(--shadow)}.tcard.unpaid{border-left:5px solid #a32b2b}.tcard.paidc{border-left:5px solid var(--green)}.thead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.thead b{font:500 21px Georgia}.tord{padding:9px 0;border-top:1px solid #f0ebe5;font-size:11px}.tord small{color:var(--muted)}.ttot{display:flex;justify-content:space-between;font-weight:800;font-size:13px;margin:10px 0}
 </style>
 </head>
 <body>
@@ -31,6 +32,7 @@
   <div class="nav-label">WORKSPACE</div>
   <button class="nav-btn active" data-page="overview"><span>▦</span>Overview</button>
   <button class="nav-btn" data-page="orders"><span>▤</span>Orders</button>
+  <button class="nav-btn" data-page="tables"><span>🍽</span>Tables & Billing</button>
   <button class="nav-btn" data-page="menu"><span>♨</span>Menu management</button>
   <button class="nav-btn" data-page="reports"><span>▥</span>Sales & reports</button>
   <button class="nav-btn" data-page="offers"><span>🎁</span>Offers & rates</button>
@@ -56,6 +58,14 @@
       <div class="toolbar"><input id="orderSearch" placeholder="Search order, table or customer"><select id="orderStatus"><option value="">All statuses</option><option>NEW</option><option>ACCEPTED</option><option>PREPARING</option><option>READY</option><option>COMPLETED</option><option>CANCELLED</option></select><input id="orderDate" type="date"></div>
       <div class="table-wrap"><table><thead><tr><th>ORDER ID</th><th>TABLE</th><th>CUSTOMER</th><th>ITEMS</th><th>AMOUNT</th><th>STATUS</th><th>UPDATE</th><th>DETAILS</th></tr></thead><tbody id="ordersBody"></tbody></table></div>
     </div>
+  </section>
+  <section id="tables" class="section">
+    <div class="panel"><div class="panel-head"><h2>Tables & Billing</h2><span class="muted" style="font-size:11px">Har 15 second me auto-refresh</span></div>
+      <p id="tbWarn" class="hidden" style="color:#a32b2b;font-size:12px">⚠ Supabase me payment columns nahi hain. Pehle payment_setup.sql chalayein.</p>
+      <div id="tbStats" class="muted" style="font-size:12px;margin-bottom:10px"></div>
+      <label style="font-size:11px;display:block;margin-bottom:14px"><input type="checkbox" id="tbUnpaidOk" onchange="renderTables()"> Payment se pehle bhi QR wala bill print karne dein</label>
+      <div id="tbGrid" class="tgrid"></div></div>
+    <div class="panel"><div class="panel-head"><h2>Aaj ke printed bills (dobara print)</h2></div><div id="tbBilled"></div></div>
   </section>
   <section id="menu" class="section">
     <div class="panel"><div class="panel-head"><h2>Menu items</h2><button class="btn" id="addItemBtn">＋ Add item</button></div>
@@ -131,9 +141,11 @@ async function loadMenu(){
  if(error)throw error;menuItems=data||[];renderMenu();$('menuCount').textContent=menuItems.length;$('availableCount').textContent=menuItems.filter(x=>x.available!==false).length+' available';
 }
 async function loadOrders(){
- const {data,error}=await db.from('orders').select('id,table_number,customer_name,instructions,payment_method,items,amount,status,reject_reason,prep_minutes,created_at').order('created_at',{ascending:false}).limit(1000);
+ const COLS='id,table_number,customer_name,instructions,payment_method,items,amount,status,reject_reason,prep_minutes,created_at';
+ let {data,error}=await db.from('orders').select(COLS+',paid,paid_at,billed_at').order('created_at',{ascending:false}).limit(1000);
+ PAYCOLS=!error;if(error){({data,error}=await db.from('orders').select(COLS).order('created_at',{ascending:false}).limit(1000))}
  let W={};try{const r=await db.rpc('orders_report',{p_limit:1000});(r.data||[]).forEach(x=>W[x.id]=x.whatsapp)}catch(_){}
- if(error)throw error;orders=(data||[]).map(o=>({...o,whatsapp:W[o.id]||'',status:D2S[o.status]||String(o.status||'NEW').toUpperCase()}));renderOrders();renderOverview();renderReports();
+ if(error)throw error;orders=(data||[]).map(o=>({...o,whatsapp:W[o.id]||'',status:D2S[o.status]||String(o.status||'NEW').toUpperCase()}));renderOrders();renderOverview();renderReports();renderTables();
 }
 async function refreshAll(){if(!db)return;setDb(false,'Refreshing…');try{await Promise.all([loadMenu(),loadOrders(),loadExtra()]);setDb(true,'Supabase connected')}catch(e){setDb(false,'Database error');notice(e.message||'Could not load data');console.error(e)}}
 function renderOverview(){
@@ -151,7 +163,7 @@ function renderOrders(){
  $('ordersBody').querySelectorAll('[data-detail]').forEach(el=>el.addEventListener('click',()=>showOrder(el.dataset.detail)));
 }
 async function updateOrderStatus(id,status){try{let upd={status:S2D[status]||String(status).toLowerCase()};if(status==='CANCELLED'){const r=prompt('Cancel/Reject ka karan likhein');if(!r){refreshAll();return}upd.reject_reason=r}if(status==='ACCEPTED'){const m=prompt('Kitne minute lagenge?','20');if(m&&+m>0)upd.prep_minutes=+m}
-const {error}=await db.from('orders').update(upd).eq('id',id);if(error)throw error;let o=orders.find(x=>String(x.id)===String(id));if(o)o.status=status;renderOrders();renderOverview();renderReports();notice('Order status updated.')}catch(e){notice('Update failed: '+e.message);refreshAll()}}
+const {error}=await db.from('orders').update(upd).eq('id',id);if(error)throw error;let o=orders.find(x=>String(x.id)===String(id));if(o)o.status=status;renderOrders();renderOverview();renderReports();renderTables();notice('Order status updated.')}catch(e){notice('Update failed: '+e.message);refreshAll()}}
 function showOrder(id){let o=orders.find(x=>String(x.id)===String(id));if(!o)return;let items=Array.isArray(o.items)?o.items:[];$('orderDetails').innerHTML=`<p><b>Order:</b> ${esc(o.id)} &nbsp; ${statusPill(o.status)}</p><p><b>Table:</b> ${esc(o.table_number||'—')} &nbsp; <b>Customer:</b> ${esc(o.customer_name||'Guest')}</p><p><b>Phone:</b> ${esc(o.whatsapp||'—')}</p><p><b>Time:</b> ${fmtDate(o.created_at)}</p><p><b>Payment:</b> ${esc(o.payment_method||'—')}</p><p><b>Instructions:</b> ${esc(o.instructions||'—')}</p><hr>${items.map(x=>`<p>${esc(x.name)} × ${Number(x.qty||1)} <span style="float:right">${money(Number(x.price||0)*Number(x.qty||1))}</span></p>`).join('')}<hr><h3>Total: ${money(o.amount)}</h3>`;$('orderModal').classList.add('show')}
 function renderMenu(){
  const q=$('menuSearch').value.toLowerCase(),cat=$('menuCategory').value,av=$('menuAvailability').value;
@@ -182,7 +194,7 @@ function renderReports(){
  $('bestSellers').innerHTML=Object.entries(best).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([n,q])=>`<tr><td>${esc(n)}</td><td>${q}</td></tr>`).join('')||'<tr><td colspan="2" class="empty">No item data found.</td></tr>';
 }
 function exportCsv(){let rows=[['Order ID','Date','Table','Customer','Phone','Amount','Status','Items'],...orders.map(o=>[o.id,o.created_at,o.table_number,o.customer_name,o.whatsapp,o.amount,o.status,JSON.stringify(o.items||[])])];let csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/^([=+\-@])/,"'$1").replace(/"/g,'""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='yo-china-orders.csv';a.click();URL.revokeObjectURL(a.href)}
-function navigate(page){document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===page));document.querySelectorAll('.nav-btn[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));$('pageTitle').textContent=({overview:'Dashboard overview',orders:'Order management',menu:'Menu management',reports:'Sales & reports',staff:'Staff',settings:'Settings',offers:'Offers & rates'})[page]||'Dashboard';$('sidebar').classList.remove('open')}
+function navigate(page){document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===page));document.querySelectorAll('.nav-btn[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));$('pageTitle').textContent=({overview:'Dashboard overview',orders:'Order management',menu:'Menu management',reports:'Sales & reports',tables:'Tables & billing',staff:'Staff',settings:'Settings',offers:'Offers & rates'})[page]||'Dashboard';$('sidebar').classList.remove('open')}
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page)));
 document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.goto)));
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginBtn').disabled=true;$('loginBtn').textContent='Signing in…';$('loginError').textContent='';try{if(!db)throw Error('Supabase client unavailable. Check internet connection.');let {data,error}=await db.auth.signInWithPassword({email:$('email').value,password:$('password').value});if(error)throw error;currentUser=data.user;if(await gate(data.user))showApp()}catch(err){$('loginError').textContent=err.message||'Sign in failed'}finally{$('loginBtn').disabled=false;$('loginBtn').textContent='Sign in to dashboard'}});
@@ -255,6 +267,62 @@ $('cpAdd').onclick=async()=>{const code=$('cpCode').value.trim().toUpperCase().r
  const {error}=await db.from('coupons').insert({code,kind,value:kind==='freebie'?0:val,freebie_text:fr||null,min_order:+$('cpMin').value||0,usage_limit:+$('cpLim').value||null,expires_at:days>0?new Date(Date.now()+days*864e5).toISOString():null,active:true});
  if(error)return notice(error.message);['cpCode','cpVal','cpFree','cpMin','cpDays','cpLim'].forEach(i=>$(i).value='');notice('Coupon ban gaya.');loadOffers()};
 $('catGo').onclick=async()=>{const c=$('catSel').value,p=+$('catPct').value;if(!c||!p)return notice('Category aur % chunein');if(!confirm(`"${c}" ke sabhi dish ka rate ${Math.abs(p)}% ${p>0?'badhega':'ghatega'}. Pakka?`))return;const {data,error}=await db.rpc('bump_category',{p_cat:c,p_pct:p});if(error)return notice(error.message);notice(data+' dish ka rate badal gaya.');$('catPct').value='';loadMenu()};
+
+/* ===== Tables & Billing ===== */
+let PAYCOLS=true;
+const gstOf=sub=>{const g=Math.round(sub*2.5)/100;return{sub,g,tot:Math.round((sub+g*2)*100)/100}};
+function loadQR(){return window.QRCode?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';s.onload=ok;s.onerror=()=>no(new Error('QR library load nahi hui, internet check karein'));document.head.append(s)})}
+const unpaidOk=()=>!!($('tbUnpaidOk')&&$('tbUnpaidOk').checked);
+const byTime=(a,b)=>new Date(a.created_at)-new Date(b.created_at);
+const tKey=o=>String(o.table_number??'?');
+const openOrders=()=>{const cut=Date.now()-864e5;return orders.filter(o=>o.status!=='CANCELLED'&&!o.billed_at&&new Date(o.created_at)>=cut)};
+function renderTables(){
+ const grid=$('tbGrid');if(!grid)return;
+ $('tbWarn').classList.toggle('hidden',PAYCOLS);
+ const open=openOrders(),by={};open.forEach(o=>{(by[tKey(o)]=by[tKey(o)]||[]).push(o)});
+ const keys=Object.keys(by).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+ const un=open.filter(o=>!o.paid);
+ $('tbStats').innerHTML=`Active tables: <b>${keys.length}</b> · Unpaid orders: <b>${un.length}</b> · Baaki amount (GST ke bina): <b>${money(un.reduce((s,o)=>s+Number(o.amount||0),0))}</b>`;
+ grid.innerHTML=keys.map(t=>{
+  const L=by[t].sort(byTime),up=L.filter(o=>!o.paid),T=gstOf(L.reduce((s,o)=>s+Number(o.amount||0),0));
+  const rows=L.map(o=>`<div class="tord"><div style="display:flex;justify-content:space-between;gap:8px"><b>#${esc(o.id)}</b><span>${statusPill(o.status)} ${o.paid?'<span class="pill green">PAID</span>':'<span class="pill red">UNPAID</span>'}</span></div><div>${(Array.isArray(o.items)?o.items:[]).map(i=>esc(i.name)+' ×'+Number(i.qty||1)).join(', ')}</div><div style="display:flex;justify-content:space-between;align-items:center"><small>${fmtDate(o.created_at)} · ${esc(o.payment_method||'—')}</small><span><b>${money(o.amount)}</b>${o.paid?'':` <button class="btn secondary small" data-pay="${esc(o.id)}">✓ Paid</button>`}</span></div></div>`).join('');
+  return `<div class="tcard ${up.length?'unpaid':'paidc'}"><div class="thead"><b>Table ${esc(t)}</b>${up.length?`<span class="pill red">${up.length} UNPAID</span>`:'<span class="pill green">SAB PAID</span>'}</div>${rows}<div class="ttot"><span>Bill total (5% GST ke saath)</span><span>${money(T.tot)}</span></div><div class="actions">${up.length?`<button class="btn small" data-payall="${esc(t)}">✓ Sab ka payment mil gaya</button>`:''}${!up.length||unpaidOk()?`<button class="btn dark small" data-bill="${esc(t)}">🧾 Bill print</button>`:'<small class="muted">Bill print ke liye pehle payment confirm karein</small>'}</div></div>`}).join('')||'<div class="empty">Abhi kisi table par koi open order nahi.</div>';
+ const g=billedGroups();
+ $('tbBilled').innerHTML=Object.keys(g).sort((a,b)=>b.split('|')[1].localeCompare(a.split('|')[1])).map(k=>{const L=g[k],T=gstOf(L.reduce((s,o)=>s+Number(o.amount||0),0));return `<div class="row" style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #eee"><span><b>Table ${esc(k.split('|')[0])}</b> · ${L.length} order(s) · ${money(T.tot)}<br><small class="muted">${fmtDate(L[0].billed_at)}</small></span><button class="btn secondary small" data-rp="${esc(k)}">🖨 Dobara print</button></div>`}).join('')||'<div class="empty">Aaj abhi koi bill print nahi hua.</div>';
+}
+function billedGroups(){const t0=new Date();t0.setHours(0,0,0,0);const g={};orders.forEach(o=>{if(o.status==='CANCELLED'||!o.billed_at||new Date(o.billed_at)<t0)return;(g[tKey(o)+'|'+o.billed_at]=g[tKey(o)+'|'+o.billed_at]||[]).push(o)});return g}
+async function markPaid(ids){
+ if(!PAYCOLS)return notice('Pehle Supabase me payment_setup.sql chalayein.');
+ const {error}=await db.from('orders').update({paid:true,paid_at:new Date().toISOString(),paid_by:currentUser?.email||null}).in('id',ids);
+ if(error)return notice('Payment save nahi hua: '+error.message);
+ const S=new Set(ids.map(String));orders.forEach(o=>{if(S.has(String(o.id)))o.paid=true});renderTables();notice('Payment confirm ho gaya.')}
+async function printBill(L,table){
+ const w=window.open('','_blank');if(!w)return notice('Pop-up block hai. Browser me allow karein.');
+ w.document.write('<p style="font:14px sans-serif">Bill ban raha hai…</p>');
+ try{
+  if(!L.length){w.close();return notice('Is table par koi order nahi.')}
+  const unpaid=L.some(o=>!o.paid);
+  if(unpaid&&!unpaidOk()){w.close();return notice('Pehle payment confirm karein.')}
+  const m={};L.forEach(o=>(Array.isArray(o.items)?o.items:[]).forEach(i=>{const k=i.name+'|'+i.price;(m[k]=m[k]||{name:i.name,price:Number(i.price||0),qty:0}).qty+=Number(i.qty||1)}));
+  const lines=Object.values(m),sub=L.reduce((s,o)=>s+Number(o.amount||0),0),itemsSum=lines.reduce((s,x)=>s+x.price*x.qty,0);
+  const disc=Math.round((itemsSum-sub)*100)/100,T=gstOf(sub);
+  let qr='';
+  if(unpaid){
+   const {data:se}=await db.from('settings').select('value').eq('key','upi_id').maybeSingle();const upi=((se&&se.value)||'').trim();
+   if(upi){await loadQR();const k=`upi://pay?pa=${encodeURIComponent(upi)}&pn=YO%20CHINA&am=${T.tot.toFixed(2)}&cu=INR&tn=${encodeURIComponent('Table '+table)}`;
+    const d=document.createElement('div');d.style.cssText='position:fixed;left:-9999px';document.body.append(d);new QRCode(d,{text:k,width:220,height:220,correctLevel:QRCode.CorrectLevel.M});
+    const cv=d.querySelector('canvas');qr=cv?cv.toDataURL('image/png'):'';d.remove()}
+   else notice('Settings me UPI ID nahi hai, isliye QR nahi laga.')}
+  const r=(a,b,c='')=>`<div class="r ${c}"><span>${a}</span><span>${b}</span></div>`;
+  const html=`<!doctype html><html><head><meta charset="utf-8"><title>Bill Table ${esc(table)}</title><style>@page{size:80mm auto;margin:3mm}body{width:72mm;margin:0 auto;font:12px/1.4 monospace;color:#000}h2,.c{text-align:center;margin:2px 0}hr{border:0;border-top:1px dashed #000;margin:6px 0}.r{display:flex;justify-content:space-between;gap:6px}.b{font-weight:700;font-size:14px}img{display:block;margin:6px auto;width:46mm;height:46mm}</style></head><body><h2>YO CHINA</h2><div class="c">Chinese Kitchen</div><hr>${r('Table '+esc(table),new Date().toLocaleString('en-IN'))}<div>Order: ${L.map(o=>'#'+esc(o.id)).join(', ')}</div><hr>${lines.map(x=>r(esc(x.name)+' x'+x.qty,(x.price*x.qty).toFixed(2))).join('')}<hr>${disc>0.5?r('Discount','-'+disc.toFixed(2)):''}${r('Subtotal',T.sub.toFixed(2))}${r('SGST 2.5%',T.g.toFixed(2))}${r('CGST 2.5%',T.g.toFixed(2))}<hr>${r('TOTAL','Rs.'+T.tot.toFixed(2),'b')}<hr>${qr?`<div class="c">Scan karke Rs.${T.tot.toFixed(2)} pay karein</div><img src="${qr}">`:(unpaid?'':'<div class="c b">*** PAID ***</div>')}<div class="c">Dhanyavaad! Phir aaiyega</div></body></html>`;
+  w.document.open();w.document.write(html);w.document.close();setTimeout(()=>w.print(),500);
+  if(!unpaid&&PAYCOLS){const ts=new Date().toISOString(),ids=L.map(o=>o.id);const {error}=await db.from('orders').update({billed_at:ts}).in('id',ids);if(!error){const S=new Set(ids.map(String));orders.forEach(o=>{if(S.has(String(o.id)))o.billed_at=ts});renderTables()}else notice(error.message)}
+ }catch(e){try{w.close()}catch(_){}notice(e.message||'Bill print error')}}
+$('tbGrid').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.pay){const o=orders.find(x=>String(x.id)===d.pay);if(o&&confirm(`Table ${o.table_number}, order #${o.id}: payment mil gaya? (${money(gstOf(Number(o.amount||0)).tot)} GST ke saath)`))markPaid([d.pay])}
+ else if(d.payall!==undefined){const L=openOrders().filter(o=>tKey(o)===d.payall&&!o.paid);if(L.length&&confirm(`Table ${d.payall}: ${money(gstOf(L.reduce((s,o)=>s+Number(o.amount||0),0)).tot)} (GST ke saath) ka payment mil gaya?`))markPaid(L.map(o=>String(o.id)))}
+ else if(d.bill!==undefined)printBill(openOrders().filter(o=>tKey(o)===d.bill).sort(byTime),d.bill)};
+$('tbBilled').onclick=e=>{const b=e.target.closest('[data-rp]');if(!b)return;const k=b.dataset.rp,L=(billedGroups()[k]||[]).sort(byTime);printBill(L,k.split('|')[0])};
 </script>
 </body>
 </html>
