@@ -14,7 +14,13 @@ function remind(id){const o=ORD[id];if(!o||!o.whatsapp)return;
  REM[id]={n:r.n+1,t:Date.now()};try{localStorage.setItem('rem',JSON.stringify(REM))}catch(e){}
  open('https://wa.me/91'+ph+'?text='+encodeURIComponent(msg),'_blank');load()}
 async function load(){
- const{data}=await SB.from('orders').select('id,table_number,customer_name,instructions,payment_method,items,amount,status,prep_minutes,freebie,created_at,whatsapp,consent').in('status',['placed','accepted','preparing','ready']).order('created_at');
+ const BASE='id,table_number,customer_name,instructions,payment_method,items,amount,status,prep_minutes,freebie,created_at';
+ let data=null,err=null;
+ for(const extra of [',whatsapp',',phone','']){
+  const r=await SB.from('orders').select(BASE+extra).in('status',['placed','accepted','preparing','ready']).order('created_at');
+  if(!r.error){data=r.data;(data||[]).forEach(o=>{if(!o.whatsapp&&o.phone)o.whatsapp=o.phone});err=null;break}
+  err=r.error}
+ if(err){$('#list').innerHTML='<div class=card><b>Orders load nahi hue:</b><br><small>'+esc(err.message)+'</small></div>';return}
  ORD={};(data||[]).forEach(o=>ORD[o.id]=o);$('#list').innerHTML=(data||[]).map(o=>`<div class=card><b>Table ${o.table_number}</b> · #${o.id} · <small>${o.status}</small><br>${(o.items||[]).map(i=>`${esc(i.name)} × ${i.qty}`).join('<br>')}<br><small>${esc(o.customer_name)} ${esc(o.instructions)}</small>${o.freebie?`<br><b>🎁 Freebie: ${esc(o.freebie)}</b>`:''}<br>₹${o.amount} · ${esc(o.payment_method)}<br>${o.status=='placed'?`<button onclick="acc('${o.id}')">Accept</button><button class=bad onclick="rej('${o.id}')">Reject</button>`:`<button onclick="set('${o.id}','${NEXT[o.status][0]}')">${NEXT[o.status][1]}</button>${o.status=='ready'?`<button class=alt onclick="bill('${o.id}')">🧾 Bill</button>`:''}${o.status=='ready'&&o.whatsapp?`<br><button onclick="remind('${o.id}')">${(REM[o.id]||{n:0}).n?'🔔 Dobara Yaad dilayein':'📲 WhatsApp: Order Ready'}</button>${REM[o.id]?`<br><small>Msg ${REM[o.id].n} baar bheja · last ${new Date(REM[o.id].t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}</small>`:''}`:''}`}</div>`).join('')||'<p>Koi active order nahi</p>';
  const{data:w}=await SB.from('waiter_calls').select('*').eq('resolved',false);
  $('#calls').innerHTML=(w||[]).map(c=>`<div class=card>Table ${c.table_number} waiter bula raha hai <button onclick="done('${c.id}')">Ho gaya</button></div>`).join('')}
