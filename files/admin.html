@@ -90,12 +90,31 @@
 <section id="purchases" class="section">
 <div class="panel"><div class="panel-head"><h2>Naya purchase / kharcha add karein</h2></div>
 <div class="toolbar"><input id="pcDate" type="date"><input id="pcSupplier" placeholder="Kis se kharida (dukaan / vendor ka naam)"><input id="pcItem" placeholder="Kya kharida (jaise Atta, Gas cylinder)"><input id="pcQty" placeholder="Kitna (jaise 10 kg, 2 piece)"><input id="pcAmt" type="number" min="0" step="0.01" placeholder="Total amount ₹"></div>
+<div class="toolbar"><input id="pcPaid" type="number" min="0" step="0.01" placeholder="Abhi kitna diya ₹ (0 = poora udhaar)"><select id="pcMode"><option>Cash</option><option>UPI</option><option>Bank Transfer</option><option>Cheque</option><option>Card</option></select><span class="muted" style="font-size:11px;align-self:center">Payment kis mode se kiya. Baaki vendor khate me udhaar rahega.</span></div>
 <div class="toolbar"><button class="btn secondary" type="button" id="pcCamBtn">📷 Camera se bill ki photo</button><button class="btn secondary" type="button" id="pcGalBtn">🖼 Gallery se photo chunein</button><button class="btn" type="button" id="pcSave">＋ Purchase save karein</button></div>
 <input id="pcCam" type="file" accept="image/*" capture="environment" class="hidden"><input id="pcGal" type="file" accept="image/*" class="hidden">
 <div id="pcPrev" class="muted" style="font-size:11px;margin-top:6px">Bill ki photo optional hai.</div></div>
-<div class="panel"><div class="panel-head"><h2>Purchase list</h2><div><input id="pcMonth" type="month" style="padding:8px;border:1px solid var(--line);border-radius:10px"></div></div>
+<div class="panel"><div class="panel-head"><h2>Purchase list</h2><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn" type="button" id="pcXls">📊 Excel download (CA ke liye)</button><input id="pcMonth" type="month" style="padding:8px;border:1px solid var(--line);border-radius:10px"></div></div>
 <div id="pcTotal" class="muted" style="font-size:12px;margin-bottom:10px"></div>
 <div class="table-wrap"><table><thead><tr><th>DATE</th><th>KIS SE</th><th>KYA</th><th>KITNA</th><th>AMOUNT</th><th>BILL</th><th></th></tr></thead><tbody id="pcBody"></tbody></table></div></div>
+
+<div class="panel"><div class="panel-head"><h2>🏪 Vendor khata (kisko kitna diya, kitna baaki)</h2></div>
+<div id="vkSum" class="muted" style="font-size:12px;margin-bottom:10px"></div>
+<div class="table-wrap"><table><thead><tr><th>VENDOR</th><th>KUL PURCHASE</th><th>DIYA</th><th>BAAKI</th><th></th></tr></thead><tbody id="vkBody"></tbody></table></div></div>
+
+<div class="panel"><div class="panel-head"><h2>💸 Vendor ko payment dein</h2></div>
+<div class="toolbar"><select id="vpVendor"></select><input id="vpAmt" type="number" min="0" step="0.01" placeholder="Amount ₹"><select id="vpMode"><option>Cash</option><option>UPI</option><option>Bank Transfer</option><option>Cheque</option><option>Card</option></select><input id="vpDate" type="date"><input id="vpNote" placeholder="Note (optional)"><button class="btn" type="button" id="vpSave">＋ Payment save karein</button></div></div>
+
+<div class="panel" id="vkDetail" style="display:none"><div class="panel-head"><h2 id="vkTitle">Vendor hisaab</h2><button class="btn secondary small" type="button" id="vkClose">Band karein</button></div>
+<div id="vkDSum" class="muted" style="font-size:12px;margin-bottom:10px"></div>
+<div class="table-wrap"><table><thead><tr><th>DATE</th><th>KYA</th><th>MODE</th><th>PURCHASE</th><th>PAYMENT</th><th>BAAKI</th><th></th></tr></thead><tbody id="vkDBody"></tbody></table></div></div>
+
+<div class="panel"><div class="panel-head"><h2>🧮 Kharcha: kis cheez me kitna paisa gaya</h2><span class="muted" style="font-size:11px">Upar wala mahina filter yahan bhi chalta hai</span></div>
+<div class="toolbar"><input id="exDate" type="date"><input id="exCat" list="exCats" placeholder="Kis cheez me (jaise Gas, Salary, Rent)"><datalist id="exCats"><option>Gas</option><option>Salary</option><option>Rent</option><option>Bijli bill</option><option>Pani</option><option>Repair</option><option>Packaging</option><option>Transport</option><option>Other</option></datalist><input id="exNote" placeholder="Detail (optional)"><input id="exAmt" type="number" min="0" step="0.01" placeholder="Amount ₹"><select id="exMode"><option>Cash</option><option>UPI</option><option>Bank Transfer</option><option>Cheque</option><option>Card</option></select><button class="btn" type="button" id="exSave">＋ Kharcha add karein</button></div>
+<div id="exSum" class="muted" style="font-size:12px;margin:10px 0"></div>
+<div class="table-wrap"><table><thead><tr><th>KIS CHEEZ ME</th><th>KITNA GAYA</th><th>HISSA</th></tr></thead><tbody id="exCatBody"></tbody></table></div>
+<h3 style="margin:18px 0 8px;font-size:14px">Kharcha entries</h3>
+<div class="table-wrap"><table><thead><tr><th>DATE</th><th>KIS CHEEZ ME</th><th>DETAIL</th><th>MODE</th><th>AMOUNT</th><th></th></tr></thead><tbody id="exBody"></tbody></table></div></div>
 </section>
 <section id="settings" class="section"><div class="panel"><div class="panel-head"><h2>Settings</h2></div>
 <div class="toolbar"><input id="setUpi" placeholder="UPI ID (jaise name@oksbi)"><input id="setReview" placeholder="Google Review ka link"><button class="btn" id="setSave">Save</button></div></div></section>
@@ -408,6 +427,220 @@ $('pcSave').onclick=async()=>{
  }catch(e){notice(e.message||'Save nahi hua. Pehle purchases_setup.sql chalayein.')}
  finally{btn.disabled=false;btn.textContent='＋ Purchase save karein'}};
 document.querySelector('[data-page="purchases"]').addEventListener('click',loadPurchases);
+</script>
+
+<script>
+/* ===== Vendor khata + Manual kharcha ===== */
+let VP=[],EX=[],VSEL=null;
+const vkKey=n=>String(n||'').trim().toLowerCase();
+const vkDate=d=>new Date(d+'T00:00:00').toLocaleDateString('en-GB');
+$('vpDate').value=pcToday();$('exDate').value=pcToday();
+async function loadKhata(){
+ const [p,e]=await Promise.all([db.from('vendor_payments').select('*').order('paid_on',{ascending:true}).order('created_at',{ascending:true}).limit(5000),db.from('expenses').select('*').order('expense_date',{ascending:false}).order('created_at',{ascending:false}).limit(2000)]);
+ if(p.error||e.error){const m='Pehle Supabase me vendor_khata_setup.sql chalayein.';$('vkBody').innerHTML='<tr><td colspan="5" class="empty">'+m+'</td></tr>';$('exBody').innerHTML='<tr><td colspan="6" class="empty">'+m+'</td></tr>';return}
+ VP=p.data||[];EX=e.data||[];
+ if(!PC.length){const r=await db.from('purchases').select('*').order('purchase_date',{ascending:false}).limit(1000);PC=r.data||[]}
+ renderKhata();renderKharcha()}
+function vendorsMap(){
+ const M={};
+ PC.forEach(x=>{const k=vkKey(x.supplier);if(!k)return;(M[k]=M[k]||{name:String(x.supplier).trim(),bought:0,paid:0}).bought+=Number(x.amount||0)});
+ VP.forEach(x=>{const k=vkKey(x.vendor);if(!k)return;(M[k]=M[k]||{name:String(x.vendor).trim(),bought:0,paid:0}).paid+=Number(x.amount||0)});
+ return M}
+function renderKhata(){
+ const M=vendorsMap(),L=Object.keys(M).map(k=>({k,...M[k],due:M[k].bought-M[k].paid})).sort((a,b)=>b.due-a.due);
+ const tB=L.reduce((s,x)=>s+x.bought,0),tP=L.reduce((s,x)=>s+x.paid,0);
+ $('vkSum').innerHTML='Kul purchase: <b>'+money(tB)+'</b> · Kul diya: <b>'+money(tP)+'</b> · Kul baaki: <b style="color:#b91c1c">'+money(tB-tP)+'</b>';
+ $('vkBody').innerHTML=L.map(x=>`<tr><td><b>${esc(x.name)}</b></td><td>${money(x.bought)}</td><td>${money(x.paid)}</td><td><b style="color:${x.due>0.005?'#b91c1c':'#16a34a'}">${money(x.due)}</b></td><td><button class="btn secondary small" data-vk="${esc(x.k)}">Hisaab dekhein</button> <button class="btn small" data-vpay="${esc(x.k)}">Payment</button></td></tr>`).join('')||'<tr><td colspan="5" class="empty">Abhi koi vendor nahi.</td></tr>';
+ $('vkBody').querySelectorAll('[data-vk]').forEach(b=>b.onclick=()=>{VSEL=b.dataset.vk;renderVendorDetail();$('vkDetail').scrollIntoView({behavior:'smooth'})});
+ $('vkBody').querySelectorAll('[data-vpay]').forEach(b=>b.onclick=()=>{$('vpVendor').value=b.dataset.vpay;$('vpAmt').focus();$('vpAmt').scrollIntoView({behavior:'smooth',block:'center'})});
+ const cur=$('vpVendor').value;
+ $('vpVendor').innerHTML='<option value="">Vendor chunein</option>'+L.map(x=>`<option value="${esc(x.k)}">${esc(x.name)} (baaki ${money(x.due)})</option>`).join('');
+ if(cur)$('vpVendor').value=cur;
+ if(VSEL)renderVendorDetail()}
+function renderVendorDetail(){
+ const M=vendorsMap(),v=M[VSEL];if(!v){$('vkDetail').style.display='none';return}
+ const E=[];
+ PC.filter(x=>vkKey(x.supplier)===VSEL).forEach(x=>E.push({d:x.purchase_date,t:0,what:x.item+(x.quantity?' ('+x.quantity+')':''),mode:'—',buy:Number(x.amount||0),pay:0}));
+ VP.filter(x=>vkKey(x.vendor)===VSEL).forEach(x=>E.push({d:x.paid_on,t:1,what:'Payment'+(x.note?' — '+x.note:''),mode:x.mode||'—',buy:0,pay:Number(x.amount||0),id:x.id}));
+ E.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.t-b.t);
+ let bal=0;
+ $('vkTitle').textContent='Hisaab: '+v.name;
+ $('vkDSum').innerHTML='Kul purchase <b>'+money(v.bought)+'</b> · Diya <b>'+money(v.paid)+'</b> · Baaki <b>'+money(v.bought-v.paid)+'</b>';
+ $('vkDBody').innerHTML=E.map(x=>{bal+=x.buy-x.pay;return `<tr><td>${esc(vkDate(x.d))}</td><td>${esc(x.what)}</td><td>${esc(x.mode)}</td><td>${x.buy?money(x.buy):'—'}</td><td>${x.pay?money(x.pay):'—'}</td><td><b>${money(bal)}</b></td><td>${x.id?`<button class="btn danger small" data-vpd="${esc(x.id)}">Delete</button>`:''}</td></tr>`}).join('')||'<tr><td colspan="7" class="empty">Koi entry nahi.</td></tr>';
+ $('vkDBody').querySelectorAll('[data-vpd]').forEach(b=>b.onclick=async()=>{if(!confirm('Ye payment entry delete karein?'))return;const {error}=await db.from('vendor_payments').delete().eq('id',b.dataset.vpd);if(error)return notice(error.message);notice('Delete ho gaya.');loadKhata()});
+ $('vkDetail').style.display=''}
+$('vkClose').onclick=()=>{VSEL=null;$('vkDetail').style.display='none'};
+$('vpSave').onclick=async()=>{
+ const k=$('vpVendor').value,amt=parseFloat($('vpAmt').value),M=vendorsMap();
+ if(!k||!M[k])return notice('Vendor chunein.');
+ if(!(amt>0))return notice('Payment amount sahi likhein.');
+ const b=$('vpSave');b.disabled=true;
+ const {error}=await db.from('vendor_payments').insert({vendor:M[k].name,amount:amt,mode:$('vpMode').value,paid_on:$('vpDate').value||pcToday(),note:$('vpNote').value.trim()||null,added_by:currentUser?.email||null});
+ b.disabled=false;if(error)return notice(error.message);
+ $('vpAmt').value='';$('vpNote').value='';notice('Payment save ho gaya.');loadKhata()};
+
+/* purchase save: ab "abhi kitna diya" + mode bhi save hota hai */
+$('pcSave').onclick=async()=>{
+ const supplier=$('pcSupplier').value.trim(),item=$('pcItem').value.trim(),amt=parseFloat($('pcAmt').value),paid=parseFloat($('pcPaid').value)||0;
+ if(!supplier)return notice('Kis se kharida, ye likhein.');
+ if(!item)return notice('Kya kharida, ye likhein.');
+ if(!(amt>=0))return notice('Amount sahi likhein.');
+ if(paid<0||paid>amt)return notice('Diya hua amount, total amount se zyada nahi ho sakta.');
+ const btn=$('pcSave');btn.disabled=true;btn.textContent='Save ho raha hai…';
+ try{
+  let path=null;
+  if(PCFILE){const blob=await pcCompress(PCFILE);path=Date.now()+'_'+Math.random().toString(36).slice(2,8)+'.jpg';
+   const up=await db.storage.from('bills').upload(path,blob,{contentType:'image/jpeg'});
+   if(up.error)throw new Error('Photo upload nahi hui: '+up.error.message)}
+  const date=$('pcDate').value||pcToday();
+  const ins=await db.from('purchases').insert({purchase_date:date,supplier,item,quantity:$('pcQty').value.trim()||null,amount:amt,bill_path:path,added_by:currentUser?.email||null}).select('id').single();
+  if(ins.error){if(path)await db.storage.from('bills').remove([path]);throw ins.error}
+  if(paid>0){const pr=await db.from('vendor_payments').insert({vendor:supplier,purchase_id:ins.data.id,amount:paid,mode:$('pcMode').value,paid_on:date,note:'Purchase ke time: '+item,added_by:currentUser?.email||null});
+   if(pr.error)notice('Purchase save hua, par payment save nahi hui: '+pr.error.message)}
+  ['pcSupplier','pcItem','pcQty','pcAmt','pcPaid'].forEach(i=>$(i).value='');$('pcDate').value=pcToday();
+  PCFILE=null;$('pcCam').value='';$('pcGal').value='';$('pcPrev').textContent='Bill ki photo optional hai.';
+  notice('Purchase save ho gaya.');loadPurchases()
+ }catch(e){notice(e.message||'Save nahi hua. Pehle purchases_setup.sql chalayein.')}
+ finally{btn.disabled=false;btn.textContent='＋ Purchase save karein'}};
+
+/* ---- Manual kharcha (kis cheez me kitna) ---- */
+function renderKharcha(){
+ const m=$('pcMonth').value,L=EX.filter(x=>!m||String(x.expense_date).startsWith(m));
+ const exTot=L.reduce((s,x)=>s+Number(x.amount||0),0);
+ const buyTot=PC.filter(x=>!m||String(x.purchase_date).startsWith(m)).reduce((s,x)=>s+Number(x.amount||0),0);
+ const C={};L.forEach(x=>{const k=(x.category||'Other').trim();C[k]=(C[k]||0)+Number(x.amount||0)});
+ const rows=Object.keys(C).map(k=>[k,C[k]]);if(buyTot>0)rows.push(['Vendor purchases (upar wali list)',buyTot]);
+ rows.sort((a,b)=>b[1]-a[1]);
+ const grand=exTot+buyTot;
+ $('exSum').innerHTML='Manual kharcha: <b>'+money(exTot)+'</b> · Vendor purchases: <b>'+money(buyTot)+'</b> · Kul bahar gaya: <b>'+money(grand)+'</b>';
+ $('exCatBody').innerHTML=rows.map(([k,v])=>`<tr><td><b>${esc(k)}</b></td><td>${money(v)}</td><td>${grand?Math.round(v*100/grand):0}%</td></tr>`).join('')||'<tr><td colspan="3" class="empty">Is mahine koi kharcha nahi.</td></tr>';
+ $('exBody').innerHTML=L.map(x=>`<tr><td>${esc(vkDate(x.expense_date))}</td><td><b>${esc(x.category)}</b></td><td>${esc(x.note||'—')}</td><td>${esc(x.mode||'—')}</td><td>${money(x.amount)}</td><td><button class="btn danger small" data-exd="${esc(x.id)}">Delete</button></td></tr>`).join('')||'<tr><td colspan="6" class="empty">Koi entry nahi.</td></tr>';
+ $('exBody').querySelectorAll('[data-exd]').forEach(b=>b.onclick=async()=>{if(!confirm('Ye kharcha delete karein?'))return;const {error}=await db.from('expenses').delete().eq('id',b.dataset.exd);if(error)return notice(error.message);notice('Delete ho gaya.');loadKhata()})}
+$('exSave').onclick=async()=>{
+ const cat=$('exCat').value.trim(),amt=parseFloat($('exAmt').value);
+ if(!cat)return notice('Kis cheez me kharcha hua, ye likhein.');
+ if(!(amt>0))return notice('Amount sahi likhein.');
+ const b=$('exSave');b.disabled=true;
+ const {error}=await db.from('expenses').insert({expense_date:$('exDate').value||pcToday(),category:cat,note:$('exNote').value.trim()||null,amount:amt,mode:$('exMode').value,added_by:currentUser?.email||null});
+ b.disabled=false;if(error)return notice(error.message);
+ ['exCat','exNote','exAmt'].forEach(i=>$(i).value='');notice('Kharcha add ho gaya.');loadKhata()};
+$('pcMonth').addEventListener('input',renderKharcha);
+document.querySelector('[data-page="purchases"]').addEventListener('click',loadKhata);
+/* purchases dobara load ho (save/delete ke baad) to khata bhi refresh ho */
+const _lp=loadPurchases;loadPurchases=async function(){await _lp();await loadKhata()};
+</script>
+
+<script>
+/* ===== CA Excel: Purchases + Vendor ledger + Kharcha ===== */
+function xlLoad(){return window.XLSX?Promise.resolve():new Promise((ok,no)=>{const x=document.createElement('script');x.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';x.onload=ok;x.onerror=()=>no(new Error('Excel library load nahi hui, internet check karein'));document.head.append(x)})}
+async function purchaseExcel(){
+ const btn=$('pcXls');
+ try{
+  const inp=prompt('Kaunsa mahina? (jaise 2026-12). Sab data ke liye khali chhodein',$('pcMonth').value||'');
+  if(inp===null)return;
+  const m=inp.trim();
+  if(m&&!/^\d{4}-\d{2}$/.test(m))return alert('Format galat hai. Aise likhein: 2026-12');
+  btn.disabled=true;btn.textContent='Excel ban raha hai…';
+  await Promise.all([xlLoad(),loadKhata()]);
+  const r2=n=>Math.round((+n||0)*100)/100,sum=(a,f)=>r2(a.reduce((t,x)=>t+f(x),0));
+  const dt=d=>{const[y,mo,da]=String(d).slice(0,10).split('-').map(Number);return new Date(y,mo-1,da,12)};
+  const inP=d=>!m||String(d).startsWith(m);
+  const before=d=>!!m&&String(d)<m+'-01';
+  const upTo=d=>!m||String(d)<=m+'-31';
+  const P=PC.map(x=>({...x,amt:+x.amount||0})).sort((a,b)=>a.purchase_date<b.purchase_date?-1:a.purchase_date>b.purchase_date?1:0);
+  const Y=VP.map(x=>({...x,amt:+x.amount||0}));
+  const E=EX.map(x=>({...x,amt:+x.amount||0})).sort((a,b)=>a.expense_date<b.expense_date?-1:a.expense_date>b.expense_date?1:0);
+  const period=m?new Date(m+'-01T12:00:00').toLocaleDateString('en-GB',{month:'long',year:'numeric'}):'Sab data (All time)';
+  const MONEY='#,##0.00',DATE='dd/mm/yyyy';
+  /* sheet banane ka helper: header row ke baad data, money columns aur date columns ka format, filter, width */
+  function mk(rows,{hdr=0,w=[],money=[],date=[],filter=true,boldRows=[]}={}){
+   const ws=XLSX.utils.aoa_to_sheet(rows,{cellDates:true});
+   ws['!cols']=w.map(x=>({wch:x}));
+   const rg=XLSX.utils.decode_range(ws['!ref']);
+   for(let R=hdr+1;R<=rg.e.r;R++){money.forEach(C=>{const c=ws[XLSX.utils.encode_cell({r:R,c:C})];if(c&&c.t==='n')c.z=MONEY});date.forEach(C=>{const c=ws[XLSX.utils.encode_cell({r:R,c:C})];if(c&&(c.t==='d'||c.t==='n'))c.z=DATE})}
+   if(filter&&rows.length>hdr+1)ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:hdr,c:0},e:{r:rg.e.r,c:rg.e.c}})};
+   return ws}
+
+  /* --- vendor figures (opening / period / closing) --- */
+  const V={};
+  const vget=n=>{const k=vkKey(n);return V[k]=V[k]||{name:String(n).trim(),open:0,buy:0,pay:0,close:0,ev:[]}};
+  P.forEach(x=>{if(!vkKey(x.supplier))return;const v=vget(x.supplier);if(before(x.purchase_date))v.open+=x.amt;else if(inP(x.purchase_date))v.buy+=x.amt;if(upTo(x.purchase_date))v.close+=x.amt;
+   if(inP(x.purchase_date)||before(x.purchase_date))v.ev.push({d:x.purchase_date,t:0,what:x.item+(x.quantity?' ('+x.quantity+')':''),mode:'',cr:x.amt,dr:0})});
+  Y.forEach(x=>{if(!vkKey(x.vendor))return;const v=vget(x.vendor);if(before(x.paid_on))v.open-=x.amt;else if(inP(x.paid_on))v.pay+=x.amt;if(upTo(x.paid_on))v.close-=x.amt;
+   if(inP(x.paid_on)||before(x.paid_on))v.ev.push({d:x.paid_on,t:1,what:'Payment'+(x.note?' - '+x.note:''),mode:x.mode||'',cr:0,dr:x.amt})});
+  const VL=Object.values(V).sort((a,b)=>a.name.localeCompare(b.name));
+
+  /* 1) Purchase Register */
+  const pl=P.filter(x=>inP(x.purchase_date));
+  const paidAt={};Y.forEach(x=>{if(x.purchase_id!=null)paidAt[x.purchase_id]=(paidAt[x.purchase_id]||0)+x.amt});
+  const pr=[['Sr No','Date','Vendor / Supplier','Item (Kya kharida)','Quantity','Amount (Rs)','Paid at purchase (Rs)','Bill photo attached','Entered by']];
+  pl.forEach((x,i)=>pr.push([i+1,dt(x.purchase_date),x.supplier,x.item,x.quantity||'',r2(x.amt),r2(paidAt[x.id]||0),x.bill_path?'Yes':'No',x.added_by||'']));
+  pr.push(['','','','','TOTAL',sum(pl,x=>x.amt),sum(pl,x=>paidAt[x.id]||0),'','']);
+  const wsP=mk(pr,{w:[7,12,26,28,14,14,18,16,26],money:[5,6],date:[1]});
+
+  /* 2) Vendor Ledger (creditor ledger: Purchase = Cr, Payment = Dr) */
+  const lr=[['Vendor','Date','Particulars','Type','Payment Mode','Purchase (Cr) Rs','Payment (Dr) Rs','Balance Payable Rs']];
+  VL.forEach(v=>{
+   let bal=r2(v.open);
+   if(m)lr.push([v.name,dt(m+'-01'),'Opening Balance','Opening','',bal>0?bal:0,bal<0?-bal:0,bal]);
+   v.ev.filter(e=>inP(e.d)).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.t-b.t).forEach(e=>{bal=r2(bal+e.cr-e.dr);lr.push([v.name,dt(e.d),e.what,e.t?'Payment':'Purchase',e.mode,e.cr||'',e.dr||'',bal])});
+   lr.push([v.name+' - CLOSING','','','','',sum(v.ev.filter(e=>inP(e.d)),e=>e.cr)+(m?Math.max(v.open,0):0),sum(v.ev.filter(e=>inP(e.d)),e=>e.dr)+(m?Math.max(-v.open,0):0),bal]);
+   lr.push([])});
+  const wsL=mk(lr,{w:[30,12,38,11,15,18,18,18],money:[5,6,7],date:[1],filter:false});
+
+  /* 3) Vendor Outstanding */
+  const orr=[['Vendor','Opening Balance Rs','Purchases in period Rs','Payments in period Rs','Closing Balance (Baaki) Rs']];
+  VL.forEach(v=>orr.push([v.name,r2(v.open),r2(v.buy),r2(v.pay),r2(v.close)]));
+  orr.push(['TOTAL',sum(VL,v=>v.open),sum(VL,v=>v.buy),sum(VL,v=>v.pay),sum(VL,v=>v.close)]);
+  const wsO=mk(orr,{w:[32,20,22,22,26],money:[1,2,3,4]});
+
+  /* 4) Payments made to vendors */
+  const yl=Y.filter(x=>inP(x.paid_on)).sort((a,b)=>a.paid_on<b.paid_on?-1:a.paid_on>b.paid_on?1:0);
+  const yr=[['Sr No','Date','Vendor','Payment Mode','Amount Paid Rs','Note']];
+  yl.forEach((x,i)=>yr.push([i+1,dt(x.paid_on),x.vendor,x.mode||'',r2(x.amt),x.note||'']));
+  yr.push(['','','','TOTAL',sum(yl,x=>x.amt),'']);
+  const wsY=mk(yr,{w:[7,12,28,16,16,36],money:[4],date:[1]});
+
+  /* 5) Expenses (kharcha) */
+  const el=E.filter(x=>inP(x.expense_date));
+  const er=[['Sr No','Date','Expense Head (Kis cheez me)','Detail','Payment Mode','Amount Rs']];
+  el.forEach((x,i)=>er.push([i+1,dt(x.expense_date),x.category,x.note||'',x.mode||'',r2(x.amt)]));
+  er.push(['','','','','TOTAL',sum(el,x=>x.amt)]);
+  const wsE=mk(er,{w:[7,12,30,34,16,16],money:[5],date:[1]});
+
+  /* 6) Summary sheet */
+  const buyT=sum(pl,x=>x.amt),payT=sum(yl,x=>x.amt),expT=sum(el,x=>x.amt);
+  const S=[['YO CHINA - Purchase & Kharcha Report'],['Period',period],['Generated on',new Date().toLocaleDateString('en-GB')],[],
+   ['A. PURCHASES & VENDORS','Amount Rs'],
+   ['Total purchases (vendor se kharida)',buyT],
+   ['Payments made to vendors',payT],
+   ['Vendors ka kul baaki (closing payable)',sum(VL,v=>v.close)],[],
+   ['B. KHARCHA (EXPENSES)','Amount Rs']];
+  const cat={};el.forEach(x=>{const k=(x.category||'Other').trim();cat[k]=r2((cat[k]||0)+x.amt)});
+  Object.keys(cat).sort((a,b)=>cat[b]-cat[a]).forEach(k=>S.push([k,cat[k]]));
+  S.push(['Total kharcha',expT],[],
+   ['C. TOTAL','Amount Rs'],
+   ['Total purchases + kharcha (kul kharcha)',r2(buyT+expT)],
+   ['Cash/Bank se actual bahar gaya (vendor payments + kharcha)',r2(payT+expT)],[],
+   ['D. PAYMENT MODE-WISE (vendor payments + kharcha)','Vendor payments Rs','Kharcha Rs','Total Rs']);
+  const modes={};yl.forEach(x=>{const k=x.mode||'-';(modes[k]=modes[k]||[0,0])[0]+=x.amt});el.forEach(x=>{const k=x.mode||'-';(modes[k]=modes[k]||[0,0])[1]+=x.amt});
+  Object.keys(modes).forEach(k=>S.push([k,r2(modes[k][0]),r2(modes[k][1]),r2(modes[k][0]+modes[k][1])]));
+  S.push(['TOTAL',payT,expT,r2(payT+expT)]);
+  const wsS=XLSX.utils.aoa_to_sheet(S);wsS['!cols']=[{wch:58},{wch:20},{wch:16},{wch:16}];
+  Object.keys(wsS).forEach(a=>{if(a[0]!=='!'&&wsS[a].t==='n')wsS[a].z=MONEY});
+
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,wsS,'Summary');
+  XLSX.utils.book_append_sheet(wb,wsP,'Purchase Register');
+  XLSX.utils.book_append_sheet(wb,wsL,'Vendor Ledger');
+  XLSX.utils.book_append_sheet(wb,wsO,'Vendor Outstanding');
+  XLSX.utils.book_append_sheet(wb,wsY,'Vendor Payments');
+  XLSX.utils.book_append_sheet(wb,wsE,'Expenses');
+  XLSX.writeFile(wb,'yo-china-purchase-kharcha-'+(m||'all')+'.xlsx',{cellDates:true});
+  notice('Excel download ho gayi.');
+ }catch(e){alert(e.message||e)}
+ finally{btn.disabled=false;btn.textContent='📊 Excel download (CA ke liye)'}}
+$('pcXls').onclick=purchaseExcel;
 </script>
 </body>
 </html>
