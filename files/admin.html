@@ -36,6 +36,7 @@
   <button class="nav-btn" data-page="menu"><span>♨</span>Menu management</button>
   <button class="nav-btn" data-page="reports"><span>▥</span>Sales & reports</button>
   <button class="nav-btn" data-page="offers"><span>🎁</span>Offers & rates</button>
+  <button class="nav-btn" data-page="purchases"><span>🧾</span>Purchases / Kharcha</button>
   <button class="nav-btn" data-page="staff"><span>☺</span>Staff</button>
   <button class="nav-btn" data-page="settings"><span>⚙</span>Settings</button>
   <button class="nav-btn" onclick="location.href='crm.html'"><span>☎</span>Customers (CRM)</button>
@@ -86,6 +87,16 @@
 <div class="toolbar"><input id="stEmail" type="email" placeholder="Staff ka email"><input id="stName" placeholder="Naam"><select id="stRole"></select><button class="btn" id="stAdd">＋ Staff jodein</button></div>
 <p class="muted" style="font-size:11px;padding:0 16px">Staff ko apne email se kitchen.html par Sign up karna hoga.</p>
 <div class="table-wrap"><table><thead><tr><th>NAME</th><th>EMAIL</th><th>ROLE</th><th></th></tr></thead><tbody id="staffBody"></tbody></table></div></div></section>
+<section id="purchases" class="section">
+<div class="panel"><div class="panel-head"><h2>Naya purchase / kharcha add karein</h2></div>
+<div class="toolbar"><input id="pcDate" type="date"><input id="pcSupplier" placeholder="Kis se kharida (dukaan / vendor ka naam)"><input id="pcItem" placeholder="Kya kharida (jaise Atta, Gas cylinder)"><input id="pcQty" placeholder="Kitna (jaise 10 kg, 2 piece)"><input id="pcAmt" type="number" min="0" step="0.01" placeholder="Total amount ₹"></div>
+<div class="toolbar"><button class="btn secondary" type="button" id="pcCamBtn">📷 Camera se bill ki photo</button><button class="btn secondary" type="button" id="pcGalBtn">🖼 Gallery se photo chunein</button><button class="btn" type="button" id="pcSave">＋ Purchase save karein</button></div>
+<input id="pcCam" type="file" accept="image/*" capture="environment" class="hidden"><input id="pcGal" type="file" accept="image/*" class="hidden">
+<div id="pcPrev" class="muted" style="font-size:11px;margin-top:6px">Bill ki photo optional hai.</div></div>
+<div class="panel"><div class="panel-head"><h2>Purchase list</h2><div><input id="pcMonth" type="month" style="padding:8px;border:1px solid var(--line);border-radius:10px"></div></div>
+<div id="pcTotal" class="muted" style="font-size:12px;margin-bottom:10px"></div>
+<div class="table-wrap"><table><thead><tr><th>DATE</th><th>KIS SE</th><th>KYA</th><th>KITNA</th><th>AMOUNT</th><th>BILL</th><th></th></tr></thead><tbody id="pcBody"></tbody></table></div></div>
+</section>
 <section id="settings" class="section"><div class="panel"><div class="panel-head"><h2>Settings</h2></div>
 <div class="toolbar"><input id="setUpi" placeholder="UPI ID (jaise name@oksbi)"><input id="setReview" placeholder="Google Review ka link"><button class="btn" id="setSave">Save</button></div></div></section>
 <section id="offers" class="section">
@@ -194,7 +205,7 @@ function renderReports(){
  $('bestSellers').innerHTML=Object.entries(best).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([n,q])=>`<tr><td>${esc(n)}</td><td>${q}</td></tr>`).join('')||'<tr><td colspan="2" class="empty">No item data found.</td></tr>';
 }
 function exportCsv(){let rows=[['Order ID','Date','Table','Customer','Phone','Amount','Status','Items'],...orders.map(o=>[o.id,o.created_at,o.table_number,o.customer_name,o.whatsapp,o.amount,o.status,JSON.stringify(o.items||[])])];let csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/^([=+\-@])/,"'$1").replace(/"/g,'""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='yo-china-orders.csv';a.click();URL.revokeObjectURL(a.href)}
-function navigate(page){document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===page));document.querySelectorAll('.nav-btn[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));$('pageTitle').textContent=({overview:'Dashboard overview',orders:'Order management',menu:'Menu management',reports:'Sales & reports',tables:'Tables & billing',staff:'Staff',settings:'Settings',offers:'Offers & rates'})[page]||'Dashboard';$('sidebar').classList.remove('open')}
+function navigate(page){document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===page));document.querySelectorAll('.nav-btn[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));$('pageTitle').textContent=({overview:'Dashboard overview',orders:'Order management',menu:'Menu management',reports:'Sales & reports',tables:'Tables & billing',staff:'Staff',settings:'Settings',offers:'Offers & rates',purchases:'Purchases & kharcha'})[page]||'Dashboard';$('sidebar').classList.remove('open')}
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page)));
 document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.goto)));
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginBtn').disabled=true;$('loginBtn').textContent='Signing in…';$('loginError').textContent='';try{if(!db)throw Error('Supabase client unavailable. Check internet connection.');let {data,error}=await db.auth.signInWithPassword({email:$('email').value,password:$('password').value});if(error)throw error;currentUser=data.user;if(await gate(data.user))showApp()}catch(err){$('loginError').textContent=err.message||'Sign in failed'}finally{$('loginBtn').disabled=false;$('loginBtn').textContent='Sign in to dashboard'}});
@@ -237,7 +248,7 @@ $('setSave').onclick=async()=>{const {error}=await db.from('settings').upsert([{
 setInterval(()=>{if(!$('appView').classList.contains('hidden'))loadOrders().catch(()=>{})},15000);
 
 let CP=[],CU=[];
-const wa=(ph,t)=>'https://wa.me/91'+ph+'?text='+encodeURIComponent(t);
+const wa=(ph,t)=>'whatsapp://send?phone=91'+ph+'&text='+encodeURIComponent(t);
 const cpDesc=x=>x.kind=='percent'?x.value+'% off':x.kind=='flat'?'₹'+x.value+' off':(x.freebie_text||'Freebie');
 async function loadOffers(){try{
  const {data:c}=await db.from('coupons').select('*').order('created_at',{ascending:false});CP=c||[];
@@ -253,14 +264,14 @@ function renderWb(){const d=+$('wbDays').value||30,now=Date.now();const L=CU.fil
  $('wbList').innerHTML=L.map(x=>`<div class="row" style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #eee"><span><b>${esc(x.name||'Guest')}</b> · ${esc(x.phone)}<br><small class="muted">${Math.floor((now-new Date(x.last_order))/864e5)} din pehle · ${x.orders} orders</small></span><button class="btn small" data-wb="${esc(x.phone)}">🎁 Coupon + WhatsApp</button></div>`).join('')||'<p class="empty">Koi customer nahi.</p>';
  $('wbList').querySelectorAll('[data-wb]').forEach(b=>b.onclick=()=>sendWb(b.dataset.wb))}
 $('wbDays').oninput=renderWb;
-async function sendWb(ph){const x=CU.find(c=>c.phone===ph);const w=window.open('','_blank');const pct=+$('wbPct').value||15,code='WB'+Math.random().toString(36).slice(2,7).toUpperCase();
+async function sendWb(ph){const x=CU.find(c=>c.phone===ph);const pct=+$('wbPct').value||15,code='WB'+Math.random().toString(36).slice(2,7).toUpperCase();
  const {error}=await db.from('coupons').insert({code,kind:'percent',value:pct,phone:ph,usage_limit:1,expires_at:new Date(Date.now()+14*864e5).toISOString(),active:true});
- if(error){if(w)w.close();return notice(error.message)}
+ if(error)return notice(error.message);
  const d=Math.floor((Date.now()-new Date(x.last_order))/864e5),t=`Namaste ${x.name||''}! YO CHINA ki taraf se 😊 Aapko ${d} din se miss kar rahe hain. Aapke liye ${pct}% off coupon: ${code} (14 din valid). Table par QR scan karke order karte waqt ye code daalein.`;
- if(w)w.location=wa(ph,t);else location.href=wa(ph,t);notice('Coupon '+code+' ban gaya.');loadOffers()}
+ location.href=wa(ph,t);notice('Coupon '+code+' ban gaya.');loadOffers()}
 function renderSp(){const code=$('spCode').value,c=CP.find(x=>x.code===code);const L=CU.filter(x=>x.consent);
  $('spList').innerHTML=c?L.map(x=>{const k='sent_'+code+'_'+x.phone;return `<div class="row" style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #eee"><span><b>${esc(x.name||'Guest')}</b> · ${esc(x.phone)}</span><button class="btn ${localStorage[k]?'secondary ':''}small" data-sp="${esc(x.phone)}">${localStorage[k]?'✓ Bheja':'WhatsApp bhejein'}</button></div>`}).join('')||'<p class="empty">Koi customer nahi.</p>':'';
- $('spList').querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{const x=CU.find(c=>c.phone===b.dataset.sp);localStorage['sent_'+code+'_'+x.phone]=1;window.open(wa(x.phone,`Namaste ${x.name||''}! YO CHINA mein ${$('spOcc').value.trim()||'khaas offer'}: coupon code ${code} (${cpDesc(c)}). Aaiye aur order kijiye!`),'_blank');renderSp()})}
+ $('spList').querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{const x=CU.find(c=>c.phone===b.dataset.sp);localStorage['sent_'+code+'_'+x.phone]=1;location.href=wa(x.phone,`Namaste ${x.name||''}! YO CHINA mein ${$('spOcc').value.trim()||'khaas offer'}: coupon code ${code} (${cpDesc(c)}). Aaiye aur order kijiye!`);renderSp()})}
 $('spCode').onchange=renderSp;
 $('cpAdd').onclick=async()=>{const code=$('cpCode').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,''),kind=$('cpKind').value,val=+$('cpVal').value,fr=$('cpFree').value.trim(),days=+$('cpDays').value;
  if(!code)return notice('Coupon code likhein');if(kind!=='freebie'&&!(val>0))return notice('Value bharein');if(kind==='freebie'&&!fr)return notice('Freebie likhein');
@@ -346,6 +357,57 @@ function takePayment(g){
 function startRealtime(){
  if(window._rt||!db)return;window._rt=1;
  db.channel('admin-orders').on('postgres_changes',{event:'*',schema:'public',table:'orders'},()=>{clearTimeout(window._rtT);window._rtT=setTimeout(()=>loadOrders().catch(()=>{}),400)}).subscribe()}
+</script>
+
+<script>
+/* ===== Purchases / Kharcha ===== */
+let PC=[],PCFILE=null;
+const pcToday=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())};
+$('pcDate').value=pcToday();$('pcMonth').value=pcToday().slice(0,7);
+function pcCompress(f){return new Promise(res=>{try{const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const m=1600,k=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);c.toBlob(b=>{URL.revokeObjectURL(u);res(b||f)},'image/jpeg',.8)};img.onerror=()=>res(f);img.src=u}catch(e){res(f)}})}
+function pcPick(f){if(!f)return;PCFILE=f;$('pcPrev').textContent='📎 Bill photo chuni gayi: '+(f.name||'photo')+' ('+Math.round(f.size/1024)+' KB)'}
+$('pcCamBtn').onclick=()=>$('pcCam').click();$('pcGalBtn').onclick=()=>$('pcGal').click();
+$('pcCam').onchange=e=>pcPick(e.target.files[0]);$('pcGal').onchange=e=>pcPick(e.target.files[0]);
+async function loadPurchases(){
+ const {data,error}=await db.from('purchases').select('*').order('purchase_date',{ascending:false}).order('created_at',{ascending:false}).limit(1000);
+ if(error){$('pcBody').innerHTML='<tr><td colspan="7" class="empty">Pehle Supabase me purchases_setup.sql chalayein.</td></tr>';return}
+ PC=data||[];renderPurchases()}
+function renderPurchases(){
+ const m=$('pcMonth').value,L=PC.filter(x=>!m||String(x.purchase_date).startsWith(m));
+ const tot=L.reduce((s,x)=>s+Number(x.amount||0),0);
+ $('pcTotal').innerHTML='Is mahine ke <b>'+L.length+'</b> purchase · Kul kharcha: <b>'+money(tot)+'</b>';
+ $('pcBody').innerHTML=L.map(x=>`<tr><td>${esc(new Date(x.purchase_date+'T00:00:00').toLocaleDateString('en-GB'))}</td><td><b>${esc(x.supplier)}</b></td><td>${esc(x.item)}</td><td>${esc(x.quantity||'—')}</td><td>${money(x.amount)}</td><td>${x.bill_path?`<button class="btn secondary small" data-pcv="${esc(x.id)}">Bill dekhein</button>`:'—'}</td><td><button class="btn danger small" data-pcd="${esc(x.id)}">Delete</button></td></tr>`).join('')||'<tr><td colspan="7" class="empty">Koi purchase nahi.</td></tr>';
+ $('pcBody').querySelectorAll('[data-pcv]').forEach(b=>b.onclick=()=>pcView(b.dataset.pcv));
+ $('pcBody').querySelectorAll('[data-pcd]').forEach(b=>b.onclick=()=>pcDel(b.dataset.pcd))}
+$('pcMonth').oninput=renderPurchases;
+async function pcView(id){const x=PC.find(p=>String(p.id)===String(id));if(!x||!x.bill_path)return;
+ const w=window.open('','_blank');
+ const {data,error}=await db.storage.from('bills').createSignedUrl(x.bill_path,300);
+ if(error||!data){if(w)w.close();return notice('Bill nahi khul paya: '+(error&&error.message||''))}
+ if(w)w.location=data.signedUrl;else location.href=data.signedUrl}
+async function pcDel(id){const x=PC.find(p=>String(p.id)===String(id));if(!x||!confirm('Ye purchase delete karein?'))return;
+ const {error}=await db.from('purchases').delete().eq('id',id);if(error)return notice(error.message);
+ if(x.bill_path)await db.storage.from('bills').remove([x.bill_path]);
+ notice('Delete ho gaya.');loadPurchases()}
+$('pcSave').onclick=async()=>{
+ const supplier=$('pcSupplier').value.trim(),item=$('pcItem').value.trim(),amt=parseFloat($('pcAmt').value);
+ if(!supplier)return notice('Kis se kharida, ye likhein.');
+ if(!item)return notice('Kya kharida, ye likhein.');
+ if(!(amt>=0))return notice('Amount sahi likhein.');
+ const btn=$('pcSave');btn.disabled=true;btn.textContent='Save ho raha hai…';
+ try{
+  let path=null;
+  if(PCFILE){const blob=await pcCompress(PCFILE);path=Date.now()+'_'+Math.random().toString(36).slice(2,8)+'.jpg';
+   const up=await db.storage.from('bills').upload(path,blob,{contentType:'image/jpeg'});
+   if(up.error)throw new Error('Photo upload nahi hui: '+up.error.message)}
+  const {error}=await db.from('purchases').insert({purchase_date:$('pcDate').value||pcToday(),supplier,item,quantity:$('pcQty').value.trim()||null,amount:amt,bill_path:path,added_by:currentUser?.email||null});
+  if(error){if(path)await db.storage.from('bills').remove([path]);throw error}
+  ['pcSupplier','pcItem','pcQty','pcAmt'].forEach(i=>$(i).value='');$('pcDate').value=pcToday();
+  PCFILE=null;$('pcCam').value='';$('pcGal').value='';$('pcPrev').textContent='Bill ki photo optional hai.';
+  notice('Purchase save ho gaya.');loadPurchases()
+ }catch(e){notice(e.message||'Save nahi hua. Pehle purchases_setup.sql chalayein.')}
+ finally{btn.disabled=false;btn.textContent='＋ Purchase save karein'}};
+document.querySelector('[data-page="purchases"]').addEventListener('click',loadPurchases);
 </script>
 </body>
 </html>
