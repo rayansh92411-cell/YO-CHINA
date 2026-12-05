@@ -36,11 +36,10 @@
   <button class="nav-btn" data-page="menu"><span>♨</span>Menu management</button>
   <button class="nav-btn" data-page="reports"><span>▥</span>Sales & reports</button>
   <button class="nav-btn" data-page="offers"><span>🎁</span>Offers & rates</button>
-  <button class="nav-btn" data-page="purchases"><span>🧾</span>Purchases / Kharcha</button>
   <button class="nav-btn" data-page="staff"><span>☺</span>Staff</button>
   <button class="nav-btn" data-page="settings"><span>⚙</span>Settings</button>
   <button class="nav-btn" onclick="location.href='crm.html'"><span>☎</span>Customers (CRM)</button>
-  <button class="nav-btn" onclick="location.href='purchases.html'"><span>🏪</span>Vendor hisaab</button>
+  <button class="nav-btn" onclick="location.href='purchases.html'"><span>🏪</span>Purchase / Kharcha / Vendor</button>
   <div class="side-bottom"><div class="nav-label">ACCOUNT</div><button class="nav-btn" id="signOutBtn"><span>↪</span>Sign out</button></div>
 </aside>
 <main class="main">
@@ -413,7 +412,6 @@ $('pcSave').onclick=async()=>{
   notice('Purchase save ho gaya.');loadPurchases()
  }catch(e){notice(e.message||'Save nahi hua. Pehle purchases_setup.sql chalayein.')}
  finally{btn.disabled=false;btn.textContent='＋ Purchase save karein'}};
-document.querySelector('[data-page="purchases"]').addEventListener('click',loadPurchases);
 </script>
 </body>
 </html>

@@ -40,10 +40,10 @@ function tabsDraw(){$('#tabs').innerHTML=TABS.map(t=>`<button class="${t[0]==TAB
 
 async function load(){
  const q=(t,o)=>SB.from(t).select('*').order(o,{ascending:false}).order('created_at',{ascending:false}).limit(5000);
- const res=await Promise.all([q('purchases','purchase_date'),q('vendor_payments','pay_date'),q('kharcha','exp_date')]);
+ const res=await Promise.all([q('purchases','purchase_date'),q('vendor_payments','paid_on'),q('kharcha','exp_date')]);
  const bad=res.find(x=>x.error);
  if(bad){$('#view').innerHTML='<div class=card><b>Data load nahi hua:</b><br><small>'+esc(bad.error.message)+'</small><br><small>Pehle purchases.sql ko Supabase SQL Editor mein run karein.</small></div>';return}
- P=res[0].data;Y=res[1].data;E=res[2].data;build();render()}
+ P=res[0].data;Y=res[1].data.map(r=>({...r,supplier:r.vendor,pay_date:r.paid_on,reference:r.note}));E=res[2].data;build();render()}
 
 function build(){
  const M={},add=n=>{const k=vkey(n);if(k&&!M[k])M[k]={k,name:String(n).trim()}};
@@ -89,20 +89,40 @@ function rPurchase(){
  <div class=f2><input id=pq placeholder="Kitna (jaise 10 kg)"><input id=pa type=number step=0.01 inputmode=decimal placeholder="Total amount ₹ *"></div>
  <small>Abhi kitna diya? (khali chhodein = udhaar)</small>
  <div class=f2><input id=pp type=number step=0.01 inputmode=decimal placeholder="Diya hua ₹"><select id=pm>${modeOpts()}</select></div>
- <button onclick="addPurchase()">Save purchase</button>
- <p><small>Bill ki photo lagani ho to Admin ke "Purchases / Kharcha" section se purchase jodein. Purchase delete bhi wahin se karein, taaki bill ki photo bhi hat jaye.</small></p></div>
+ <div class=f2><button type=button class=alt onclick="document.getElementById('pcCam').click()">📷 Camera se bill</button><button type=button class=alt onclick="document.getElementById('pcGal').click()">🖼 Gallery se bill</button></div>
+ <input id=pcCam type=file accept="image/*" capture=environment hidden onchange="pcPick(this.files[0])"><input id=pcGal type=file accept="image/*" hidden onchange="pcPick(this.files[0])">
+ <small id=pcPrev>Bill ki photo optional hai.</small>
+ <button onclick="addPurchase()">Save purchase</button></div>
  <div class=card><b>Purchases</b> <small>(${L.length}) · ${inr(tot)}</small>
- ${L.map(x=>`<div class=row><span><b>${esc(x.item)}</b>${x.quantity?' · '+esc(x.quantity):''} · ${inr(x.amount)}<br><small>${fd(x.purchase_date)} · ${esc(x.supplier)}${x.bill_path?' · 📎 bill':''}</small></span></div>`).join('')||'<p><small>Koi entry nahi</small></p>'}</div>`}
+ ${L.map(x=>`<div class=row><span><b>${esc(x.item)}</b>${x.quantity?' · '+esc(x.quantity):''} · ${inr(x.amount)}<br><small>${fd(x.purchase_date)} · ${esc(x.supplier)}</small></span><span>${x.bill_path?`<button class=alt onclick="pcView('${x.id}')">📎 Bill</button> `:''}<button class=bad onclick="pcDel('${x.id}')">🗑</button></span></div>`).join('')||'<p><small>Koi entry nahi</small></p>'}</div>`}
 
 async function addPurchase(){
  const sup0=$('#pv').value.trim(),item=$('#pi').value.trim(),amt=R($('#pa').value),paid=R($('#pp').value);
  if(!sup0)return alert('Vendor ka naam likhein');if(!item)return alert('Item likhein');if(!(amt>0))return alert('Amount likhein');
  if(paid>amt)return alert('Diya hua amount total se zyada nahi ho sakta');
  const ex=VL.find(v=>v.k===vkey(sup0)),supplier=ex?ex.name:sup0,date=$('#pd').value||today();
- const{error}=await SB.from('purchases').insert({purchase_date:date,supplier,item,quantity:$('#pq').value.trim()||null,amount:amt,added_by:ME||null});
- if(error)return alert(error.message);
- if(paid>0){const r=await SB.from('vendor_payments').insert({pay_date:date,supplier,amount:paid,mode:$('#pm').value,reference:'Purchase ke saath',added_by:ME||null});
+ let path=null;
+ if(PCFILE){const blob=await pcCompress(PCFILE);path=Date.now()+'_'+Math.random().toString(36).slice(2,8)+'.jpg';
+  const up=await SB.storage.from('bills').upload(path,blob,{contentType:'image/jpeg'});
+  if(up.error)return alert('Photo upload nahi hui: '+up.error.message)}
+ const{error}=await SB.from('purchases').insert({purchase_date:date,supplier,item,quantity:$('#pq').value.trim()||null,amount:amt,bill_path:path,added_by:ME||null});
+ if(error){if(path)await SB.storage.from('bills').remove([path]);return alert(error.message)}
+ PCFILE=null;
+ if(paid>0){const r=await SB.from('vendor_payments').insert({paid_on:date,vendor:supplier,amount:paid,mode:$('#pm').value,note:'Purchase ke saath',added_by:ME||null});
   if(r.error)alert('Purchase save hua, par payment save nahi hui: '+r.error.message)}
+ load()}
+
+let PCFILE=null;
+function pcCompress(f){return new Promise(res=>{try{const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const m=1600,k=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);c.toBlob(b=>{URL.revokeObjectURL(u);res(b||f)},'image/jpeg',.8)};img.onerror=()=>res(f);img.src=u}catch(e){res(f)}})}
+function pcPick(f){if(!f)return;PCFILE=f;document.getElementById('pcPrev').textContent='📎 Bill photo chuni gayi: '+(f.name||'photo')+' ('+Math.round(f.size/1024)+' KB)'}
+async function pcView(id){const x=P.find(p=>String(p.id)===String(id));if(!x||!x.bill_path)return;
+ const w=window.open('','_blank');
+ const{data,error}=await SB.storage.from('bills').createSignedUrl(x.bill_path,300);
+ if(error||!data){if(w)w.close();return alert('Bill nahi khul paya: '+(error&&error.message||''))}
+ if(w)w.location=data.signedUrl;else location.href=data.signedUrl}
+async function pcDel(id){const x=P.find(p=>String(p.id)===String(id));if(!x||!confirm('Ye purchase delete karein? (Agar iske saath payment di thi, to wo Payment tab se alag delete karni hogi.)'))return;
+ const{error}=await SB.from('purchases').delete().eq('id',id);if(error)return alert(error.message);
+ if(x.bill_path)await SB.storage.from('bills').remove([x.bill_path]);
  load()}
 
 /* ---------- Payment ---------- */
@@ -125,7 +145,7 @@ async function addPayment(){
  if(i==='')return alert('Vendor chunein');if(!(amt>0))return alert('Amount likhein');
  const v=VL[+i];
  if(amt>stat(v.k).b&&!confirm('Ye amount baaki se zyada hai ('+inr(stat(v.k).b)+'). Phir bhi save karein?'))return;
- const{error}=await SB.from('vendor_payments').insert({pay_date:$('#yd').value||today(),supplier:v.name,amount:amt,mode:$('#ym').value,reference:$('#yr').value.trim()||null,added_by:ME||null});
+ const{error}=await SB.from('vendor_payments').insert({paid_on:$('#yd').value||today(),vendor:v.name,amount:amt,mode:$('#ym').value,note:$('#yr').value.trim()||null,added_by:ME||null});
  if(error)return alert(error.message);load()}
 
 /* ---------- Kharcha ---------- */
