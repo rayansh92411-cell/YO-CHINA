@@ -1,25 +1,65 @@
-<!DOCTYPE html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vendor Hisaab & Kharcha | YO CHINA</title>
+<!DOCTYPE html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#7f1717"><title>Purchase / Kharcha / Vendor | YO CHINA</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script src="config.js"></script>
 <style>
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.tabs button{background:#2a2a30}.tabs button.on{background:#d97706}
-.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:10px 0}.sum>div{background:#1c1c21;border:1px solid #3a2f1a;border-radius:12px;padding:12px}.sum b{display:block;font-size:20px;color:#fbbf24;margin-top:4px}
-.due{color:#f87171;font-weight:700}.ok{color:#4ade80;font-weight:700}
-.f2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.f2 label small{display:block;margin-top:4px}
-.bar{height:8px;background:#d97706;border-radius:4px;margin-top:4px}
-table{width:100%;border-collapse:collapse}td,th{padding:6px 4px;border-bottom:1px solid #2a2a30;text-align:left;font-size:13px;white-space:nowrap}
-.modal .card{max-width:760px;margin:20px auto}
+
+:root{--red:#8b1e24;--deep:#641419;--gold:#c6a15b;--ink:#211d1b;--muted:#77716c;--bg:#f7f4ef;--paper:#fff;--line:#e9e2da;--green:#28734e;--shadow:0 12px 34px rgba(40,24,18,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}.hidden{display:none!important}.login-wrap{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 80% 15%,#e9d6bd,transparent 34%),linear-gradient(135deg,#211d1b,#641419)}.login-card{width:min(420px,100%);background:#fff;border-radius:22px;padding:32px;box-shadow:0 25px 80px #0004}.logo{display:flex;align-items:center;gap:12px;margin-bottom:28px}.logo-mark{width:46px;height:46px;border-radius:14px;background:var(--red);color:#fff;display:grid;place-items:center;font:26px Georgia}.logo strong{letter-spacing:.16em;font-size:15px}.logo small{display:block;color:var(--muted);font-size:10px;letter-spacing:.2em;margin-top:4px}.login-card h1{font:500 30px Georgia;margin:0 0 8px}.muted{color:var(--muted)}.login-card p{font-size:13px;line-height:1.6;margin:0 0 22px}.field{display:grid;gap:7px;margin:13px 0}.field label{font-size:11px;font-weight:750;color:#514a45}.field input,.field select,.field textarea,.toolbar input,.toolbar select{width:100%;border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff;outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--gold)}.btn{border:0;border-radius:10px;background:var(--red);color:white;padding:11px 16px;font-size:12px;font-weight:750}.btn:hover{background:#a52a31}.btn:disabled{opacity:.55;cursor:wait}.btn.secondary{background:#f2ece5;color:var(--ink)}.btn.dark{background:var(--ink)}.btn.danger{background:#a32b2b}.btn.small{padding:8px 11px}.app{min-height:100vh}.sidebar{position:fixed;inset:0 auto 0 0;width:245px;background:#211d1b;color:#fff;padding:24px 17px;display:flex;flex-direction:column;z-index:5}.sidebar .logo{padding:0 8px;margin-bottom:34px}.sidebar .logo-mark{background:var(--red)}.sidebar .logo small{color:#bdb1a7}.nav-label{font-size:9px;color:#a99b90;letter-spacing:.2em;padding:0 12px;margin:10px 0}.nav-btn{width:100%;border:0;background:transparent;color:#d8cec6;text-align:left;padding:13px 12px;border-radius:10px;font-size:12px;margin:2px 0}.nav-btn.active,.nav-btn:hover{background:#3b302c;color:#fff}.nav-btn span{display:inline-block;width:25px}.side-bottom{margin-top:auto}.main{margin-left:245px;padding:26px 30px;max-width:1600px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:25px}.topbar h1{font:500 30px Georgia;margin:0}.topbar p{font-size:12px;color:var(--muted);margin:6px 0 0}.top-actions{display:flex;gap:9px;align-items:center}.status-dot{width:8px;height:8px;border-radius:50%;background:#b7a99d;display:inline-block;margin-right:6px}.status-dot.ok{background:#3d9a68}.status-text{font-size:11px;color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:20px}.stat{background:var(--paper);border:1px solid var(--line);border-radius:15px;padding:18px;box-shadow:var(--shadow)}.stat .label{font-size:11px;color:var(--muted)}.stat strong{display:block;font:500 27px Georgia;margin:10px 0 4px}.stat small{font-size:10px;color:var(--muted)}.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:20px;box-shadow:var(--shadow);margin-bottom:18px}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.panel-head h2{font:500 21px Georgia;margin:0}.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}.toolbar input{max-width:260px}.toolbar select{max-width:180px}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:700px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #f0ebe5;font-size:11px;vertical-align:middle}th{color:var(--muted);font-weight:750;background:#fcfaf7}td strong{font-size:12px}.pill{display:inline-block;border-radius:30px;padding:5px 9px;font-size:9px;font-weight:800;background:#f3eee8;color:#66584c}.pill.green{background:#e7f4eb;color:#28734e}.pill.red{background:#fae9e7;color:#a32b2b}.pill.gold{background:#f8f0dc;color:#8b6723}.actions{display:flex;gap:6px;flex-wrap:wrap}.thumb{width:42px;height:42px;object-fit:cover;border-radius:9px;background:#f2ece5}.empty{padding:35px;text-align:center;color:var(--muted);font-size:12px}.section{display:none}.section.active{display:block}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.form-grid .wide{grid-column:1/-1}.modal{position:fixed;inset:0;background:#17110f88;z-index:20;display:none;place-items:center;padding:18px}.modal.show{display:grid}.modal-card{background:#fff;border-radius:18px;padding:23px;width:min(620px,100%);max-height:92vh;overflow:auto}.modal-card h2{font:500 25px Georgia;margin:0 0 8px}.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}.preview{width:74px;height:74px;object-fit:cover;border-radius:12px;background:#f2ece5}.notice{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);background:#211d1b;color:white;padding:12px 18px;border-radius:30px;font-size:12px;opacity:0;transition:.2s;z-index:40;max-width:90%;text-align:center}.notice.show{opacity:1;transform:translate(-50%,0)}.mobile-menu{display:none}
+@media(max-width:900px){.sidebar{width:205px}.main{margin-left:205px;padding:22px}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:650px){.sidebar{width:0;padding:0;overflow:hidden;transition:.2s}.sidebar.open{width:245px;padding:20px 15px}.main{margin-left:0;padding:17px}.mobile-menu{display:inline-block}.topbar h1{font-size:24px}.topbar{align-items:flex-start}.top-actions .status-text{display:none}.stats{gap:9px}.stat{padding:14px}.stat strong{font-size:23px}.panel{padding:14px}.form-grid{grid-template-columns:1fr}.form-grid .wide{grid-column:auto}}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}.tcard{border:1px solid var(--line);border-radius:15px;padding:16px;background:#fff;box-shadow:var(--shadow)}.tcard.unpaid{border-left:5px solid #a32b2b}.tcard.paidc{border-left:5px solid var(--green)}.thead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.thead b{font:500 21px Georgia}.tord{padding:9px 0;border-top:1px solid #f0ebe5;font-size:11px}.tord small{color:var(--muted)}.ttot{display:flex;justify-content:space-between;font-weight:800;font-size:13px;margin:10px 0}
+
+
+/* config.js ki dark styling ko admin jaisa karne ke liye */
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+body #login:not([hidden]){max-width:none;margin:0;padding:20px;min-height:100vh;display:grid;place-items:center;background:radial-gradient(circle at 80% 15%,#e9d6bd,transparent 34%),linear-gradient(135deg,#211d1b,#641419)}
+body #login .card{width:min(420px,100%);background:#fff;color:var(--ink);border:0;border-radius:22px;padding:32px;box-shadow:0 25px 80px #0004;margin:0}
+body #login .card h2{font:500 28px Georgia;margin:0 0 14px}
+body #login input{background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px;margin:6px 0}
+body #login button{background:var(--red);color:#fff;border-radius:10px;padding:11px 16px;font-size:12px;width:100%;margin:8px 0 0}
+body #login button.alt{background:#f2ece5;color:var(--ink)}
+main.main{max-width:1600px;margin:0 0 0 245px;padding:26px 30px}
+body .field input,body .field select{background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px;margin:0}
+body .toolbar input{background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px;margin:0}
+body .btn{margin:0;font-weight:750;border-radius:10px}
+body .btn.small{padding:7px 10px;font-size:11px}
+body .btn.secondary{background:#f2ece5;color:var(--ink)}
+body .btn.danger{background:#a32b2b;color:#fff}
+body .panel small,body .stat small{color:var(--muted)}
+.due{color:#a32b2b;font-weight:800}.ok{color:var(--green);font-weight:800}
+.bar{height:8px;background:var(--red);border-radius:4px;margin-top:4px}
+#modal{position:fixed;inset:0;background:#0007;z-index:50;overflow:auto;padding:20px}
+.sidebar a{text-decoration:none}
+@media(max-width:900px){main.main{margin-left:205px;padding:22px}}
+@media(max-width:650px){main.main{margin-left:0;padding:17px}}
+
 </style></head><body>
 <div id=login></div>
-<div id=app hidden>
-<header><b>Vendor Hisaab & Kharcha</b><span><a href="admin.html"><button class=alt>← Admin</button></a><button class=alt onclick="logout()">Logout</button></span></header>
-<main>
-<div class=card><label><small>Mahina chunein (khali = sab). Vendor ka baaki hamesha poore hisaab ka hota hai.</small><input id=fm type=month onchange="render()"></label></div>
-<div class=tabs id=tabs></div>
-<div id=view></div>
+<div id=app class="app" hidden>
+<aside class="sidebar" id="sidebar">
+  <div class="logo"><div class="logo-mark">中</div><div><strong>YO CHINA</strong><small>ADMIN CONSOLE</small></div></div>
+  <div class="nav-label">WORKSPACE</div>
+  <button class="nav-btn" onclick="location.href='admin.html'"><span>▦</span>Overview</button>
+  <button class="nav-btn" onclick="location.href='admin.html'"><span>▤</span>Orders</button>
+  <button class="nav-btn" onclick="location.href='admin.html'"><span>🍽</span>Tables & Billing</button>
+  <button class="nav-btn" onclick="location.href='admin.html'"><span>♨</span>Menu management</button>
+  <button class="nav-btn" onclick="location.href='admin.html'"><span>▥</span>Sales & reports</button>
+  <button class="nav-btn" onclick="location.href='admin.html'"><span>🎁</span>Offers & rates</button>
+  <button class="nav-btn" onclick="location.href='admin.html'"><span>☺</span>Staff</button>
+  <button class="nav-btn" onclick="location.href='admin.html'"><span>⚙</span>Settings</button>
+  <button class="nav-btn" onclick="location.href='crm.html'"><span>☎</span>Customers (CRM)</button>
+  <button class="nav-btn active"><span>🏪</span>Purchase / Kharcha / Vendor</button>
+  <div class="side-bottom"><div class="nav-label">ACCOUNT</div><button class="nav-btn" onclick="logout()"><span>↪</span>Sign out</button></div>
+</aside>
+<main class="main">
+ <div class="topbar"><div style="display:flex;gap:12px;align-items:flex-start"><button class="btn secondary mobile-menu" id="mobileMenu">☰</button><div><h1>Purchase / Kharcha / Vendor</h1><p>YO CHINA · Vendor hisaab aur kharcha</p></div></div><div class="top-actions"><button class="btn secondary" onclick="location.href='admin.html'">← Admin</button></div></div>
+ <div class="toolbar" id="tabs"></div>
+ <div class="toolbar"><span class="muted" style="font-size:11px;align-self:center">Mahina chunein (khali = sab). Vendor ka baaki hamesha poore hisaab ka hota hai.</span><input id=fm type=month style="max-width:190px" onchange="render()"></div>
+ <div id=view></div>
 </main>
-<div id=modal class=modal hidden></div>
+<div id=modal hidden></div>
 </div>
 <script>
+
 let P=[],Y=[],E=[],VL=[],TAB='vendors',ME='';
 const TABS=[['vendors','🏪 Vendors'],['purchase','🛒 Purchase'],['payment','💸 Payment'],['kharcha','🧾 Kharcha']];
 const MODES=['Cash','UPI','Bank Transfer','Cheque','Card'];
@@ -36,8 +76,7 @@ const sumOf=(a,f)=>R(a.reduce((s,x)=>s+f(x),0));
 
 staffPage(['admin','owner'],s=>{ME=(s&&s.email)||'';tabsDraw();load()});
 
-function tabsDraw(){$('#tabs').innerHTML=TABS.map(t=>`<button class="${t[0]==TAB?'on':''}" onclick="TAB='${t[0]}';tabsDraw();render()">${t[1]}</button>`).join('')}
-
+function tabsDraw(){$('#tabs').innerHTML=TABS.map(t=>`<button class="btn ${t[0]==TAB?'':'secondary'}" onclick="TAB='${t[0]}';tabsDraw();render()">${t[1]}</button>`).join('')}
 async function load(){
  const q=(t,o)=>SB.from(t).select('*').order(o,{ascending:false}).order('created_at',{ascending:false}).limit(5000);
  const res=await Promise.all([q('purchases','purchase_date'),q('vendor_payments','paid_on'),q('kharcha','exp_date')]);
@@ -58,44 +97,50 @@ function stat(k){
 
 /* ---------- Vendors ---------- */
 function rVendors(){
- const S=VL.map((v,i)=>({v,i,...stat(v.k)}));
- const tp=sumOf(S,x=>x.p),ty=sumOf(S,x=>x.y);
- $('#view').innerHTML=`<div class=sum><div><small>Total Purchase</small><b>${inr(tp)}</b></div><div><small>Total Diya</small><b>${inr(ty)}</b></div><div><small>Total Baaki</small><b class="${tp-ty>0?'due':'ok'}">${inr(tp-ty)}</b></div></div>
- <small>Naya vendor alag se jodne ki zaroorat nahi: Purchase ya Payment mein naam likhte hi wo yahan aa jata hai.</small>
- ${S.map(x=>`<div class=card><div class=row style="border:0"><span><b>${esc(x.v.name)}</b><br><small>Purchase ${inr(x.p)} · Diya ${inr(x.y)}</small></span><span style="text-align:right"><span class="${x.b>0?'due':'ok'}">Baaki ${inr(x.b)}</span><br><button class=alt onclick="ledger(${x.i})">Hisaab</button></span></div></div>`).join('')||'<p><small>Abhi koi vendor nahi. Purchase tab se pehli entry karein.</small></p>'}`}
-
+ const S=VL.map((v,i)=>({v,i,...stat(v.k)})),tp=sumOf(S,x=>x.p),ty=sumOf(S,x=>x.y);
+ $('#view').innerHTML=`<div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+  <div class="stat"><div class="label">TOTAL PURCHASE</div><strong>${inr(tp)}</strong><small>Poore hisaab ka</small></div>
+  <div class="stat"><div class="label">TOTAL DIYA</div><strong>${inr(ty)}</strong><small>Vendors ko payment</small></div>
+  <div class="stat"><div class="label">TOTAL BAAKI</div><strong class="${tp-ty>0?'due':'ok'}">${inr(tp-ty)}</strong><small>Abhi dena hai</small></div></div>
+ <div class="panel"><div class="panel-head"><h2>Vendors</h2><span class="muted" style="font-size:11px">Naya vendor alag se jodne ki zaroorat nahi: Purchase ya Payment mein naam likhte hi yahan aa jata hai.</span></div>
+ <div class="table-wrap"><table><thead><tr><th>VENDOR</th><th>PURCHASE</th><th>DIYA</th><th>BAAKI</th><th></th></tr></thead><tbody>
+ ${S.map(x=>`<tr><td><b>${esc(x.v.name)}</b></td><td>${inr(x.p)}</td><td>${inr(x.y)}</td><td class="${x.b>0?'due':'ok'}">${inr(x.b)}</td><td><button class="btn secondary small" onclick="ledger(${x.i})">Hisaab</button></td></tr>`).join('')||'<tr><td colspan="5" class="empty">Abhi koi vendor nahi. Purchase tab se pehli entry karein.</td></tr>'}
+ </tbody></table></div></div>`}
 function ledger(i){
  const v=VL[i];if(!v)return;
  const L=[...P.filter(x=>vkey(x.supplier)==v.k).map(x=>({d:x.purchase_date,t:'Purchase',n:x.item+(x.quantity?' ('+x.quantity+')':''),dr:+x.amount,cr:0,c:x.created_at})),
-  ...Y.filter(x=>vkey(x.supplier)==v.k).map(x=>({d:x.pay_date,t:'Payment',n:x.mode+(x.reference?' · '+x.reference:''),dr:0,cr:+x.amount,c:x.created_at}))]
+  ...Y.filter(x=>vkey(x.supplier)==v.k).map(x=>({d:x.pay_date,t:'Payment',n:(x.mode||'')+(x.reference?' · '+x.reference:''),dr:0,cr:+x.amount,c:x.created_at}))]
   .sort((a,b)=>String(a.d).localeCompare(String(b.d))||String(a.c).localeCompare(String(b.c)));
  let run=0;const s=stat(v.k);
- $('#modal').innerHTML=`<div class=card><div class=row style="border:0"><b>${esc(v.name)} ka hisaab</b><button class=alt onclick="$('#modal').hidden=true">✕</button></div>
- <p>Purchase ${inr(s.p)} · Diya ${inr(s.y)} · <span class="${s.b>0?'due':'ok'}">Baaki ${inr(s.b)}</span></p>
- <div style="overflow-x:auto"><table><tr><th>Date</th><th>Kya</th><th>Detail</th><th>Purchase</th><th>Diya</th><th>Baaki</th></tr>
- ${L.map(x=>{run=R(run+x.dr-x.cr);return `<tr><td>${fd(x.d)}</td><td>${x.t}</td><td>${esc(x.n)}</td><td>${x.dr?inr(x.dr):''}</td><td>${x.cr?inr(x.cr):''}</td><td>${inr(run)}</td></tr>`}).join('')}</table></div>
- <button onclick="payFor(${i})">💸 Is vendor ko payment karein</button></div>`;
+ $('#modal').innerHTML=`<div class="panel" style="max-width:780px;margin:20px auto"><div class="panel-head"><h2>${esc(v.name)} ka hisaab</h2><button class="btn secondary small" onclick="$('#modal').hidden=true">✕ Band</button></div>
+ <p class="muted" style="font-size:12px">Purchase ${inr(s.p)} · Diya ${inr(s.y)} · <span class="${s.b>0?'due':'ok'}">Baaki ${inr(s.b)}</span></p>
+ <div class="table-wrap"><table><thead><tr><th>DATE</th><th>KYA</th><th>DETAIL</th><th>PURCHASE</th><th>DIYA</th><th>BAAKI</th></tr></thead><tbody>
+ ${L.map(x=>{run=R(run+x.dr-x.cr);return `<tr><td>${fd(x.d)}</td><td>${x.t}</td><td>${esc(x.n)}</td><td>${x.dr?inr(x.dr):''}</td><td>${x.cr?inr(x.cr):''}</td><td>${inr(run)}</td></tr>`}).join('')}</tbody></table></div>
+ <div style="margin-top:14px"><button class="btn" onclick="payFor(${i})">💸 Is vendor ko payment karein</button></div></div>`;
  $('#modal').hidden=false}
-
 function payFor(i){$('#modal').hidden=true;TAB='payment';tabsDraw();render();$('#yv').value=i;showDue()}
 
 /* ---------- Purchase ---------- */
 function rPurchase(){
  const L=P.filter(x=>inM(x.purchase_date)),tot=sumOf(L,x=>+x.amount);
- $('#view').innerHTML=`<div class=card><b>Naya purchase</b>
- <div class=f2><label><small>Date</small><input id=pd type=date value="${today()}"></label><label><small>Kis se kharida (vendor) *</small><input id=pv list=vendlist placeholder="Naam chunein ya naya likhein"></label></div>
+ $('#view').innerHTML=`<div class="panel"><div class="panel-head"><h2>Naya purchase</h2></div>
+ <div class="form-grid">
+  <div class="field"><label>DATE</label><input id=pd type=date value="${today()}"></div>
+  <div class="field"><label>KIS SE KHARIDA (VENDOR) *</label><input id=pv list=vendlist placeholder="Naam chunein ya naya likhein"></div>
+  <div class="field"><label>KYA KHARIDA? *</label><input id=pi placeholder="jaise Atta, Gas cylinder"></div>
+  <div class="field"><label>KITNA</label><input id=pq placeholder="jaise 10 kg"></div>
+  <div class="field"><label>TOTAL AMOUNT ₹ *</label><input id=pa type=number step=0.01 inputmode=decimal></div>
+  <div class="field"><label>ABHI KITNA DIYA? (khali = udhaar)</label><input id=pp type=number step=0.01 inputmode=decimal placeholder="Diya hua ₹"></div>
+  <div class="field"><label>PAYMENT MODE</label><select id=pm>${modeOpts()}</select></div>
+ </div>
  <datalist id=vendlist>${VL.map(v=>`<option value="${esc(v.name)}">`).join('')}</datalist>
- <input id=pi placeholder="Kya kharida? (jaise Atta, Gas cylinder) *">
- <div class=f2><input id=pq placeholder="Kitna (jaise 10 kg)"><input id=pa type=number step=0.01 inputmode=decimal placeholder="Total amount ₹ *"></div>
- <small>Abhi kitna diya? (khali chhodein = udhaar)</small>
- <div class=f2><input id=pp type=number step=0.01 inputmode=decimal placeholder="Diya hua ₹"><select id=pm>${modeOpts()}</select></div>
- <div class=f2><button type=button class=alt onclick="document.getElementById('pcCam').click()">📷 Camera se bill</button><button type=button class=alt onclick="document.getElementById('pcGal').click()">🖼 Gallery se bill</button></div>
+ <div class="toolbar" style="margin-top:6px"><button type=button class="btn secondary" onclick="document.getElementById('pcCam').click()">📷 Camera se bill ki photo</button><button type=button class="btn secondary" onclick="document.getElementById('pcGal').click()">🖼 Gallery se photo chunein</button><button class="btn" onclick="addPurchase()">＋ Purchase save karein</button></div>
  <input id=pcCam type=file accept="image/*" capture=environment hidden onchange="pcPick(this.files[0])"><input id=pcGal type=file accept="image/*" hidden onchange="pcPick(this.files[0])">
- <small id=pcPrev>Bill ki photo optional hai.</small>
- <button onclick="addPurchase()">Save purchase</button></div>
- <div class=card><b>Purchases</b> <small>(${L.length}) · ${inr(tot)}</small>
- ${L.map(x=>`<div class=row><span><b>${esc(x.item)}</b>${x.quantity?' · '+esc(x.quantity):''} · ${inr(x.amount)}<br><small>${fd(x.purchase_date)} · ${esc(x.supplier)}</small></span><span>${x.bill_path?`<button class=alt onclick="pcView('${x.id}')">📎 Bill</button> `:''}<button class=bad onclick="pcDel('${x.id}')">🗑</button></span></div>`).join('')||'<p><small>Koi entry nahi</small></p>'}</div>`}
-
+ <div id=pcPrev class="muted" style="font-size:11px">Bill ki photo optional hai.</div></div>
+ <div class="panel"><div class="panel-head"><h2>Purchase list</h2><span class="muted" style="font-size:12px">${L.length} purchase · Kul <b>${inr(tot)}</b></span></div>
+ <div class="table-wrap"><table><thead><tr><th>DATE</th><th>KIS SE</th><th>KYA</th><th>KITNA</th><th>AMOUNT</th><th>BILL</th><th></th></tr></thead><tbody>
+ ${L.map(x=>`<tr><td>${fd(x.purchase_date)}</td><td><b>${esc(x.supplier)}</b></td><td>${esc(x.item)}</td><td>${esc(x.quantity||'—')}</td><td>${inr(x.amount)}</td><td>${x.bill_path?`<button class="btn secondary small" onclick="pcView('${x.id}')">Bill dekhein</button>`:'—'}</td><td><button class="btn danger small" onclick="pcDel('${x.id}')">Delete</button></td></tr>`).join('')||'<tr><td colspan="7" class="empty">Koi purchase nahi.</td></tr>'}
+ </tbody></table></div></div>`}
 async function addPurchase(){
  const sup0=$('#pv').value.trim(),item=$('#pi').value.trim(),amt=R($('#pa').value),paid=R($('#pp').value);
  if(!sup0)return alert('Vendor ka naam likhein');if(!item)return alert('Item likhein');if(!(amt>0))return alert('Amount likhein');
@@ -129,17 +174,21 @@ async function pcDel(id){const x=P.find(p=>String(p.id)===String(id));if(!x||!co
 function rPayment(){
  const L=Y.filter(x=>inM(x.pay_date)),tot=sumOf(L,x=>+x.amount),bm={};
  L.forEach(x=>{bm[x.mode]=R((bm[x.mode]||0)+ +x.amount)});
- $('#view').innerHTML=`<div class=card><b>Vendor ko payment</b>
- <div class=f2><label><small>Date</small><input id=yd type=date value="${today()}"></label><label><small>Vendor *</small><select id=yv onchange="showDue()">${vendOpts()}</select></label></div>
- <p id=ydue></p>
- <div class=f2><input id=ya type=number step=0.01 inputmode=decimal placeholder="Amount ₹ *"><select id=ym>${modeOpts()}</select></div>
- <input id=yr placeholder="Reference / UTR / cheque no (optional)">
- <button onclick="addPayment()">Save payment</button></div>
- <div class=card><b>Payments</b> <small>(${L.length}) · ${inr(tot)}</small><br><small>${Object.keys(bm).map(k=>esc(k)+' '+inr(bm[k])).join(' · ')}</small>
- ${L.map(x=>`<div class=row><span><b>${esc(x.supplier)}</b> · ${inr(x.amount)}<br><small>${fd(x.pay_date)} · ${esc(x.mode)}${x.reference?' · '+esc(x.reference):''}</small></span><button class=bad onclick="del('vendor_payments','${x.id}')">🗑</button></div>`).join('')||'<p><small>Koi payment nahi</small></p>'}</div>`}
-
-function showDue(){const i=$('#yv').value;$('#ydue').innerHTML=i===''?'':`<span class="${stat(VL[i].k).b>0?'due':'ok'}">Abhi baaki: ${inr(stat(VL[i].k).b)}</span>`}
-
+ $('#view').innerHTML=`<div class="panel"><div class="panel-head"><h2>Vendor ko payment</h2></div>
+ <div class="form-grid">
+  <div class="field"><label>DATE</label><input id=yd type=date value="${today()}"></div>
+  <div class="field"><label>VENDOR *</label><select id=yv onchange="showDue()">${vendOpts()}</select></div>
+  <div class="field"><label>AMOUNT ₹ *</label><input id=ya type=number step=0.01 inputmode=decimal></div>
+  <div class="field"><label>MODE</label><select id=ym>${modeOpts()}</select></div>
+  <div class="field"><label>REFERENCE / UTR / CHEQUE NO (optional)</label><input id=yr></div>
+ </div>
+ <p id=ydue style="font-size:13px;margin:4px 0 12px"></p>
+ <button class="btn" onclick="addPayment()">Save payment</button></div>
+ <div class="panel"><div class="panel-head"><h2>Payments</h2><span class="muted" style="font-size:12px">${L.length} payment · Kul <b>${inr(tot)}</b>${Object.keys(bm).length?' · '+Object.keys(bm).map(k=>esc(k)+' '+inr(bm[k])).join(' · '):''}</span></div>
+ <div class="table-wrap"><table><thead><tr><th>DATE</th><th>VENDOR</th><th>AMOUNT</th><th>MODE</th><th>REFERENCE</th><th></th></tr></thead><tbody>
+ ${L.map(x=>`<tr><td>${fd(x.pay_date)}</td><td><b>${esc(x.supplier)}</b></td><td>${inr(x.amount)}</td><td>${esc(x.mode||'')}</td><td>${esc(x.reference||'—')}</td><td><button class="btn danger small" onclick="del('vendor_payments','${x.id}')">Delete</button></td></tr>`).join('')||'<tr><td colspan="6" class="empty">Koi payment nahi.</td></tr>'}
+ </tbody></table></div></div>`}
+function showDue(){const i=$('#yv').value;$('#ydue').innerHTML=i===''?'':'Abhi baaki: <b class="'+(stat(VL[i].k).b>0?'due':'ok')+'">'+inr(stat(VL[i].k).b)+'</b>'}
 async function addPayment(){
  const i=$('#yv').value,amt=R($('#ya').value);
  if(i==='')return alert('Vendor chunein');if(!(amt>0))return alert('Amount likhein');
@@ -154,18 +203,23 @@ function rKharcha(){
  L.forEach(x=>add(x.head,+x.amount));
  P.filter(x=>inM(x.purchase_date)).forEach(x=>add(x.item,+x.amount));
  const K=Object.values(H).sort((a,b)=>b.v-a.v),mx=K.length?K[0].v:1,tot=sumOf(K,h=>h.v),te=sumOf(L,x=>+x.amount);
- $('#view').innerHTML=`<div class=card><b>Naya kharcha</b>
- <div class=f2><label><small>Date</small><input id=ed type=date value="${today()}"></label><label><small>Kis cheez par *</small><input id=eh list=heads placeholder="Gas, Kiraya, Bijli..."></label></div>
+ $('#view').innerHTML=`<div class="panel"><div class="panel-head"><h2>Naya kharcha</h2></div>
+ <div class="form-grid">
+  <div class="field"><label>DATE</label><input id=ed type=date value="${today()}"></div>
+  <div class="field"><label>KIS CHEEZ PAR *</label><input id=eh list=heads placeholder="Gas, Kiraya, Bijli..."></div>
+  <div class="field"><label>DETAIL (optional)</label><input id=ei></div>
+  <div class="field"><label>AMOUNT ₹ *</label><input id=ea type=number step=0.01 inputmode=decimal></div>
+  <div class="field"><label>MODE</label><select id=em>${modeOpts()}</select></div>
+  <div class="field"><label>NOTE (optional)</label><input id=en></div>
+ </div>
  <datalist id=heads>${HEADS.map(c=>`<option value="${c}">`).join('')}</datalist>
- <input id=ei placeholder="Detail (optional)">
- <div class=f2><input id=ea type=number step=0.01 inputmode=decimal placeholder="Amount ₹ *"><select id=em>${modeOpts()}</select></div>
- <input id=en placeholder="Note (optional)">
- <button onclick="addExpense()">Save kharcha</button></div>
- <div class=card><b>Kis cheez mein kitna gaya</b> <small>(Purchase items + Kharcha) · ${inr(tot)}</small>
- ${K.map(h=>`<div style="margin-top:10px"><div class=row style="border:0;padding:0"><span>${esc(h.n)}</span><b>${inr(h.v)}</b></div><div class=bar style="width:${Math.max(3,h.v*100/mx)}%"></div></div>`).join('')||'<p><small>Abhi koi data nahi</small></p>'}</div>
- <div class=card><b>Kharcha entries</b> <small>(${L.length}) · ${inr(te)}</small>
- ${L.map(x=>`<div class=row><span><b>${esc(x.head)}</b> · ${inr(x.amount)}<br><small>${fd(x.exp_date)} · ${esc(x.mode||'')}${x.item?' · '+esc(x.item):''}${x.notes?' · '+esc(x.notes):''}</small></span><button class=bad onclick="del('kharcha','${x.id}')">🗑</button></div>`).join('')||'<p><small>Koi kharcha nahi</small></p>'}</div>`}
-
+ <button class="btn" onclick="addExpense()">Save kharcha</button></div>
+ <div class="panel"><div class="panel-head"><h2>Kis cheez mein kitna gaya</h2><span class="muted" style="font-size:12px">Purchase items + Kharcha · <b>${inr(tot)}</b></span></div>
+ ${K.map(h=>`<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:12px"><span>${esc(h.n)}</span><b>${inr(h.v)}</b></div><div class=bar style="width:${Math.max(3,h.v*100/mx)}%"></div></div>`).join('')||'<div class="empty">Abhi koi data nahi</div>'}</div>
+ <div class="panel"><div class="panel-head"><h2>Kharcha entries</h2><span class="muted" style="font-size:12px">${L.length} entry · Kul <b>${inr(te)}</b></span></div>
+ <div class="table-wrap"><table><thead><tr><th>DATE</th><th>KIS CHEEZ PAR</th><th>DETAIL</th><th>AMOUNT</th><th>MODE</th><th>NOTE</th><th></th></tr></thead><tbody>
+ ${L.map(x=>`<tr><td>${fd(x.exp_date)}</td><td><b>${esc(x.head)}</b></td><td>${esc(x.item||'—')}</td><td>${inr(x.amount)}</td><td>${esc(x.mode||'')}</td><td>${esc(x.notes||'—')}</td><td><button class="btn danger small" onclick="del('kharcha','${x.id}')">Delete</button></td></tr>`).join('')||'<tr><td colspan="7" class="empty">Koi kharcha nahi.</td></tr>'}
+ </tbody></table></div></div>`}
 async function addExpense(){
  const h=$('#eh').value.trim(),amt=R($('#ea').value);
  if(!h)return alert('Likhein kis cheez par kharcha hua');if(!(amt>0))return alert('Amount likhein');
@@ -176,4 +230,6 @@ async function del(t,id){
  if(!confirm('Ye entry delete karein?'))return;
  const{error}=await SB.from(t).delete().eq('id',id);
  if(error)return alert(error.message);load()}
+
+$('#mobileMenu').onclick=()=>$('#sidebar').classList.toggle('open');
 </script></body></html>
