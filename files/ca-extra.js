@@ -10,7 +10,7 @@ window.caExtra=async function(db,inR,salesSub){
  const S=[],sheets=[];
  if(!P&&!Y&&!E)return{summary:S,sheets};
  const PL=(P||[]).filter(x=>inR(x.purchase_date)).sort(by('purchase_date')),
-  YL=(Y||[]).filter(x=>inR(x.pay_date)).sort(by('pay_date')),
+  YL=(Y||[]).filter(x=>inR(x.paid_on)).sort(by('paid_on')),
   EL=(E||[]).filter(x=>inR(x.exp_date)).sort(by('exp_date'));
  const tp=sum(PL,x=>+x.amount),ty=sum(YL,x=>+x.amount),te=sum(EL,x=>+x.amount);
  S.push([],['Purchase aur Kharcha (is period ka)'],['Total Purchase',tp],['Vendors ko diya',ty],['Total Kharcha',te],['Sales Subtotal - Purchase - Kharcha (approx)',r2(salesSub-tp-te)]);
@@ -19,8 +19,8 @@ window.caExtra=async function(db,inR,salesSub){
  S.push([],['Kis cheez mein kitna gaya','Amount']);
  Object.values(H).sort((a,b)=>b.v-a.v).forEach(h=>S.push([h.n,h.v]));
  if(P)sheets.push(['Purchases',[['Date','Kis se','Kya','Kitna','Amount'],...PL.map(x=>[fd(x.purchase_date),x.supplier||'',x.item||'',x.quantity||'',+x.amount])]]);
- if(Y)sheets.push(['Vendor Payments',[['Date','Vendor','Amount','Mode','Reference'],...YL.map(x=>[fd(x.pay_date),x.supplier||'',+x.amount,x.mode||'',x.reference||''])]]);
- if(P){const V={},put=(x,f)=>{const k=vk(x.supplier);if(!k)return;const v=V[k]=V[k]||{n:String(x.supplier).trim(),p:0,y:0};v[f]+=+x.amount};
+ if(Y)sheets.push(['Vendor Payments',[['Date','Vendor','Amount','Mode','Reference'],...YL.map(x=>[fd(x.paid_on),x.vendor||'',+x.amount,x.mode||'',x.note||''])]]);
+ if(P){const V={},put=(x,f)=>{const nm=x.supplier||x.vendor,k=vk(nm);if(!k)return;const v=V[k]=V[k]||{n:String(nm).trim(),p:0,y:0};v[f]+=+x.amount};
   P.forEach(x=>put(x,'p'));(Y||[]).forEach(x=>put(x,'y'));
   sheets.push(['Vendor Baaki',[['Vendor','Total Purchase','Total Diya','Baaki (abhi tak)'],...Object.values(V).sort((a,b)=>a.n.localeCompare(b.n)).map(v=>[v.n,r2(v.p),r2(v.y),r2(v.p-v.y)])]])}
  if(E)sheets.push(['Kharcha',[['Date','Kis cheez par','Detail','Amount','Mode','Note'],...EL.map(x=>[fd(x.exp_date),x.head||'',x.item||'',+x.amount,x.mode||'',x.notes||''])]]);
