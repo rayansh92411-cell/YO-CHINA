@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#7f1717">
 <title>YO CHINA — Admin Dashboard</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script src="ca-extra.js"></script>
 <style>
 :root{--red:#8b1e24;--deep:#641419;--gold:#c6a15b;--ink:#211d1b;--muted:#77716c;--bg:#f7f4ef;--paper:#fff;--line:#e9e2da;--green:#28734e;--shadow:0 12px 34px rgba(40,24,18,.07)}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}.hidden{display:none!important}.login-wrap{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 80% 15%,#e9d6bd,transparent 34%),linear-gradient(135deg,#211d1b,#641419)}.login-card{width:min(420px,100%);background:#fff;border-radius:22px;padding:32px;box-shadow:0 25px 80px #0004}.logo{display:flex;align-items:center;gap:12px;margin-bottom:28px}.logo-mark{width:46px;height:46px;border-radius:14px;background:var(--red);color:#fff;display:grid;place-items:center;font:26px Georgia}.logo strong{letter-spacing:.16em;font-size:15px}.logo small{display:block;color:var(--muted);font-size:10px;letter-spacing:.2em;margin-top:4px}.login-card h1{font:500 30px Georgia;margin:0 0 8px}.muted{color:var(--muted)}.login-card p{font-size:13px;line-height:1.6;margin:0 0 22px}.field{display:grid;gap:7px;margin:13px 0}.field label{font-size:11px;font-weight:750;color:#514a45}.field input,.field select,.field textarea,.toolbar input,.toolbar select{width:100%;border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff;outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--gold)}.btn{border:0;border-radius:10px;background:var(--red);color:white;padding:11px 16px;font-size:12px;font-weight:750}.btn:hover{background:#a52a31}.btn:disabled{opacity:.55;cursor:wait}.btn.secondary{background:#f2ece5;color:var(--ink)}.btn.dark{background:var(--ink)}.btn.danger{background:#a32b2b}.btn.small{padding:8px 11px}.app{min-height:100vh}.sidebar{position:fixed;inset:0 auto 0 0;width:245px;background:#211d1b;color:#fff;padding:24px 17px;display:flex;flex-direction:column;z-index:5}.sidebar .logo{padding:0 8px;margin-bottom:34px}.sidebar .logo-mark{background:var(--red)}.sidebar .logo small{color:#bdb1a7}.nav-label{font-size:9px;color:#a99b90;letter-spacing:.2em;padding:0 12px;margin:10px 0}.nav-btn{width:100%;border:0;background:transparent;color:#d8cec6;text-align:left;padding:13px 12px;border-radius:10px;font-size:12px;margin:2px 0}.nav-btn.active,.nav-btn:hover{background:#3b302c;color:#fff}.nav-btn span{display:inline-block;width:25px}.side-bottom{margin-top:auto}.main{margin-left:245px;padding:26px 30px;max-width:1600px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:25px}.topbar h1{font:500 30px Georgia;margin:0}.topbar p{font-size:12px;color:var(--muted);margin:6px 0 0}.top-actions{display:flex;gap:9px;align-items:center}.status-dot{width:8px;height:8px;border-radius:50%;background:#b7a99d;display:inline-block;margin-right:6px}.status-dot.ok{background:#3d9a68}.status-text{font-size:11px;color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:20px}.stat{background:var(--paper);border:1px solid var(--line);border-radius:15px;padding:18px;box-shadow:var(--shadow)}.stat .label{font-size:11px;color:var(--muted)}.stat strong{display:block;font:500 27px Georgia;margin:10px 0 4px}.stat small{font-size:10px;color:var(--muted)}.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:20px;box-shadow:var(--shadow);margin-bottom:18px}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.panel-head h2{font:500 21px Georgia;margin:0}.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}.toolbar input{max-width:260px}.toolbar select{max-width:180px}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:700px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #f0ebe5;font-size:11px;vertical-align:middle}th{color:var(--muted);font-weight:750;background:#fcfaf7}td strong{font-size:12px}.pill{display:inline-block;border-radius:30px;padding:5px 9px;font-size:9px;font-weight:800;background:#f3eee8;color:#66584c}.pill.green{background:#e7f4eb;color:#28734e}.pill.red{background:#fae9e7;color:#a32b2b}.pill.gold{background:#f8f0dc;color:#8b6723}.actions{display:flex;gap:6px;flex-wrap:wrap}.thumb{width:42px;height:42px;object-fit:cover;border-radius:9px;background:#f2ece5}.empty{padding:35px;text-align:center;color:var(--muted);font-size:12px}.section{display:none}.section.active{display:block}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.form-grid .wide{grid-column:1/-1}.modal{position:fixed;inset:0;background:#17110f88;z-index:20;display:none;place-items:center;padding:18px}.modal.show{display:grid}.modal-card{background:#fff;border-radius:18px;padding:23px;width:min(620px,100%);max-height:92vh;overflow:auto}.modal-card h2{font:500 25px Georgia;margin:0 0 8px}.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}.preview{width:74px;height:74px;object-fit:cover;border-radius:12px;background:#f2ece5}.notice{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);background:#211d1b;color:white;padding:12px 18px;border-radius:30px;font-size:12px;opacity:0;transition:.2s;z-index:40;max-width:90%;text-align:center}.notice.show{opacity:1;transform:translate(-50%,0)}.mobile-menu{display:none}
@@ -40,6 +40,7 @@
   <button class="nav-btn" data-page="staff"><span>☺</span>Staff</button>
   <button class="nav-btn" data-page="settings"><span>⚙</span>Settings</button>
   <button class="nav-btn" onclick="location.href='crm.html'"><span>☎</span>Customers (CRM)</button>
+  <button class="nav-btn" onclick="location.href='purchases.html'"><span>🏪</span>Vendor hisaab</button>
   <div class="side-bottom"><div class="nav-label">ACCOUNT</div><button class="nav-btn" id="signOutBtn"><span>↪</span>Sign out</button></div>
 </aside>
 <main class="main">
@@ -90,31 +91,12 @@
 <section id="purchases" class="section">
 <div class="panel"><div class="panel-head"><h2>Naya purchase / kharcha add karein</h2></div>
 <div class="toolbar"><input id="pcDate" type="date"><input id="pcSupplier" placeholder="Kis se kharida (dukaan / vendor ka naam)"><input id="pcItem" placeholder="Kya kharida (jaise Atta, Gas cylinder)"><input id="pcQty" placeholder="Kitna (jaise 10 kg, 2 piece)"><input id="pcAmt" type="number" min="0" step="0.01" placeholder="Total amount ₹"></div>
-<div class="toolbar"><input id="pcPaid" type="number" min="0" step="0.01" placeholder="Abhi kitna diya ₹ (0 = poora udhaar)"><select id="pcMode"><option>Cash</option><option>UPI</option><option>Bank Transfer</option><option>Cheque</option><option>Card</option></select><span class="muted" style="font-size:11px;align-self:center">Payment kis mode se kiya. Baaki vendor khate me udhaar rahega.</span></div>
 <div class="toolbar"><button class="btn secondary" type="button" id="pcCamBtn">📷 Camera se bill ki photo</button><button class="btn secondary" type="button" id="pcGalBtn">🖼 Gallery se photo chunein</button><button class="btn" type="button" id="pcSave">＋ Purchase save karein</button></div>
 <input id="pcCam" type="file" accept="image/*" capture="environment" class="hidden"><input id="pcGal" type="file" accept="image/*" class="hidden">
 <div id="pcPrev" class="muted" style="font-size:11px;margin-top:6px">Bill ki photo optional hai.</div></div>
-<div class="panel"><div class="panel-head"><h2>Purchase list</h2><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn" type="button" id="pcXls">📊 Excel download (CA ke liye)</button><input id="pcMonth" type="month" style="padding:8px;border:1px solid var(--line);border-radius:10px"></div></div>
+<div class="panel"><div class="panel-head"><h2>Purchase list</h2><div><input id="pcMonth" type="month" style="padding:8px;border:1px solid var(--line);border-radius:10px"></div></div>
 <div id="pcTotal" class="muted" style="font-size:12px;margin-bottom:10px"></div>
 <div class="table-wrap"><table><thead><tr><th>DATE</th><th>KIS SE</th><th>KYA</th><th>KITNA</th><th>AMOUNT</th><th>BILL</th><th></th></tr></thead><tbody id="pcBody"></tbody></table></div></div>
-
-<div class="panel"><div class="panel-head"><h2>🏪 Vendor khata (kisko kitna diya, kitna baaki)</h2></div>
-<div id="vkSum" class="muted" style="font-size:12px;margin-bottom:10px"></div>
-<div class="table-wrap"><table><thead><tr><th>VENDOR</th><th>KUL PURCHASE</th><th>DIYA</th><th>BAAKI</th><th></th></tr></thead><tbody id="vkBody"></tbody></table></div></div>
-
-<div class="panel"><div class="panel-head"><h2>💸 Vendor ko payment dein</h2></div>
-<div class="toolbar"><select id="vpVendor"></select><input id="vpAmt" type="number" min="0" step="0.01" placeholder="Amount ₹"><select id="vpMode"><option>Cash</option><option>UPI</option><option>Bank Transfer</option><option>Cheque</option><option>Card</option></select><input id="vpDate" type="date"><input id="vpNote" placeholder="Note (optional)"><button class="btn" type="button" id="vpSave">＋ Payment save karein</button></div></div>
-
-<div class="panel" id="vkDetail" style="display:none"><div class="panel-head"><h2 id="vkTitle">Vendor hisaab</h2><button class="btn secondary small" type="button" id="vkClose">Band karein</button></div>
-<div id="vkDSum" class="muted" style="font-size:12px;margin-bottom:10px"></div>
-<div class="table-wrap"><table><thead><tr><th>DATE</th><th>KYA</th><th>MODE</th><th>PURCHASE</th><th>PAYMENT</th><th>BAAKI</th><th></th></tr></thead><tbody id="vkDBody"></tbody></table></div></div>
-
-<div class="panel"><div class="panel-head"><h2>🧮 Kharcha: kis cheez me kitna paisa gaya</h2><span class="muted" style="font-size:11px">Upar wala mahina filter yahan bhi chalta hai</span></div>
-<div class="toolbar"><input id="exDate" type="date"><input id="exCat" list="exCats" placeholder="Kis cheez me (jaise Gas, Salary, Rent)"><datalist id="exCats"><option>Gas</option><option>Salary</option><option>Rent</option><option>Bijli bill</option><option>Pani</option><option>Repair</option><option>Packaging</option><option>Transport</option><option>Other</option></datalist><input id="exNote" placeholder="Detail (optional)"><input id="exAmt" type="number" min="0" step="0.01" placeholder="Amount ₹"><select id="exMode"><option>Cash</option><option>UPI</option><option>Bank Transfer</option><option>Cheque</option><option>Card</option></select><button class="btn" type="button" id="exSave">＋ Kharcha add karein</button></div>
-<div id="exSum" class="muted" style="font-size:12px;margin:10px 0"></div>
-<div class="table-wrap"><table><thead><tr><th>KIS CHEEZ ME</th><th>KITNA GAYA</th><th>HISSA</th></tr></thead><tbody id="exCatBody"></tbody></table></div>
-<h3 style="margin:18px 0 8px;font-size:14px">Kharcha entries</h3>
-<div class="table-wrap"><table><thead><tr><th>DATE</th><th>KIS CHEEZ ME</th><th>DETAIL</th><th>MODE</th><th>AMOUNT</th><th></th></tr></thead><tbody id="exBody"></tbody></table></div></div>
 </section>
 <section id="settings" class="section"><div class="panel"><div class="panel-head"><h2>Settings</h2></div>
 <div class="toolbar"><input id="setUpi" placeholder="UPI ID (jaise name@oksbi)"><input id="setReview" placeholder="Google Review ka link"><button class="btn" id="setSave">Save</button></div></div></section>
@@ -139,6 +121,7 @@
     <div class="field"><label>CATEGORY *</label><input id="itemCategory" required placeholder="Noodles, Rice, Momos..."></div>
     <div class="field"><label>PRICE (₹) *</label><input id="itemPrice" type="number" min="0" step="0.01" required></div>
     <div class="field"><label>FOOD TYPE</label><select id="itemVeg"><option value="true">Vegetarian</option><option value="false">Non-vegetarian</option></select></div>
+    <div class="field"><label>MRP ITEM (cold drink / water)</label><select id="itemMrp"><option value="false">Nahi - bill par GST judega</option><option value="true">Haan - MRP hai, GST upar se nahi</option></select></div>
     <div class="field wide"><label>DESCRIPTION</label><textarea id="itemDescription" rows="2"></textarea></div>
     <div class="field"><label>PRODUCT IMAGE</label><input id="itemImageFile" type="file" accept="image/*"><small class="muted">Uploads to Supabase Storage bucket: menu-images</small></div>
     <div class="field"><label>OR IMAGE URL</label><input id="itemImageUrl" type="url" placeholder="https://..."></div>
@@ -167,7 +150,7 @@ async function gate(u){const {data}=await db.from('staff').select('role,name').e
 function showApp(){ $('loginView').classList.add('hidden');$('appView').classList.remove('hidden');$('todayLabel').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});startRealtime();refreshAll()}
 function showLogin(){ $('appView').classList.add('hidden');$('loginView').classList.remove('hidden')}
 async function loadMenu(){
- const {data,error}=await db.from('menu').select('id,name,category,price,veg,available,image,description').order('name');
+ const {data,error}=await db.from('menu').select('*').order('name');
  if(error)throw error;menuItems=data||[];renderMenu();$('menuCount').textContent=menuItems.length;$('availableCount').textContent=menuItems.filter(x=>x.available!==false).length+' available';
 }
 async function loadOrders(){
@@ -200,18 +183,19 @@ function renderMenu(){
  const cats=[...new Set(menuItems.map(x=>x.category).filter(Boolean))].sort(),old=$('menuCategory').value;
  $('menuCategory').innerHTML='<option value="">All categories</option>'+cats.map(c=>`<option>${esc(c)}</option>`).join('');$('menuCategory').value=old;
  let list=menuItems.filter(x=>(!q||(x.name+' '+x.category).toLowerCase().includes(q))&&(!cat||x.category===cat)&&(!av||String(x.available!==false)===av));
- $('menuBody').innerHTML=list.map(x=>`<tr><td>${x.image?`<img class="thumb" src="${esc(x.image)}" alt="">`:'<div class="thumb"></div>'}</td><td><strong>${esc(x.name)}</strong><br><small class="muted">${esc(x.description||'')}</small></td><td>${esc(x.category||'—')}</td><td>${x.veg===false?'<span class="pill red">Non-veg</span>':'<span class="pill green">Veg</span>'}</td><td><b>${money(x.price)}</b></td><td>${x.available===false?'<span class="pill red">Unavailable</span>':'<span class="pill green">Available</span>'}</td><td><div class="actions"><button class="btn secondary small" data-edit="${esc(x.id)}">Edit</button><button class="btn ${x.available===false?'small':'secondary small'}" data-toggle="${esc(x.id)}">${x.available===false?'Enable':'Disable'}</button><button class="btn danger small" data-delete="${esc(x.id)}">Delete</button></div></td></tr>`).join('')||'<tr><td colspan="7" class="empty">No menu items found.</td></tr>';
+ $('menuBody').innerHTML=list.map(x=>`<tr><td>${x.image?`<img class="thumb" src="${esc(x.image)}" alt="">`:'<div class="thumb"></div>'}</td><td><strong>${esc(x.name)}</strong>${x.mrp_item?' <span class="pill green">MRP</span>':''}<br><small class="muted">${esc(x.description||'')}</small></td><td>${esc(x.category||'—')}</td><td>${x.veg===false?'<span class="pill red">Non-veg</span>':'<span class="pill green">Veg</span>'}</td><td><b>${money(x.price)}</b></td><td>${x.available===false?'<span class="pill red">Unavailable</span>':'<span class="pill green">Available</span>'}</td><td><div class="actions"><button class="btn secondary small" data-edit="${esc(x.id)}">Edit</button><button class="btn ${x.available===false?'small':'secondary small'}" data-toggle="${esc(x.id)}">${x.available===false?'Enable':'Disable'}</button><button class="btn danger small" data-delete="${esc(x.id)}">Delete</button></div></td></tr>`).join('')||'<tr><td colspan="7" class="empty">No menu items found.</td></tr>';
  $('menuBody').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openItem(b.dataset.edit));
  $('menuBody').querySelectorAll('[data-toggle]').forEach(b=>b.onclick=()=>toggleAvailability(b.dataset.toggle));
  $('menuBody').querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>deleteItem(b.dataset.delete));
 }
 async function toggleAvailability(id){let x=menuItems.find(i=>String(i.id)===String(id));if(!x)return;try{let {error}=await db.from('menu').update({available:x.available===false}).eq('id',id);if(error)throw error;await loadMenu();notice('Availability updated.')}catch(e){notice(e.message)}}
 async function deleteItem(id){let x=menuItems.find(i=>String(i.id)===String(id));if(!x||!confirm(`Delete "${x.name}"? This cannot be undone.`))return;try{let {error}=await db.from('menu').delete().eq('id',id);if(error)throw error;await loadMenu();notice('Menu item deleted.')}catch(e){notice('Delete failed: '+e.message)}}
-function openItem(id=null){$('itemForm').reset();$('itemId').value='';$('imagePreview').src='';$('modalTitle').textContent=id?'Edit menu item':'Add menu item';if(id){let x=menuItems.find(i=>String(i.id)===String(id));if(!x)return;$('itemId').value=x.id;$('itemName').value=x.name||'';$('itemCategory').value=x.category||'';$('itemPrice').value=x.price??'';$('itemVeg').value=String(x.veg!==false);$('itemDescription').value=x.description||'';$('itemImageUrl').value=x.image||'';$('itemAvailable').value=String(x.available!==false);if(x.image)$('imagePreview').src=x.image}$('itemModal').classList.add('show')}
+function openItem(id=null){$('itemForm').reset();$('itemId').value='';$('imagePreview').src='';$('modalTitle').textContent=id?'Edit menu item':'Add menu item';if(id){let x=menuItems.find(i=>String(i.id)===String(id));if(!x)return;$('itemId').value=x.id;$('itemName').value=x.name||'';$('itemCategory').value=x.category||'';$('itemPrice').value=x.price??'';$('itemVeg').value=String(x.veg!==false);$('itemDescription').value=x.description||'';$('itemImageUrl').value=x.image||'';$('itemAvailable').value=String(x.available!==false);$('itemMrp').value=String(x.mrp_item===true);if(x.image)$('imagePreview').src=x.image}$('itemModal').classList.add('show')}
 async function saveItem(e){e.preventDefault();let btn=$('saveItemBtn');btn.disabled=true;btn.textContent='Saving…';try{
  let image=$('itemImageUrl').value.trim(),file=$('itemImageFile').files[0];
  if(file){let ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'');let path=`menu/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;let {error}=await db.storage.from('menu-images').upload(path,file,{upsert:false,contentType:file.type});if(error)throw new Error('Image upload failed. Check that Supabase Storage bucket "menu-images" exists and upload policy allows admins. '+error.message);let {data}=db.storage.from('menu-images').getPublicUrl(path);image=data.publicUrl}
  let payload={name:$('itemName').value.trim(),category:$('itemCategory').value.trim(),price:Number($('itemPrice').value),veg:$('itemVeg').value==='true',available:$('itemAvailable').value==='true',image,description:$('itemDescription').value.trim()};
+  if($('itemMrp').value==='true'||(menuItems.length&&('mrp_item' in menuItems[0])))payload.mrp_item=$('itemMrp').value==='true';
  let id=$('itemId').value,resp=id?await db.from('menu').update(payload).eq('id',id):await db.from('menu').insert(payload);if(resp.error)throw resp.error;
  $('itemModal').classList.remove('show');await loadMenu();notice(id?'Menu item updated.':'Menu item added.');
  }catch(err){notice(err.message||'Could not save item.')}finally{btn.disabled=false;btn.textContent='Save item'}}
@@ -238,17 +222,19 @@ async function excelAdmin(){try{
  const mm=m.trim();if(mm&&!/^\d{4}-\d{2}$/.test(mm))return alert('Format galat hai. Aise likhein: 2026-12');
  await loadXLSX();
  const r2=n=>Math.round(n*100)/100,p2=n=>String(n).padStart(2,'0');
- const X=orders.map(o=>{const d=new Date(o.created_at),a=Number(o.amount)||0,g=Math.round(a*2.5)/100;return{o,d,a,g,t:r2(a+g*2),ym:d.getFullYear()+'-'+p2(d.getMonth()+1),key:d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}}).filter(x=>!mm||x.ym===mm).sort((a,b)=>a.d-b.d);
- const rows=[['Order ID','Date','Time','Table','Customer Name','Mobile','Payment','Status','Subtotal','SGST 2.5%','CGST 2.5%','Total (with GST)'],...X.map(x=>[x.o.id,x.d.toLocaleDateString('en-GB'),x.d.toLocaleTimeString('en-GB'),x.o.table_number,x.o.customer_name||'',String(x.o.whatsapp||''),x.o.payment_method||'',x.o.status,x.a,x.g,x.g,x.t])];
+ const X=orders.map(o=>{const d=new Date(o.created_at),a=Number(o.amount)||0,m=mrpAmt(o),g=Math.round(Math.max(0,a-m)*2.5)/100;return{o,d,a,m,g,t:r2(a+g*2),ym:d.getFullYear()+'-'+p2(d.getMonth()+1),key:d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}}).filter(x=>!mm||x.ym===mm).sort((a,b)=>a.d-b.d);
+ const rows=[['Order ID','Date','Time','Table','Customer Name','Mobile','Payment','Status','Subtotal','SGST 2.5%','CGST 2.5%','Total (with GST)','MRP items (no GST)'],...X.map(x=>[x.o.id,x.d.toLocaleDateString('en-GB'),x.d.toLocaleTimeString('en-GB'),x.o.table_number,x.o.customer_name||'',String(x.o.whatsapp||''),x.o.payment_method||'',x.o.status,x.a,x.g,x.g,x.t,x.m])];
  const done=X.filter(x=>x.o.status==='COMPLETED'),sum=(arr,f)=>r2(arr.reduce((s,x)=>s+f(x),0));
- const S=[['YO CHINA - Sales Summary (sirf COMPLETED orders)'],['Period',mm||'Sab orders'],[],['Orders',done.length],['Subtotal',sum(done,x=>x.a)],['SGST 2.5%',sum(done,x=>x.g)],['CGST 2.5%',sum(done,x=>x.g)],['Total (with GST)',sum(done,x=>x.t)],[],['Payment Method','Orders','Subtotal','SGST','CGST','Total']];
+ const S=[['YO CHINA - Sales Summary (sirf COMPLETED orders)'],['Period',mm||'Sab orders'],[],['Orders',done.length],['Subtotal',sum(done,x=>x.a)],['MRP items (isme GST nahi lagta)',sum(done,x=>x.m)],['SGST 2.5%',sum(done,x=>x.g)],['CGST 2.5%',sum(done,x=>x.g)],['Total (with GST)',sum(done,x=>x.t)],[],['Payment Method','Orders','Subtotal','SGST','CGST','Total']];
  const grp=(arr,k)=>{const g={};arr.forEach(x=>{const v=k(x);(g[v]=g[v]||[]).push(x)});return g};
  const pm=grp(done,x=>x.o.payment_method||'-');Object.keys(pm).forEach(k=>S.push([k,pm[k].length,sum(pm[k],x=>x.a),sum(pm[k],x=>x.g),sum(pm[k],x=>x.g),sum(pm[k],x=>x.t)]));
  S.push([],['Date','Orders','Subtotal','SGST','CGST','Total']);
  const dy=grp(done,x=>x.key);Object.keys(dy).sort().forEach(k=>S.push([k.split('-').reverse().join('/'),dy[k].length,sum(dy[k],x=>x.a),sum(dy[k],x=>x.g),sum(dy[k],x=>x.g),sum(dy[k],x=>x.t)]));
+ const CX=window.caExtra?await caExtra(db,d=>!mm||String(d).startsWith(mm),sum(done,x=>x.a)):{summary:[],sheets:[]};S.push(...CX.summary);
  const wb=XLSX.utils.book_new(),w1=XLSX.utils.aoa_to_sheet(S),w2=XLSX.utils.aoa_to_sheet(rows);
- w1['!cols']=[{wch:30},{wch:14},{wch:14},{wch:12},{wch:12},{wch:16}];w2['!cols']=[10,12,10,7,20,14,12,12,11,11,11,15].map(w=>({wch:w}));
+ w1['!cols']=[{wch:30},{wch:14},{wch:14},{wch:12},{wch:12},{wch:16}];w2['!cols']=[10,12,10,7,20,14,12,12,11,11,11,15,15].map(w=>({wch:w}));
  XLSX.utils.book_append_sheet(wb,w1,'Summary');XLSX.utils.book_append_sheet(wb,w2,'Orders');
+ CX.sheets.forEach(([n,a])=>{const w=XLSX.utils.aoa_to_sheet(a);w['!cols']=a[0].map(()=>({wch:18}));XLSX.utils.book_append_sheet(wb,w,n)});
  XLSX.writeFile(wb,'yo-china-report-'+(mm||'all')+'.xlsx');
 }catch(e){notice(e.message||'Excel error')}}
 $('menuSearch').oninput=renderMenu;$('menuCategory').onchange=renderMenu;$('menuAvailability').onchange=renderMenu;$('exportCsv').onclick=exportCsv;$('exportXls').onclick=excelAdmin;
@@ -300,7 +286,8 @@ $('catGo').onclick=async()=>{const c=$('catSel').value,p=+$('catPct').value;if(!
 
 /* ===== Tables & Billing: Table -> Customer -> Order -> Paid -> Bill + QR ===== */
 let PAYCOLS=true,TBOPEN=null;
-const gstOf=sub=>{const g=Math.round(sub*2.5)/100;return{sub,g,tot:Math.round((sub+g*2)*100)/100}};
+const mrpAmt=L=>(Array.isArray(L)?L:[L]).reduce((s,o)=>s+(Array.isArray(o.items)?o.items:[]).reduce((t,i)=>t+(i.mrp===true?Number(i.price||0)*Number(i.qty||1):0),0),0);
+const gstOf=(sub,m=0)=>{const tx=Math.max(0,sub-m),g=Math.round(tx*2.5)/100;return{sub,m,tx,g,tot:Math.round((sub+g*2)*100)/100}};
 function loadQR(){return window.QRCode?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';s.onload=ok;s.onerror=()=>no(new Error('QR library load nahi hui, internet check karein'));document.head.append(s)})}
 const byTime=(a,b)=>new Date(a.created_at)-new Date(b.created_at);
 const tKey=o=>String(o.table_number??'?');
@@ -319,9 +306,9 @@ function renderTables(){
  const by=tableGroups(),keys=Object.keys(by).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})),un=openOrders().filter(o=>!o.paid);
  $('tbStats').innerHTML=`Active tables: <b>${keys.length}</b> · Unpaid orders: <b>${un.length}</b> · Baaki amount (GST ke bina): <b>${money(sumAmt(un))}</b>`;
  grid.innerHTML=keys.map(t=>{const L=by[t],C=groupBy(L,cKey),up=L.filter(o=>!o.paid);
-  return `<div class="tcard ${up.length?'unpaid':'paidc'}" data-open="${esc(t)}" style="cursor:pointer"><div class="thead"><b>Table ${esc(t)}</b>${up.length?`<span class="pill red">${up.length} UNPAID</span>`:'<span class="pill green">SAB PAID</span>'}</div><div style="font-size:12px;margin-bottom:8px">${C.map(g=>'👤 '+esc(g[0].customer_name||'Guest')).join('<br>')}</div><div class="ttot"><span>${C.length} customer · ${L.length} order</span><span>${money(gstOf(sumAmt(L)).tot)}</span></div><small class="muted">Order dekhne ke liye tap karein</small></div>`}).join('')||'<div class="empty">Abhi kisi table par koi open order nahi.</div>';
+  return `<div class="tcard ${up.length?'unpaid':'paidc'}" data-open="${esc(t)}" style="cursor:pointer"><div class="thead"><b>Table ${esc(t)}</b>${up.length?`<span class="pill red">${up.length} UNPAID</span>`:'<span class="pill green">SAB PAID</span>'}</div><div style="font-size:12px;margin-bottom:8px">${C.map(g=>'👤 '+esc(g[0].customer_name||'Guest')).join('<br>')}</div><div class="ttot"><span>${C.length} customer · ${L.length} order</span><span>${money(gstOf(sumAmt(L),mrpAmt(L)).tot)}</span></div><small class="muted">Order dekhne ke liye tap karein</small></div>`}).join('')||'<div class="empty">Abhi kisi table par koi open order nahi.</div>';
  const g=billedGroups();
- $('tbBilled').innerHTML=Object.keys(g).sort((a,b)=>b.split('|')[1].localeCompare(a.split('|')[1])).map(k=>{const L=g[k];return `<div class="row" style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #eee"><span><b>Table ${esc(k.split('|')[0])}</b> · ${esc(whoOf(L)||'Poora table')} · ${money(gstOf(sumAmt(L)).tot)}<br><small class="muted">${fmtDate(L[0].billed_at)}</small></span><button class="btn secondary small" data-rp="${esc(k)}">🖨 Dobara print</button></div>`}).join('')||'<div class="empty">Aaj abhi koi bill print nahi hua.</div>';
+ $('tbBilled').innerHTML=Object.keys(g).sort((a,b)=>b.split('|')[1].localeCompare(a.split('|')[1])).map(k=>{const L=g[k];return `<div class="row" style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #eee"><span><b>Table ${esc(k.split('|')[0])}</b> · ${esc(whoOf(L)||'Poora table')} · ${money(gstOf(sumAmt(L),mrpAmt(L)).tot)}<br><small class="muted">${fmtDate(L[0].billed_at)}</small></span><button class="btn secondary small" data-rp="${esc(k)}">🖨 Dobara print</button></div>`}).join('')||'<div class="empty">Aaj abhi koi bill print nahi hua.</div>';
  if(TBOPEN!==null)renderTableDetail();
 }
 function renderTableDetail(){
@@ -329,7 +316,7 @@ function renderTableDetail(){
  if(!L){$('tableModal').classList.remove('show');TBOPEN=null;return}
  const C=groupBy(L,cKey).map(g=>g.sort(byTime));
  $('tbDetail').innerHTML=`<h2>Table ${esc(TBOPEN)}</h2><p class="muted" style="font-size:12px">${C.length} customer · ${L.length} order</p>`+C.map(g=>{
-  const o=g[0],paid=g.every(x=>x.paid),T=gstOf(sumAmt(g)),k=cKey(o);
+  const o=g[0],paid=g.every(x=>x.paid),T=gstOf(sumAmt(g),mrpAmt(g)),k=cKey(o);
   return `<div class="tcard ${paid?'paidc':'unpaid'}" style="margin:10px 0"><div class="thead"><b style="font-size:17px">👤 ${esc(o.customer_name||'Guest')}</b>${paid?'<span class="pill green">PAID</span>':'<span class="pill red">UNPAID</span>'}</div>${o.whatsapp?`<small class="muted">${esc(o.whatsapp)}</small>`:''}${g.map(x=>`<div class="tord"><div style="display:flex;justify-content:space-between;gap:8px"><b>#${esc(x.id)}</b><span>${statusPill(x.status)} ${x.paid?'<span class="pill green">PAID</span>':'<span class="pill red">UNPAID</span>'}</span></div><div>${itemsText(x)}</div><div style="display:flex;justify-content:space-between"><small>${fmtDate(x.created_at)} · ${esc(x.payment_method||'—')}</small><b>${money(x.amount)}</b></div></div>`).join('')}<div class="ttot"><span>Bill total (5% GST ke saath)</span><span>${money(T.tot)}</span></div><div class="actions">${paid?`<span class="pill green" style="padding:9px 14px;font-size:11px">✓ PAID</span><button class="btn secondary small" data-unpay="${esc(k)}">↺ Undo</button>`:`<button class="btn small" data-pay="${esc(k)}">💵 Take payment</button>`}<button class="btn dark small" data-bill="${esc(k)}">🧾 Print bill</button></div></div>`}).join('')
   +(C.length>1?'<div class="actions"><button class="btn small" data-billtable="1">🧾 Poore table ka bill print</button></div>':'');
 }
@@ -344,7 +331,7 @@ async function printBill(L,table){
  try{
   if(!L.length){w.close();return notice('Koi order nahi mila.')}
   const m={};L.forEach(o=>(Array.isArray(o.items)?o.items:[]).forEach(i=>{const k=i.name+'|'+i.price;(m[k]=m[k]||{name:i.name,price:Number(i.price||0),qty:0}).qty+=Number(i.qty||1)}));
-  const lines=Object.values(m),sub=sumAmt(L),itemsSum=lines.reduce((s,x)=>s+x.price*x.qty,0),disc=Math.round((itemsSum-sub)*100)/100,T=gstOf(sub),who=whoOf(L);
+  const lines=Object.values(m),sub=sumAmt(L),itemsSum=lines.reduce((s,x)=>s+x.price*x.qty,0),disc=Math.round((itemsSum-sub)*100)/100,T=gstOf(sub,mrpAmt(L)),who=whoOf(L);
   let qr='';
   const {data:se}=await db.from('settings').select('value').eq('key','upi_id').maybeSingle();const upi=((se&&se.value)||'').trim();
   if(upi){await loadQR();const k=`upi://pay?pa=${encodeURIComponent(upi)}&pn=YO%20CHINA&am=${T.tot.toFixed(2)}&cu=INR&tn=${encodeURIComponent('Table '+table)}`;
@@ -352,7 +339,7 @@ async function printBill(L,table){
    const cv=d.querySelector('canvas');qr=cv?cv.toDataURL('image/png'):'';d.remove()}
   else notice('Settings me UPI ID nahi hai, isliye QR nahi laga.');
   const r=(a,b,c='')=>`<div class="r ${c}"><span>${a}</span><span>${b}</span></div>`;
-  const html=`<!doctype html><html><head><meta charset="utf-8"><title>Bill Table ${esc(table)}</title><style>@page{size:80mm auto;margin:3mm}body{width:72mm;margin:0 auto;font:12px/1.4 monospace;color:#000}h2,.c{text-align:center;margin:2px 0}hr{border:0;border-top:1px dashed #000;margin:6px 0}.r{display:flex;justify-content:space-between;gap:6px}.b{font-weight:700;font-size:14px}img{display:block;margin:6px auto;width:46mm;height:46mm}</style></head><body><h2>YO CHINA</h2><div class="c">Chinese Kitchen</div><hr>${r('Table '+esc(table),new Date().toLocaleString('en-IN'))}${who?`<div>Customer: ${esc(who)}</div>`:''}<div>Order: ${L.map(o=>'#'+esc(o.id)).join(', ')}</div><hr>${lines.map(x=>r(esc(x.name)+' x'+x.qty,(x.price*x.qty).toFixed(2))).join('')}<hr>${disc>0.5?r('Discount','-'+disc.toFixed(2)):''}${r('Subtotal',T.sub.toFixed(2))}${r('SGST 2.5%',T.g.toFixed(2))}${r('CGST 2.5%',T.g.toFixed(2))}<hr>${r('TOTAL','Rs.'+T.tot.toFixed(2),'b')}<hr>${qr?`<div class="c">Scan karke Rs.${T.tot.toFixed(2)} pay karein</div><img src="${qr}">`:''}<div class="c">Dhanyavaad! Phir aaiyega</div></body></html>`;
+  const html=`<!doctype html><html><head><meta charset="utf-8"><title>Bill Table ${esc(table)}</title><style>@page{size:80mm auto;margin:3mm}body{width:72mm;margin:0 auto;font:12px/1.4 monospace;color:#000}h2,.c{text-align:center;margin:2px 0}hr{border:0;border-top:1px dashed #000;margin:6px 0}.r{display:flex;justify-content:space-between;gap:6px}.b{font-weight:700;font-size:14px}img{display:block;margin:6px auto;width:46mm;height:46mm}</style></head><body><h2>YO CHINA</h2><div class="c">Chinese Kitchen</div><hr>${r('Table '+esc(table),new Date().toLocaleString('en-IN'))}${who?`<div>Customer: ${esc(who)}</div>`:''}<div>Order: ${L.map(o=>'#'+esc(o.id)).join(', ')}</div><hr>${lines.map(x=>r(esc(x.name)+' x'+x.qty,(x.price*x.qty).toFixed(2))).join('')}<hr>${disc>0.5?r('Discount','-'+disc.toFixed(2)):''}${r('Subtotal',T.sub.toFixed(2))}${T.m>0?r('MRP items (GST nahi)',T.m.toFixed(2)):''}${r('SGST 2.5%',T.g.toFixed(2))}${r('CGST 2.5%',T.g.toFixed(2))}<hr>${r('TOTAL','Rs.'+T.tot.toFixed(2),'b')}<hr>${qr?`<div class="c">Scan karke Rs.${T.tot.toFixed(2)} pay karein</div><img src="${qr}">`:''}<div class="c">Dhanyavaad! Phir aaiyega</div></body></html>`;
   w.document.open();w.document.write(html);w.document.close();setTimeout(()=>w.print(),500);
   const nb=L.filter(o=>!o.billed_at);
   if(PAYCOLS&&nb.length){const ts=new Date().toISOString(),ids=nb.map(o=>o.id);const {error}=await db.from('orders').update({billed_at:ts}).in('id',ids);if(!error){const S=new Set(ids.map(String));orders.forEach(o=>{if(S.has(String(o.id)))o.billed_at=ts});renderTables()}else notice(error.message)}
@@ -371,7 +358,7 @@ $('tbBilled').onclick=e=>{const b=e.target.closest('[data-rp]');if(!b)return;con
    Gateway jodne par: takePayment() me checkout kholein, aur gateway webhook se orders.paid=true set karein.
    Admin page realtime + 15s refresh se khud PAID dikha dega. */
 function takePayment(g){
- const T=gstOf(sumAmt(g));
+ const T=gstOf(sumAmt(g),mrpAmt(g));
  if(confirm(`${g[0].customer_name||'Guest'}: ${money(T.tot)} (GST ke saath) ka payment le liya?`))markPaid(g.map(o=>String(o.id)),true)}
 function startRealtime(){
  if(window._rt||!db)return;window._rt=1;
@@ -427,220 +414,6 @@ $('pcSave').onclick=async()=>{
  }catch(e){notice(e.message||'Save nahi hua. Pehle purchases_setup.sql chalayein.')}
  finally{btn.disabled=false;btn.textContent='＋ Purchase save karein'}};
 document.querySelector('[data-page="purchases"]').addEventListener('click',loadPurchases);
-</script>
-
-<script>
-/* ===== Vendor khata + Manual kharcha ===== */
-let VP=[],EX=[],VSEL=null;
-const vkKey=n=>String(n||'').trim().toLowerCase();
-const vkDate=d=>new Date(d+'T00:00:00').toLocaleDateString('en-GB');
-$('vpDate').value=pcToday();$('exDate').value=pcToday();
-async function loadKhata(){
- const [p,e]=await Promise.all([db.from('vendor_payments').select('*').order('paid_on',{ascending:true}).order('created_at',{ascending:true}).limit(5000),db.from('expenses').select('*').order('expense_date',{ascending:false}).order('created_at',{ascending:false}).limit(2000)]);
- if(p.error||e.error){const m='Pehle Supabase me vendor_khata_setup.sql chalayein.';$('vkBody').innerHTML='<tr><td colspan="5" class="empty">'+m+'</td></tr>';$('exBody').innerHTML='<tr><td colspan="6" class="empty">'+m+'</td></tr>';return}
- VP=p.data||[];EX=e.data||[];
- if(!PC.length){const r=await db.from('purchases').select('*').order('purchase_date',{ascending:false}).limit(1000);PC=r.data||[]}
- renderKhata();renderKharcha()}
-function vendorsMap(){
- const M={};
- PC.forEach(x=>{const k=vkKey(x.supplier);if(!k)return;(M[k]=M[k]||{name:String(x.supplier).trim(),bought:0,paid:0}).bought+=Number(x.amount||0)});
- VP.forEach(x=>{const k=vkKey(x.vendor);if(!k)return;(M[k]=M[k]||{name:String(x.vendor).trim(),bought:0,paid:0}).paid+=Number(x.amount||0)});
- return M}
-function renderKhata(){
- const M=vendorsMap(),L=Object.keys(M).map(k=>({k,...M[k],due:M[k].bought-M[k].paid})).sort((a,b)=>b.due-a.due);
- const tB=L.reduce((s,x)=>s+x.bought,0),tP=L.reduce((s,x)=>s+x.paid,0);
- $('vkSum').innerHTML='Kul purchase: <b>'+money(tB)+'</b> · Kul diya: <b>'+money(tP)+'</b> · Kul baaki: <b style="color:#b91c1c">'+money(tB-tP)+'</b>';
- $('vkBody').innerHTML=L.map(x=>`<tr><td><b>${esc(x.name)}</b></td><td>${money(x.bought)}</td><td>${money(x.paid)}</td><td><b style="color:${x.due>0.005?'#b91c1c':'#16a34a'}">${money(x.due)}</b></td><td><button class="btn secondary small" data-vk="${esc(x.k)}">Hisaab dekhein</button> <button class="btn small" data-vpay="${esc(x.k)}">Payment</button></td></tr>`).join('')||'<tr><td colspan="5" class="empty">Abhi koi vendor nahi.</td></tr>';
- $('vkBody').querySelectorAll('[data-vk]').forEach(b=>b.onclick=()=>{VSEL=b.dataset.vk;renderVendorDetail();$('vkDetail').scrollIntoView({behavior:'smooth'})});
- $('vkBody').querySelectorAll('[data-vpay]').forEach(b=>b.onclick=()=>{$('vpVendor').value=b.dataset.vpay;$('vpAmt').focus();$('vpAmt').scrollIntoView({behavior:'smooth',block:'center'})});
- const cur=$('vpVendor').value;
- $('vpVendor').innerHTML='<option value="">Vendor chunein</option>'+L.map(x=>`<option value="${esc(x.k)}">${esc(x.name)} (baaki ${money(x.due)})</option>`).join('');
- if(cur)$('vpVendor').value=cur;
- if(VSEL)renderVendorDetail()}
-function renderVendorDetail(){
- const M=vendorsMap(),v=M[VSEL];if(!v){$('vkDetail').style.display='none';return}
- const E=[];
- PC.filter(x=>vkKey(x.supplier)===VSEL).forEach(x=>E.push({d:x.purchase_date,t:0,what:x.item+(x.quantity?' ('+x.quantity+')':''),mode:'—',buy:Number(x.amount||0),pay:0}));
- VP.filter(x=>vkKey(x.vendor)===VSEL).forEach(x=>E.push({d:x.paid_on,t:1,what:'Payment'+(x.note?' — '+x.note:''),mode:x.mode||'—',buy:0,pay:Number(x.amount||0),id:x.id}));
- E.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.t-b.t);
- let bal=0;
- $('vkTitle').textContent='Hisaab: '+v.name;
- $('vkDSum').innerHTML='Kul purchase <b>'+money(v.bought)+'</b> · Diya <b>'+money(v.paid)+'</b> · Baaki <b>'+money(v.bought-v.paid)+'</b>';
- $('vkDBody').innerHTML=E.map(x=>{bal+=x.buy-x.pay;return `<tr><td>${esc(vkDate(x.d))}</td><td>${esc(x.what)}</td><td>${esc(x.mode)}</td><td>${x.buy?money(x.buy):'—'}</td><td>${x.pay?money(x.pay):'—'}</td><td><b>${money(bal)}</b></td><td>${x.id?`<button class="btn danger small" data-vpd="${esc(x.id)}">Delete</button>`:''}</td></tr>`}).join('')||'<tr><td colspan="7" class="empty">Koi entry nahi.</td></tr>';
- $('vkDBody').querySelectorAll('[data-vpd]').forEach(b=>b.onclick=async()=>{if(!confirm('Ye payment entry delete karein?'))return;const {error}=await db.from('vendor_payments').delete().eq('id',b.dataset.vpd);if(error)return notice(error.message);notice('Delete ho gaya.');loadKhata()});
- $('vkDetail').style.display=''}
-$('vkClose').onclick=()=>{VSEL=null;$('vkDetail').style.display='none'};
-$('vpSave').onclick=async()=>{
- const k=$('vpVendor').value,amt=parseFloat($('vpAmt').value),M=vendorsMap();
- if(!k||!M[k])return notice('Vendor chunein.');
- if(!(amt>0))return notice('Payment amount sahi likhein.');
- const b=$('vpSave');b.disabled=true;
- const {error}=await db.from('vendor_payments').insert({vendor:M[k].name,amount:amt,mode:$('vpMode').value,paid_on:$('vpDate').value||pcToday(),note:$('vpNote').value.trim()||null,added_by:currentUser?.email||null});
- b.disabled=false;if(error)return notice(error.message);
- $('vpAmt').value='';$('vpNote').value='';notice('Payment save ho gaya.');loadKhata()};
-
-/* purchase save: ab "abhi kitna diya" + mode bhi save hota hai */
-$('pcSave').onclick=async()=>{
- const supplier=$('pcSupplier').value.trim(),item=$('pcItem').value.trim(),amt=parseFloat($('pcAmt').value),paid=parseFloat($('pcPaid').value)||0;
- if(!supplier)return notice('Kis se kharida, ye likhein.');
- if(!item)return notice('Kya kharida, ye likhein.');
- if(!(amt>=0))return notice('Amount sahi likhein.');
- if(paid<0||paid>amt)return notice('Diya hua amount, total amount se zyada nahi ho sakta.');
- const btn=$('pcSave');btn.disabled=true;btn.textContent='Save ho raha hai…';
- try{
-  let path=null;
-  if(PCFILE){const blob=await pcCompress(PCFILE);path=Date.now()+'_'+Math.random().toString(36).slice(2,8)+'.jpg';
-   const up=await db.storage.from('bills').upload(path,blob,{contentType:'image/jpeg'});
-   if(up.error)throw new Error('Photo upload nahi hui: '+up.error.message)}
-  const date=$('pcDate').value||pcToday();
-  const ins=await db.from('purchases').insert({purchase_date:date,supplier,item,quantity:$('pcQty').value.trim()||null,amount:amt,bill_path:path,added_by:currentUser?.email||null}).select('id').single();
-  if(ins.error){if(path)await db.storage.from('bills').remove([path]);throw ins.error}
-  if(paid>0){const pr=await db.from('vendor_payments').insert({vendor:supplier,purchase_id:ins.data.id,amount:paid,mode:$('pcMode').value,paid_on:date,note:'Purchase ke time: '+item,added_by:currentUser?.email||null});
-   if(pr.error)notice('Purchase save hua, par payment save nahi hui: '+pr.error.message)}
-  ['pcSupplier','pcItem','pcQty','pcAmt','pcPaid'].forEach(i=>$(i).value='');$('pcDate').value=pcToday();
-  PCFILE=null;$('pcCam').value='';$('pcGal').value='';$('pcPrev').textContent='Bill ki photo optional hai.';
-  notice('Purchase save ho gaya.');loadPurchases()
- }catch(e){notice(e.message||'Save nahi hua. Pehle purchases_setup.sql chalayein.')}
- finally{btn.disabled=false;btn.textContent='＋ Purchase save karein'}};
-
-/* ---- Manual kharcha (kis cheez me kitna) ---- */
-function renderKharcha(){
- const m=$('pcMonth').value,L=EX.filter(x=>!m||String(x.expense_date).startsWith(m));
- const exTot=L.reduce((s,x)=>s+Number(x.amount||0),0);
- const buyTot=PC.filter(x=>!m||String(x.purchase_date).startsWith(m)).reduce((s,x)=>s+Number(x.amount||0),0);
- const C={};L.forEach(x=>{const k=(x.category||'Other').trim();C[k]=(C[k]||0)+Number(x.amount||0)});
- const rows=Object.keys(C).map(k=>[k,C[k]]);if(buyTot>0)rows.push(['Vendor purchases (upar wali list)',buyTot]);
- rows.sort((a,b)=>b[1]-a[1]);
- const grand=exTot+buyTot;
- $('exSum').innerHTML='Manual kharcha: <b>'+money(exTot)+'</b> · Vendor purchases: <b>'+money(buyTot)+'</b> · Kul bahar gaya: <b>'+money(grand)+'</b>';
- $('exCatBody').innerHTML=rows.map(([k,v])=>`<tr><td><b>${esc(k)}</b></td><td>${money(v)}</td><td>${grand?Math.round(v*100/grand):0}%</td></tr>`).join('')||'<tr><td colspan="3" class="empty">Is mahine koi kharcha nahi.</td></tr>';
- $('exBody').innerHTML=L.map(x=>`<tr><td>${esc(vkDate(x.expense_date))}</td><td><b>${esc(x.category)}</b></td><td>${esc(x.note||'—')}</td><td>${esc(x.mode||'—')}</td><td>${money(x.amount)}</td><td><button class="btn danger small" data-exd="${esc(x.id)}">Delete</button></td></tr>`).join('')||'<tr><td colspan="6" class="empty">Koi entry nahi.</td></tr>';
- $('exBody').querySelectorAll('[data-exd]').forEach(b=>b.onclick=async()=>{if(!confirm('Ye kharcha delete karein?'))return;const {error}=await db.from('expenses').delete().eq('id',b.dataset.exd);if(error)return notice(error.message);notice('Delete ho gaya.');loadKhata()})}
-$('exSave').onclick=async()=>{
- const cat=$('exCat').value.trim(),amt=parseFloat($('exAmt').value);
- if(!cat)return notice('Kis cheez me kharcha hua, ye likhein.');
- if(!(amt>0))return notice('Amount sahi likhein.');
- const b=$('exSave');b.disabled=true;
- const {error}=await db.from('expenses').insert({expense_date:$('exDate').value||pcToday(),category:cat,note:$('exNote').value.trim()||null,amount:amt,mode:$('exMode').value,added_by:currentUser?.email||null});
- b.disabled=false;if(error)return notice(error.message);
- ['exCat','exNote','exAmt'].forEach(i=>$(i).value='');notice('Kharcha add ho gaya.');loadKhata()};
-$('pcMonth').addEventListener('input',renderKharcha);
-document.querySelector('[data-page="purchases"]').addEventListener('click',loadKhata);
-/* purchases dobara load ho (save/delete ke baad) to khata bhi refresh ho */
-const _lp=loadPurchases;loadPurchases=async function(){await _lp();await loadKhata()};
-</script>
-
-<script>
-/* ===== CA Excel: Purchases + Vendor ledger + Kharcha ===== */
-function xlLoad(){return window.XLSX?Promise.resolve():new Promise((ok,no)=>{const x=document.createElement('script');x.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';x.onload=ok;x.onerror=()=>no(new Error('Excel library load nahi hui, internet check karein'));document.head.append(x)})}
-async function purchaseExcel(){
- const btn=$('pcXls');
- try{
-  const inp=prompt('Kaunsa mahina? (jaise 2026-12). Sab data ke liye khali chhodein',$('pcMonth').value||'');
-  if(inp===null)return;
-  const m=inp.trim();
-  if(m&&!/^\d{4}-\d{2}$/.test(m))return alert('Format galat hai. Aise likhein: 2026-12');
-  btn.disabled=true;btn.textContent='Excel ban raha hai…';
-  await Promise.all([xlLoad(),loadKhata()]);
-  const r2=n=>Math.round((+n||0)*100)/100,sum=(a,f)=>r2(a.reduce((t,x)=>t+f(x),0));
-  const dt=d=>{const[y,mo,da]=String(d).slice(0,10).split('-').map(Number);return new Date(y,mo-1,da,12)};
-  const inP=d=>!m||String(d).startsWith(m);
-  const before=d=>!!m&&String(d)<m+'-01';
-  const upTo=d=>!m||String(d)<=m+'-31';
-  const P=PC.map(x=>({...x,amt:+x.amount||0})).sort((a,b)=>a.purchase_date<b.purchase_date?-1:a.purchase_date>b.purchase_date?1:0);
-  const Y=VP.map(x=>({...x,amt:+x.amount||0}));
-  const E=EX.map(x=>({...x,amt:+x.amount||0})).sort((a,b)=>a.expense_date<b.expense_date?-1:a.expense_date>b.expense_date?1:0);
-  const period=m?new Date(m+'-01T12:00:00').toLocaleDateString('en-GB',{month:'long',year:'numeric'}):'Sab data (All time)';
-  const MONEY='#,##0.00',DATE='dd/mm/yyyy';
-  /* sheet banane ka helper: header row ke baad data, money columns aur date columns ka format, filter, width */
-  function mk(rows,{hdr=0,w=[],money=[],date=[],filter=true,boldRows=[]}={}){
-   const ws=XLSX.utils.aoa_to_sheet(rows,{cellDates:true});
-   ws['!cols']=w.map(x=>({wch:x}));
-   const rg=XLSX.utils.decode_range(ws['!ref']);
-   for(let R=hdr+1;R<=rg.e.r;R++){money.forEach(C=>{const c=ws[XLSX.utils.encode_cell({r:R,c:C})];if(c&&c.t==='n')c.z=MONEY});date.forEach(C=>{const c=ws[XLSX.utils.encode_cell({r:R,c:C})];if(c&&(c.t==='d'||c.t==='n'))c.z=DATE})}
-   if(filter&&rows.length>hdr+1)ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:hdr,c:0},e:{r:rg.e.r,c:rg.e.c}})};
-   return ws}
-
-  /* --- vendor figures (opening / period / closing) --- */
-  const V={};
-  const vget=n=>{const k=vkKey(n);return V[k]=V[k]||{name:String(n).trim(),open:0,buy:0,pay:0,close:0,ev:[]}};
-  P.forEach(x=>{if(!vkKey(x.supplier))return;const v=vget(x.supplier);if(before(x.purchase_date))v.open+=x.amt;else if(inP(x.purchase_date))v.buy+=x.amt;if(upTo(x.purchase_date))v.close+=x.amt;
-   if(inP(x.purchase_date)||before(x.purchase_date))v.ev.push({d:x.purchase_date,t:0,what:x.item+(x.quantity?' ('+x.quantity+')':''),mode:'',cr:x.amt,dr:0})});
-  Y.forEach(x=>{if(!vkKey(x.vendor))return;const v=vget(x.vendor);if(before(x.paid_on))v.open-=x.amt;else if(inP(x.paid_on))v.pay+=x.amt;if(upTo(x.paid_on))v.close-=x.amt;
-   if(inP(x.paid_on)||before(x.paid_on))v.ev.push({d:x.paid_on,t:1,what:'Payment'+(x.note?' - '+x.note:''),mode:x.mode||'',cr:0,dr:x.amt})});
-  const VL=Object.values(V).sort((a,b)=>a.name.localeCompare(b.name));
-
-  /* 1) Purchase Register */
-  const pl=P.filter(x=>inP(x.purchase_date));
-  const paidAt={};Y.forEach(x=>{if(x.purchase_id!=null)paidAt[x.purchase_id]=(paidAt[x.purchase_id]||0)+x.amt});
-  const pr=[['Sr No','Date','Vendor / Supplier','Item (Kya kharida)','Quantity','Amount (Rs)','Paid at purchase (Rs)','Bill photo attached','Entered by']];
-  pl.forEach((x,i)=>pr.push([i+1,dt(x.purchase_date),x.supplier,x.item,x.quantity||'',r2(x.amt),r2(paidAt[x.id]||0),x.bill_path?'Yes':'No',x.added_by||'']));
-  pr.push(['','','','','TOTAL',sum(pl,x=>x.amt),sum(pl,x=>paidAt[x.id]||0),'','']);
-  const wsP=mk(pr,{w:[7,12,26,28,14,14,18,16,26],money:[5,6],date:[1]});
-
-  /* 2) Vendor Ledger (creditor ledger: Purchase = Cr, Payment = Dr) */
-  const lr=[['Vendor','Date','Particulars','Type','Payment Mode','Purchase (Cr) Rs','Payment (Dr) Rs','Balance Payable Rs']];
-  VL.forEach(v=>{
-   let bal=r2(v.open);
-   if(m)lr.push([v.name,dt(m+'-01'),'Opening Balance','Opening','',bal>0?bal:0,bal<0?-bal:0,bal]);
-   v.ev.filter(e=>inP(e.d)).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.t-b.t).forEach(e=>{bal=r2(bal+e.cr-e.dr);lr.push([v.name,dt(e.d),e.what,e.t?'Payment':'Purchase',e.mode,e.cr||'',e.dr||'',bal])});
-   lr.push([v.name+' - CLOSING','','','','',sum(v.ev.filter(e=>inP(e.d)),e=>e.cr)+(m?Math.max(v.open,0):0),sum(v.ev.filter(e=>inP(e.d)),e=>e.dr)+(m?Math.max(-v.open,0):0),bal]);
-   lr.push([])});
-  const wsL=mk(lr,{w:[30,12,38,11,15,18,18,18],money:[5,6,7],date:[1],filter:false});
-
-  /* 3) Vendor Outstanding */
-  const orr=[['Vendor','Opening Balance Rs','Purchases in period Rs','Payments in period Rs','Closing Balance (Baaki) Rs']];
-  VL.forEach(v=>orr.push([v.name,r2(v.open),r2(v.buy),r2(v.pay),r2(v.close)]));
-  orr.push(['TOTAL',sum(VL,v=>v.open),sum(VL,v=>v.buy),sum(VL,v=>v.pay),sum(VL,v=>v.close)]);
-  const wsO=mk(orr,{w:[32,20,22,22,26],money:[1,2,3,4]});
-
-  /* 4) Payments made to vendors */
-  const yl=Y.filter(x=>inP(x.paid_on)).sort((a,b)=>a.paid_on<b.paid_on?-1:a.paid_on>b.paid_on?1:0);
-  const yr=[['Sr No','Date','Vendor','Payment Mode','Amount Paid Rs','Note']];
-  yl.forEach((x,i)=>yr.push([i+1,dt(x.paid_on),x.vendor,x.mode||'',r2(x.amt),x.note||'']));
-  yr.push(['','','','TOTAL',sum(yl,x=>x.amt),'']);
-  const wsY=mk(yr,{w:[7,12,28,16,16,36],money:[4],date:[1]});
-
-  /* 5) Expenses (kharcha) */
-  const el=E.filter(x=>inP(x.expense_date));
-  const er=[['Sr No','Date','Expense Head (Kis cheez me)','Detail','Payment Mode','Amount Rs']];
-  el.forEach((x,i)=>er.push([i+1,dt(x.expense_date),x.category,x.note||'',x.mode||'',r2(x.amt)]));
-  er.push(['','','','','TOTAL',sum(el,x=>x.amt)]);
-  const wsE=mk(er,{w:[7,12,30,34,16,16],money:[5],date:[1]});
-
-  /* 6) Summary sheet */
-  const buyT=sum(pl,x=>x.amt),payT=sum(yl,x=>x.amt),expT=sum(el,x=>x.amt);
-  const S=[['YO CHINA - Purchase & Kharcha Report'],['Period',period],['Generated on',new Date().toLocaleDateString('en-GB')],[],
-   ['A. PURCHASES & VENDORS','Amount Rs'],
-   ['Total purchases (vendor se kharida)',buyT],
-   ['Payments made to vendors',payT],
-   ['Vendors ka kul baaki (closing payable)',sum(VL,v=>v.close)],[],
-   ['B. KHARCHA (EXPENSES)','Amount Rs']];
-  const cat={};el.forEach(x=>{const k=(x.category||'Other').trim();cat[k]=r2((cat[k]||0)+x.amt)});
-  Object.keys(cat).sort((a,b)=>cat[b]-cat[a]).forEach(k=>S.push([k,cat[k]]));
-  S.push(['Total kharcha',expT],[],
-   ['C. TOTAL','Amount Rs'],
-   ['Total purchases + kharcha (kul kharcha)',r2(buyT+expT)],
-   ['Cash/Bank se actual bahar gaya (vendor payments + kharcha)',r2(payT+expT)],[],
-   ['D. PAYMENT MODE-WISE (vendor payments + kharcha)','Vendor payments Rs','Kharcha Rs','Total Rs']);
-  const modes={};yl.forEach(x=>{const k=x.mode||'-';(modes[k]=modes[k]||[0,0])[0]+=x.amt});el.forEach(x=>{const k=x.mode||'-';(modes[k]=modes[k]||[0,0])[1]+=x.amt});
-  Object.keys(modes).forEach(k=>S.push([k,r2(modes[k][0]),r2(modes[k][1]),r2(modes[k][0]+modes[k][1])]));
-  S.push(['TOTAL',payT,expT,r2(payT+expT)]);
-  const wsS=XLSX.utils.aoa_to_sheet(S);wsS['!cols']=[{wch:58},{wch:20},{wch:16},{wch:16}];
-  Object.keys(wsS).forEach(a=>{if(a[0]!=='!'&&wsS[a].t==='n')wsS[a].z=MONEY});
-
-  const wb=XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb,wsS,'Summary');
-  XLSX.utils.book_append_sheet(wb,wsP,'Purchase Register');
-  XLSX.utils.book_append_sheet(wb,wsL,'Vendor Ledger');
-  XLSX.utils.book_append_sheet(wb,wsO,'Vendor Outstanding');
-  XLSX.utils.book_append_sheet(wb,wsY,'Vendor Payments');
-  XLSX.utils.book_append_sheet(wb,wsE,'Expenses');
-  XLSX.writeFile(wb,'yo-china-purchase-kharcha-'+(m||'all')+'.xlsx',{cellDates:true});
-  notice('Excel download ho gayi.');
- }catch(e){alert(e.message||e)}
- finally{btn.disabled=false;btn.textContent='📊 Excel download (CA ke liye)'}}
-$('pcXls').onclick=purchaseExcel;
 </script>
 </body>
 </html>

@@ -1,0 +1,159 @@
+<!DOCTYPE html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vendor Hisaab & Kharcha | YO CHINA</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script src="config.js"></script>
+<style>
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.tabs button{background:#2a2a30}.tabs button.on{background:#d97706}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:10px 0}.sum>div{background:#1c1c21;border:1px solid #3a2f1a;border-radius:12px;padding:12px}.sum b{display:block;font-size:20px;color:#fbbf24;margin-top:4px}
+.due{color:#f87171;font-weight:700}.ok{color:#4ade80;font-weight:700}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.f2 label small{display:block;margin-top:4px}
+.bar{height:8px;background:#d97706;border-radius:4px;margin-top:4px}
+table{width:100%;border-collapse:collapse}td,th{padding:6px 4px;border-bottom:1px solid #2a2a30;text-align:left;font-size:13px;white-space:nowrap}
+.modal .card{max-width:760px;margin:20px auto}
+</style></head><body>
+<div id=login></div>
+<div id=app hidden>
+<header><b>Vendor Hisaab & Kharcha</b><span><a href="admin.html"><button class=alt>← Admin</button></a><button class=alt onclick="logout()">Logout</button></span></header>
+<main>
+<div class=card><label><small>Mahina chunein (khali = sab). Vendor ka baaki hamesha poore hisaab ka hota hai.</small><input id=fm type=month onchange="render()"></label></div>
+<div class=tabs id=tabs></div>
+<div id=view></div>
+</main>
+<div id=modal class=modal hidden></div>
+</div>
+<script>
+let P=[],Y=[],E=[],VL=[],TAB='vendors',ME='';
+const TABS=[['vendors','🏪 Vendors'],['purchase','🛒 Purchase'],['payment','💸 Payment'],['kharcha','🧾 Kharcha']];
+const MODES=['Cash','UPI','Bank Transfer','Cheque','Card'];
+const HEADS=['Gas','Kiraya','Bijli','Salary','Repair','Packaging','Safai','Other'];
+const R=n=>Math.round((+n||0)*100)/100;
+const inr=n=>'₹'+R(n).toLocaleString('en-IN');
+const fd=d=>String(d||'').split('-').reverse().join('/');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const inM=d=>{const m=$('#fm').value;return !m||String(d).startsWith(m)};
+const vkey=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,' ');
+const modeOpts=()=>MODES.map(m=>`<option>${m}</option>`).join('');
+const vendOpts=()=>'<option value="">-- chunein --</option>'+VL.map((v,i)=>`<option value="${i}">${esc(v.name)}</option>`).join('');
+const sumOf=(a,f)=>R(a.reduce((s,x)=>s+f(x),0));
+
+staffPage(['admin','owner'],s=>{ME=(s&&s.email)||'';tabsDraw();load()});
+
+function tabsDraw(){$('#tabs').innerHTML=TABS.map(t=>`<button class="${t[0]==TAB?'on':''}" onclick="TAB='${t[0]}';tabsDraw();render()">${t[1]}</button>`).join('')}
+
+async function load(){
+ const q=(t,o)=>SB.from(t).select('*').order(o,{ascending:false}).order('created_at',{ascending:false}).limit(5000);
+ const res=await Promise.all([q('purchases','purchase_date'),q('vendor_payments','pay_date'),q('kharcha','exp_date')]);
+ const bad=res.find(x=>x.error);
+ if(bad){$('#view').innerHTML='<div class=card><b>Data load nahi hua:</b><br><small>'+esc(bad.error.message)+'</small><br><small>Pehle purchases.sql ko Supabase SQL Editor mein run karein.</small></div>';return}
+ P=res[0].data;Y=res[1].data;E=res[2].data;build();render()}
+
+function build(){
+ const M={},add=n=>{const k=vkey(n);if(k&&!M[k])M[k]={k,name:String(n).trim()}};
+ P.forEach(x=>add(x.supplier));Y.forEach(x=>add(x.supplier));
+ VL=Object.values(M).sort((a,b)=>a.name.localeCompare(b.name))}
+
+function render(){({vendors:rVendors,purchase:rPurchase,payment:rPayment,kharcha:rKharcha})[TAB]()}
+
+function stat(k){
+ const p=sumOf(P.filter(x=>vkey(x.supplier)==k),x=>+x.amount),y=sumOf(Y.filter(x=>vkey(x.supplier)==k),x=>+x.amount);
+ return{p,y,b:R(p-y)}}
+
+/* ---------- Vendors ---------- */
+function rVendors(){
+ const S=VL.map((v,i)=>({v,i,...stat(v.k)}));
+ const tp=sumOf(S,x=>x.p),ty=sumOf(S,x=>x.y);
+ $('#view').innerHTML=`<div class=sum><div><small>Total Purchase</small><b>${inr(tp)}</b></div><div><small>Total Diya</small><b>${inr(ty)}</b></div><div><small>Total Baaki</small><b class="${tp-ty>0?'due':'ok'}">${inr(tp-ty)}</b></div></div>
+ <small>Naya vendor alag se jodne ki zaroorat nahi: Purchase ya Payment mein naam likhte hi wo yahan aa jata hai.</small>
+ ${S.map(x=>`<div class=card><div class=row style="border:0"><span><b>${esc(x.v.name)}</b><br><small>Purchase ${inr(x.p)} · Diya ${inr(x.y)}</small></span><span style="text-align:right"><span class="${x.b>0?'due':'ok'}">Baaki ${inr(x.b)}</span><br><button class=alt onclick="ledger(${x.i})">Hisaab</button></span></div></div>`).join('')||'<p><small>Abhi koi vendor nahi. Purchase tab se pehli entry karein.</small></p>'}`}
+
+function ledger(i){
+ const v=VL[i];if(!v)return;
+ const L=[...P.filter(x=>vkey(x.supplier)==v.k).map(x=>({d:x.purchase_date,t:'Purchase',n:x.item+(x.quantity?' ('+x.quantity+')':''),dr:+x.amount,cr:0,c:x.created_at})),
+  ...Y.filter(x=>vkey(x.supplier)==v.k).map(x=>({d:x.pay_date,t:'Payment',n:x.mode+(x.reference?' · '+x.reference:''),dr:0,cr:+x.amount,c:x.created_at}))]
+  .sort((a,b)=>String(a.d).localeCompare(String(b.d))||String(a.c).localeCompare(String(b.c)));
+ let run=0;const s=stat(v.k);
+ $('#modal').innerHTML=`<div class=card><div class=row style="border:0"><b>${esc(v.name)} ka hisaab</b><button class=alt onclick="$('#modal').hidden=true">✕</button></div>
+ <p>Purchase ${inr(s.p)} · Diya ${inr(s.y)} · <span class="${s.b>0?'due':'ok'}">Baaki ${inr(s.b)}</span></p>
+ <div style="overflow-x:auto"><table><tr><th>Date</th><th>Kya</th><th>Detail</th><th>Purchase</th><th>Diya</th><th>Baaki</th></tr>
+ ${L.map(x=>{run=R(run+x.dr-x.cr);return `<tr><td>${fd(x.d)}</td><td>${x.t}</td><td>${esc(x.n)}</td><td>${x.dr?inr(x.dr):''}</td><td>${x.cr?inr(x.cr):''}</td><td>${inr(run)}</td></tr>`}).join('')}</table></div>
+ <button onclick="payFor(${i})">💸 Is vendor ko payment karein</button></div>`;
+ $('#modal').hidden=false}
+
+function payFor(i){$('#modal').hidden=true;TAB='payment';tabsDraw();render();$('#yv').value=i;showDue()}
+
+/* ---------- Purchase ---------- */
+function rPurchase(){
+ const L=P.filter(x=>inM(x.purchase_date)),tot=sumOf(L,x=>+x.amount);
+ $('#view').innerHTML=`<div class=card><b>Naya purchase</b>
+ <div class=f2><label><small>Date</small><input id=pd type=date value="${today()}"></label><label><small>Kis se kharida (vendor) *</small><input id=pv list=vendlist placeholder="Naam chunein ya naya likhein"></label></div>
+ <datalist id=vendlist>${VL.map(v=>`<option value="${esc(v.name)}">`).join('')}</datalist>
+ <input id=pi placeholder="Kya kharida? (jaise Atta, Gas cylinder) *">
+ <div class=f2><input id=pq placeholder="Kitna (jaise 10 kg)"><input id=pa type=number step=0.01 inputmode=decimal placeholder="Total amount ₹ *"></div>
+ <small>Abhi kitna diya? (khali chhodein = udhaar)</small>
+ <div class=f2><input id=pp type=number step=0.01 inputmode=decimal placeholder="Diya hua ₹"><select id=pm>${modeOpts()}</select></div>
+ <button onclick="addPurchase()">Save purchase</button>
+ <p><small>Bill ki photo lagani ho to Admin ke "Purchases / Kharcha" section se purchase jodein. Purchase delete bhi wahin se karein, taaki bill ki photo bhi hat jaye.</small></p></div>
+ <div class=card><b>Purchases</b> <small>(${L.length}) · ${inr(tot)}</small>
+ ${L.map(x=>`<div class=row><span><b>${esc(x.item)}</b>${x.quantity?' · '+esc(x.quantity):''} · ${inr(x.amount)}<br><small>${fd(x.purchase_date)} · ${esc(x.supplier)}${x.bill_path?' · 📎 bill':''}</small></span></div>`).join('')||'<p><small>Koi entry nahi</small></p>'}</div>`}
+
+async function addPurchase(){
+ const sup0=$('#pv').value.trim(),item=$('#pi').value.trim(),amt=R($('#pa').value),paid=R($('#pp').value);
+ if(!sup0)return alert('Vendor ka naam likhein');if(!item)return alert('Item likhein');if(!(amt>0))return alert('Amount likhein');
+ if(paid>amt)return alert('Diya hua amount total se zyada nahi ho sakta');
+ const ex=VL.find(v=>v.k===vkey(sup0)),supplier=ex?ex.name:sup0,date=$('#pd').value||today();
+ const{error}=await SB.from('purchases').insert({purchase_date:date,supplier,item,quantity:$('#pq').value.trim()||null,amount:amt,added_by:ME||null});
+ if(error)return alert(error.message);
+ if(paid>0){const r=await SB.from('vendor_payments').insert({pay_date:date,supplier,amount:paid,mode:$('#pm').value,reference:'Purchase ke saath',added_by:ME||null});
+  if(r.error)alert('Purchase save hua, par payment save nahi hui: '+r.error.message)}
+ load()}
+
+/* ---------- Payment ---------- */
+function rPayment(){
+ const L=Y.filter(x=>inM(x.pay_date)),tot=sumOf(L,x=>+x.amount),bm={};
+ L.forEach(x=>{bm[x.mode]=R((bm[x.mode]||0)+ +x.amount)});
+ $('#view').innerHTML=`<div class=card><b>Vendor ko payment</b>
+ <div class=f2><label><small>Date</small><input id=yd type=date value="${today()}"></label><label><small>Vendor *</small><select id=yv onchange="showDue()">${vendOpts()}</select></label></div>
+ <p id=ydue></p>
+ <div class=f2><input id=ya type=number step=0.01 inputmode=decimal placeholder="Amount ₹ *"><select id=ym>${modeOpts()}</select></div>
+ <input id=yr placeholder="Reference / UTR / cheque no (optional)">
+ <button onclick="addPayment()">Save payment</button></div>
+ <div class=card><b>Payments</b> <small>(${L.length}) · ${inr(tot)}</small><br><small>${Object.keys(bm).map(k=>esc(k)+' '+inr(bm[k])).join(' · ')}</small>
+ ${L.map(x=>`<div class=row><span><b>${esc(x.supplier)}</b> · ${inr(x.amount)}<br><small>${fd(x.pay_date)} · ${esc(x.mode)}${x.reference?' · '+esc(x.reference):''}</small></span><button class=bad onclick="del('vendor_payments','${x.id}')">🗑</button></div>`).join('')||'<p><small>Koi payment nahi</small></p>'}</div>`}
+
+function showDue(){const i=$('#yv').value;$('#ydue').innerHTML=i===''?'':`<span class="${stat(VL[i].k).b>0?'due':'ok'}">Abhi baaki: ${inr(stat(VL[i].k).b)}</span>`}
+
+async function addPayment(){
+ const i=$('#yv').value,amt=R($('#ya').value);
+ if(i==='')return alert('Vendor chunein');if(!(amt>0))return alert('Amount likhein');
+ const v=VL[+i];
+ if(amt>stat(v.k).b&&!confirm('Ye amount baaki se zyada hai ('+inr(stat(v.k).b)+'). Phir bhi save karein?'))return;
+ const{error}=await SB.from('vendor_payments').insert({pay_date:$('#yd').value||today(),supplier:v.name,amount:amt,mode:$('#ym').value,reference:$('#yr').value.trim()||null,added_by:ME||null});
+ if(error)return alert(error.message);load()}
+
+/* ---------- Kharcha ---------- */
+function rKharcha(){
+ const L=E.filter(x=>inM(x.exp_date)),H={},add=(n,v)=>{const name=String(n||'Other').trim()||'Other',k=name.toLowerCase();(H[k]=H[k]||{n:name,v:0}).v=R(H[k].v+v)};
+ L.forEach(x=>add(x.head,+x.amount));
+ P.filter(x=>inM(x.purchase_date)).forEach(x=>add(x.item,+x.amount));
+ const K=Object.values(H).sort((a,b)=>b.v-a.v),mx=K.length?K[0].v:1,tot=sumOf(K,h=>h.v),te=sumOf(L,x=>+x.amount);
+ $('#view').innerHTML=`<div class=card><b>Naya kharcha</b>
+ <div class=f2><label><small>Date</small><input id=ed type=date value="${today()}"></label><label><small>Kis cheez par *</small><input id=eh list=heads placeholder="Gas, Kiraya, Bijli..."></label></div>
+ <datalist id=heads>${HEADS.map(c=>`<option value="${c}">`).join('')}</datalist>
+ <input id=ei placeholder="Detail (optional)">
+ <div class=f2><input id=ea type=number step=0.01 inputmode=decimal placeholder="Amount ₹ *"><select id=em>${modeOpts()}</select></div>
+ <input id=en placeholder="Note (optional)">
+ <button onclick="addExpense()">Save kharcha</button></div>
+ <div class=card><b>Kis cheez mein kitna gaya</b> <small>(Purchase items + Kharcha) · ${inr(tot)}</small>
+ ${K.map(h=>`<div style="margin-top:10px"><div class=row style="border:0;padding:0"><span>${esc(h.n)}</span><b>${inr(h.v)}</b></div><div class=bar style="width:${Math.max(3,h.v*100/mx)}%"></div></div>`).join('')||'<p><small>Abhi koi data nahi</small></p>'}</div>
+ <div class=card><b>Kharcha entries</b> <small>(${L.length}) · ${inr(te)}</small>
+ ${L.map(x=>`<div class=row><span><b>${esc(x.head)}</b> · ${inr(x.amount)}<br><small>${fd(x.exp_date)} · ${esc(x.mode||'')}${x.item?' · '+esc(x.item):''}${x.notes?' · '+esc(x.notes):''}</small></span><button class=bad onclick="del('kharcha','${x.id}')">🗑</button></div>`).join('')||'<p><small>Koi kharcha nahi</small></p>'}</div>`}
+
+async function addExpense(){
+ const h=$('#eh').value.trim(),amt=R($('#ea').value);
+ if(!h)return alert('Likhein kis cheez par kharcha hua');if(!(amt>0))return alert('Amount likhein');
+ const{error}=await SB.from('kharcha').insert({exp_date:$('#ed').value||today(),head:h,item:$('#ei').value.trim()||null,amount:amt,mode:$('#em').value,notes:$('#en').value.trim()||null,added_by:ME||null});
+ if(error)return alert(error.message);load()}
+
+async function del(t,id){
+ if(!confirm('Ye entry delete karein?'))return;
+ const{error}=await SB.from(t).delete().eq('id',id);
+ if(error)return alert(error.message);load()}
+</script></body></html>
