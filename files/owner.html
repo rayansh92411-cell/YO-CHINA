@@ -58,7 +58,7 @@
   <div class="metric"><label>CANCELLED ORDERS</label><strong id="salesCancelled">0</strong><small>Cancelled status</small></div>
   <div class="metric"><label>AVERAGE ORDER VALUE</label><strong id="salesAverage">₹0</strong><small>Non-cancelled orders</small></div>
  </div>
- <div class="panel"><div class="panel-head"><div><h2>Daily sales report</h2><p>Order totals grouped by creation date</p></div><button class="btn secondary" id="csvBtn">Export CSV</button><button class="btn" id="xlsBtn">📊 Excel (CA)</button></div><div class="table-wrap"><table><thead><tr><th>DATE</th><th>ORDERS</th><th>COMPLETED</th><th>CANCELLED</th><th>GROSS SALES</th></tr></thead><tbody id="dailyRows"></tbody></table></div></div>
+ <div class="panel"><div class="panel-head"><div><h2>Daily sales report</h2><p>Order totals grouped by creation date</p></div><button class="btn secondary" id="csvBtn">Export CSV</button><button class="btn" id="xlsBtn">📊 Report (Excel / PDF)</button></div><div class="table-wrap"><table><thead><tr><th>DATE</th><th>ORDERS</th><th>COMPLETED</th><th>CANCELLED</th><th>GROSS SALES</th></tr></thead><tbody id="dailyRows"></tbody></table></div></div>
  <p class="note">Gross sales are calculated from the <code>amount</code> field in the existing orders table, excluding orders marked CANCELLED. This is not net profit.</p>
 </section>
 <section class="section" id="products">
@@ -137,7 +137,7 @@ function csv(){let rows=[['Order ID','Created At','Table','Customer','Amount','S
 function loadXLSX(){return window.XLSX?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=()=>no(new Error('Excel library load nahi hui, internet check karein'));document.head.append(s)})}
 const mrpAmt=L=>(Array.isArray(L)?L:[L]).reduce((s,o)=>s+(Array.isArray(o.items)?o.items:[]).reduce((t,i)=>t+(i.mrp===true?Number(i.price||0)*Number(i.qty||1):0),0),0);
 async function excelOwner(){try{
- await loadXLSX();
+ const fmt=await (window.caAskFormat?caAskFormat():Promise.resolve('excel'));if(!fmt)return;if(fmt!=='excel'&&!window.caPdf)throw new Error('PDF ke liye ca-extra.js ka naya version upload karein');
  const os=filtered().slice().sort((a,b)=>dateOf(a)-dateOf(b)),r2=n=>Math.round(n*100)/100,p2=n=>String(n).padStart(2,'0');
  const X=os.map(o=>{const d=dateOf(o),a=Number(o.amount)||0,m=mrpAmt(o),g=Math.round(Math.max(0,a-m)*2.5)/100;return{o,d,a,m,g,t:r2(a+g*2),key:d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}});
  const rows=[['Order ID','Date','Time','Table','Customer Name','Payment','Status','Subtotal','SGST 2.5%','CGST 2.5%','Total (with GST)','MRP items (no GST)'],...X.map(x=>[x.o.id,x.d.toLocaleDateString('en-GB'),x.d.toLocaleTimeString('en-GB'),x.o.table_number,x.o.customer_name||'',x.o.payment_method||'',st(x.o),x.a,x.g,x.g,x.t,x.m])];
@@ -149,11 +149,13 @@ async function excelOwner(){try{
  const dy=grp(done,x=>x.key);Object.keys(dy).sort().forEach(k=>S.push([k.split('-').reverse().join('/'),dy[k].length,sum(dy[k],x=>x.a),sum(dy[k],x=>x.g),sum(dy[k],x=>x.g),sum(dy[k],x=>x.t)]));
  const _v=$('period').value;let _st=null;if(_v==='today'){_st=new Date();_st.setHours(0,0,0,0)}else if(_v!=='all')_st=new Date(Date.now()-Number(_v)*864e5);
  const CX=window.caExtra?await caExtra(db,d=>!_st||new Date(d+'T00:00:00')>=_st,sum(done,x=>x.a)):{summary:[],sheets:[]};S.push(...CX.summary);
- const wb=XLSX.utils.book_new(),w1=XLSX.utils.aoa_to_sheet(S),w2=XLSX.utils.aoa_to_sheet(rows);
- w1['!cols']=[{wch:30},{wch:14},{wch:14},{wch:12},{wch:12},{wch:16}];w2['!cols']=[10,12,10,7,20,12,12,11,11,11,15,15].map(w=>({wch:w}));
- XLSX.utils.book_append_sheet(wb,w1,'Summary');XLSX.utils.book_append_sheet(wb,w2,'Orders');
- CX.sheets.forEach(([n,a])=>{const w=XLSX.utils.aoa_to_sheet(a);w['!cols']=a[0].map(()=>({wch:18}));XLSX.utils.book_append_sheet(wb,w,n)});
- XLSX.writeFile(wb,'yo-china-report-'+$('period').value+'.xlsx');
+ if(fmt!=='pdf'){await loadXLSX();
+  const wb=XLSX.utils.book_new(),w1=XLSX.utils.aoa_to_sheet(S),w2=XLSX.utils.aoa_to_sheet(rows);
+  w1['!cols']=[{wch:30},{wch:14},{wch:14},{wch:12},{wch:12},{wch:16}];w2['!cols']=[10,12,10,7,20,12,12,11,11,11,15,15].map(w=>({wch:w}));
+  XLSX.utils.book_append_sheet(wb,w1,'Summary');XLSX.utils.book_append_sheet(wb,w2,'Orders');
+  CX.sheets.forEach(([n,a])=>{const w=XLSX.utils.aoa_to_sheet(a);w['!cols']=a[0].map(()=>({wch:18}));XLSX.utils.book_append_sheet(wb,w,n)});
+  XLSX.writeFile(wb,'yo-china-report-'+$('period').value+'.xlsx')}
+ if(fmt!=='excel'){await caPdf({period:$('period').selectedOptions[0].text,S,rows,sheets:CX.sheets,file:'yo-china-report-'+$('period').value+'.pdf'})}
 }catch(e){toast(e.message||'Excel error')}}
 function nav(page){document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===page));document.querySelectorAll('.nav[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===page));$('title').textContent=({overview:'Business overview',sales:'Sales performance',products:'Product performance',operations:'Operations',customers:'Customers & feedback',staff:'Staff & settings',qr:'Table QR codes'})[page];$('sidebar').classList.remove('open')}
 document.querySelectorAll('.nav[data-page]').forEach(b=>b.onclick=()=>nav(b.dataset.page));document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>nav(b.dataset.go));

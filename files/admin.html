@@ -80,7 +80,7 @@
       <div class="stat"><div class="label">AVERAGE ORDER VALUE</div><strong id="averageOrder">₹0</strong><small>Across fetched orders</small></div>
       <div class="stat"><div class="label">CANCELLED ORDERS</div><strong id="cancelledCount">0</strong><small>Marked cancelled</small></div>
     </div>
-    <div class="panel"><div class="panel-head"><h2>Sales summary</h2><button class="btn secondary small" id="exportCsv">Export orders CSV</button><button class="btn small" id="exportXls" style="margin-left:6px">📊 Excel (CA)</button></div><div class="table-wrap"><table><thead><tr><th>DATE</th><th>ORDERS</th><th>SALES</th></tr></thead><tbody id="salesBody"></tbody></table></div></div>
+    <div class="panel"><div class="panel-head"><h2>Sales summary</h2><button class="btn secondary small" id="exportCsv">Export orders CSV</button><button class="btn small" id="exportXls" style="margin-left:6px">📊 Report (Excel / PDF)</button></div><div class="table-wrap"><table><thead><tr><th>DATE</th><th>ORDERS</th><th>SALES</th></tr></thead><tbody id="salesBody"></tbody></table></div></div>
     <div class="panel"><div class="panel-head"><h2>Best-selling dishes</h2></div><div class="table-wrap"><table><thead><tr><th>DISH</th><th>QUANTITY SOLD</th></tr></thead><tbody id="bestSellers"></tbody></table></div></div>
   </section>
 <section id="staff" class="section"><div class="panel"><div class="panel-head"><h2>Staff</h2></div>
@@ -219,10 +219,10 @@ function loadXLSX(){return window.XLSX?Promise.resolve():new Promise((ok,no)=>{c
 async function excelAdmin(){try{
  const m=prompt('Kaunsa mahina? (jaise 2026-12). Sab orders ke liye khali chhodein','');if(m===null)return;
  const mm=m.trim();if(mm&&!/^\d{4}-\d{2}$/.test(mm))return alert('Format galat hai. Aise likhein: 2026-12');
- await loadXLSX();
+ const fmt=await (window.caAskFormat?caAskFormat():Promise.resolve('excel'));if(!fmt)return;if(fmt!=='excel'&&!window.caPdf)throw new Error('PDF ke liye ca-extra.js ka naya version upload karein');
  const r2=n=>Math.round(n*100)/100,p2=n=>String(n).padStart(2,'0');
  const X=orders.map(o=>{const d=new Date(o.created_at),a=Number(o.amount)||0,m=mrpAmt(o),g=Math.round(Math.max(0,a-m)*2.5)/100;return{o,d,a,m,g,t:r2(a+g*2),ym:d.getFullYear()+'-'+p2(d.getMonth()+1),key:d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}}).filter(x=>!mm||x.ym===mm).sort((a,b)=>a.d-b.d);
- const rows=[['Order ID','Date','Time','Table','Customer Name','Mobile','Payment','Status','Subtotal','SGST 2.5%','CGST 2.5%','Total (with GST)','MRP items (no GST)'],...X.map(x=>[x.o.id,x.d.toLocaleDateString('en-GB'),x.d.toLocaleTimeString('en-GB'),x.o.table_number,x.o.customer_name||'',String(x.o.whatsapp||''),x.o.payment_method||'',x.o.status,x.a,x.g,x.g,x.t,x.m])];
+ const rows=[['Order ID','Date','Time','Table','Customer Name','Payment','Status','Subtotal','SGST 2.5%','CGST 2.5%','Total (with GST)','MRP items (no GST)'],...X.map(x=>[x.o.id,x.d.toLocaleDateString('en-GB'),x.d.toLocaleTimeString('en-GB'),x.o.table_number,x.o.customer_name||'',x.o.payment_method||'',x.o.status,x.a,x.g,x.g,x.t,x.m])];
  const done=X.filter(x=>x.o.status==='COMPLETED'),sum=(arr,f)=>r2(arr.reduce((s,x)=>s+f(x),0));
  const S=[['YO CHINA - Sales Summary (sirf COMPLETED orders)'],['Period',mm||'Sab orders'],[],['Orders',done.length],['Subtotal',sum(done,x=>x.a)],['MRP items (isme GST nahi lagta)',sum(done,x=>x.m)],['SGST 2.5%',sum(done,x=>x.g)],['CGST 2.5%',sum(done,x=>x.g)],['Total (with GST)',sum(done,x=>x.t)],[],['Payment Method','Orders','Subtotal','SGST','CGST','Total']];
  const grp=(arr,k)=>{const g={};arr.forEach(x=>{const v=k(x);(g[v]=g[v]||[]).push(x)});return g};
@@ -230,11 +230,13 @@ async function excelAdmin(){try{
  S.push([],['Date','Orders','Subtotal','SGST','CGST','Total']);
  const dy=grp(done,x=>x.key);Object.keys(dy).sort().forEach(k=>S.push([k.split('-').reverse().join('/'),dy[k].length,sum(dy[k],x=>x.a),sum(dy[k],x=>x.g),sum(dy[k],x=>x.g),sum(dy[k],x=>x.t)]));
  const CX=window.caExtra?await caExtra(db,d=>!mm||String(d).startsWith(mm),sum(done,x=>x.a)):{summary:[],sheets:[]};S.push(...CX.summary);
- const wb=XLSX.utils.book_new(),w1=XLSX.utils.aoa_to_sheet(S),w2=XLSX.utils.aoa_to_sheet(rows);
- w1['!cols']=[{wch:30},{wch:14},{wch:14},{wch:12},{wch:12},{wch:16}];w2['!cols']=[10,12,10,7,20,14,12,12,11,11,11,15,15].map(w=>({wch:w}));
- XLSX.utils.book_append_sheet(wb,w1,'Summary');XLSX.utils.book_append_sheet(wb,w2,'Orders');
- CX.sheets.forEach(([n,a])=>{const w=XLSX.utils.aoa_to_sheet(a);w['!cols']=a[0].map(()=>({wch:18}));XLSX.utils.book_append_sheet(wb,w,n)});
- XLSX.writeFile(wb,'yo-china-report-'+(mm||'all')+'.xlsx');
+ if(fmt!=='pdf'){await loadXLSX();
+  const wb=XLSX.utils.book_new(),w1=XLSX.utils.aoa_to_sheet(S),w2=XLSX.utils.aoa_to_sheet(rows);
+  w1['!cols']=[{wch:30},{wch:14},{wch:14},{wch:12},{wch:12},{wch:16}];w2['!cols']=[10,12,10,7,20,12,12,11,11,11,15,15].map(w=>({wch:w}));
+  XLSX.utils.book_append_sheet(wb,w1,'Summary');XLSX.utils.book_append_sheet(wb,w2,'Orders');
+  CX.sheets.forEach(([n,a])=>{const w=XLSX.utils.aoa_to_sheet(a);w['!cols']=a[0].map(()=>({wch:18}));XLSX.utils.book_append_sheet(wb,w,n)});
+  XLSX.writeFile(wb,'yo-china-report-'+(mm||'all')+'.xlsx')}
+ if(fmt!=='excel'){await caPdf({period:mm||'Sab orders',S,rows,sheets:CX.sheets,file:'yo-china-report-'+(mm||'all')+'.pdf'})}
 }catch(e){notice(e.message||'Excel error')}}
 $('menuSearch').oninput=renderMenu;$('menuCategory').onchange=renderMenu;$('menuAvailability').onchange=renderMenu;$('exportCsv').onclick=exportCsv;$('exportXls').onclick=excelAdmin;
 $('itemImageUrl').oninput=()=>{$('imagePreview').src=$('itemImageUrl').value};$('itemImageFile').onchange=e=>{let f=e.target.files[0];if(f)$('imagePreview').src=URL.createObjectURL(f)};
