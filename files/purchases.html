@@ -60,7 +60,7 @@ body .panel small,body .stat small{color:var(--muted)}
 </div>
 <script>
 
-let P=[],Y=[],E=[],VL=[],TAB='vendors',ME='';
+let P=[],Y=[],E=[],VL=[],VD=[],VM={},VERR='',TAB='vendors',ME='';
 const TABS=[['vendors','🏪 Vendors'],['purchase','🛒 Purchase'],['payment','💸 Payment'],['kharcha','🧾 Kharcha']];
 const MODES=['Cash','UPI','Bank Transfer','Cheque','Card'];
 const HEADS=['Gas','Kiraya','Bijli','Salary','Repair','Packaging','Safai','Other'];
@@ -80,14 +80,17 @@ function tabsDraw(){$('#tabs').innerHTML=TABS.map(t=>`<button class="btn ${t[0]=
 async function load(){
  const q=(t,o)=>SB.from(t).select('*').order(o,{ascending:false}).order('created_at',{ascending:false}).limit(5000);
  const res=await Promise.all([q('purchases','purchase_date'),q('vendor_payments','paid_on'),q('kharcha','exp_date')]);
+ const vr=await SB.from('vendors').select('*').order('name',{ascending:true}).limit(2000);
+ VERR=vr.error?vr.error.message:'';VD=vr.error?[]:vr.data;
  const bad=res.find(x=>x.error);
  if(bad){$('#view').innerHTML='<div class=card><b>Data load nahi hua:</b><br><small>'+esc(bad.error.message)+'</small><br><small>Pehle purchases.sql ko Supabase SQL Editor mein run karein.</small></div>';return}
  P=res[0].data;Y=res[1].data.map(r=>({...r,supplier:r.vendor,pay_date:r.paid_on,reference:r.note}));E=res[2].data;build();render()}
 
 function build(){
  const M={},add=n=>{const k=vkey(n);if(k&&!M[k])M[k]={k,name:String(n).trim()}};
- P.forEach(x=>add(x.supplier));Y.forEach(x=>add(x.supplier));
- VL=Object.values(M).sort((a,b)=>a.name.localeCompare(b.name))}
+ P.forEach(x=>add(x.supplier));Y.forEach(x=>add(x.supplier));VD.forEach(x=>add(x.name));
+ VL=Object.values(M).sort((a,b)=>a.name.localeCompare(b.name));
+ VM={};VD.forEach(x=>{VM[vkey(x.name)]=x})}
 
 function render(){({vendors:rVendors,purchase:rPurchase,payment:rPayment,kharcha:rKharcha})[TAB]()}
 
@@ -95,16 +98,51 @@ function stat(k){
  const p=sumOf(P.filter(x=>vkey(x.supplier)==k),x=>+x.amount),y=sumOf(Y.filter(x=>vkey(x.supplier)==k),x=>+x.amount);
  return{p,y,b:R(p-y)}}
 
+
+/* ---------- Vendor details (registration) ---------- */
+const sqlMsg=()=>'<div class="panel"><b>Vendor table abhi bani nahi hai.</b><p class="muted" style="font-size:12px">Supabase ke SQL Editor mein vendors_setup.sql run karein, phir page refresh karein.<br>('+esc(VERR)+')</p></div>';
+function vFormHtml(v){v=v||{};return `<div class="panel"><div class="panel-head"><h2>${v.id?'Vendor ki detail badlein':'Naya vendor add karein'}</h2><span class="muted" style="font-size:11px">Jab tak vendor ki detail save nahi hoti, uska purchase nahi ban sakta.</span></div>
+ <input type=hidden id=vid value="${esc(v.id||'')}">
+ <div class="form-grid">
+  <div class="field"><label>VENDOR / DUKAAN KA NAAM *</label><input id=vn value="${esc(v.name||'')}" ${v.id?'readonly':''} placeholder="jaise ram entp"></div>
+  <div class="field"><label>CONTACT PERSON KA NAAM *</label><input id=vp value="${esc(v.contact_person||'')}"></div>
+  <div class="field"><label>CONTACT NO. *</label><input id=vc type=tel inputmode=numeric value="${esc(v.contact_no||'')}" placeholder="10 digit mobile number"></div>
+  <div class="field"><label>EMAIL ID (agar hai)</label><input id=ve type=email value="${esc(v.email||'')}"></div>
+  <div class="field"><label>GST NUMBER (agar hai)</label><input id=vg value="${esc(v.gst_no||'')}" maxlength=15 style="text-transform:uppercase" placeholder="15 akshar ka GSTIN"></div>
+  <div class="field"><label>ADDRESS *</label><input id=va value="${esc(v.address||'')}"></div>
+ </div>
+ <div class="toolbar" style="margin-top:6px"><button class="btn" onclick="addVendor()">${v.id?'Detail update karein':'＋ Vendor save karein'}</button>${v.id?'<button class="btn secondary" onclick="render()">Cancel</button>':''}</div></div>`}
+async function addVendor(){
+ const id=$('#vid').value,name=$('#vn').value.trim().replace(/\s+/g,' '),person=$('#vp').value.trim(),phone=$('#vc').value.trim(),mail=$('#ve').value.trim(),gst=$('#vg').value.trim().toUpperCase(),addr=$('#va').value.trim();
+ if(!name)return alert('Vendor ka naam likhein');
+ if(!person)return alert('Contact person ka naam likhein');
+ if(phone.replace(/\D/g,'').length<10)return alert('Contact number sahi likhein (kam se kam 10 digit)');
+ if(mail&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail))return alert('Email ID sahi likhein');
+ if(gst&&!/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(gst))return alert('GST number sahi nahi hai. 15 akshar ka hona chahiye, jaise 08ABCDE1234F1Z5');
+ if(!addr)return alert('Address likhein');
+ const row={contact_person:person,contact_no:phone,email:mail||null,gst_no:gst||null,address:addr};
+ let error;
+ if(id){({error}=await SB.from('vendors').update(row).eq('id',id))}
+ else{
+  const ex=VD.find(v=>vkey(v.name)===vkey(name));if(ex)return alert('Ye vendor pehle se registered hai. List mein "Detail" dabake badlein.');
+  const oldName=(VL.find(v=>v.k===vkey(name))||{}).name;
+  ({error}=await SB.from('vendors').insert({name:oldName||name,...row,added_by:ME||null}))}
+ if(error)return alert(error.message);
+ load()}
+function vEdit(i){const v=VL[i];if(!v)return;const d=VM[v.k];$('#vform').innerHTML=vFormHtml(d||{name:v.name});$('#vform').scrollIntoView({behavior:'smooth'})}
+
 /* ---------- Vendors ---------- */
 function rVendors(){
- const S=VL.map((v,i)=>({v,i,...stat(v.k)})),tp=sumOf(S,x=>x.p),ty=sumOf(S,x=>x.y);
- $('#view').innerHTML=`<div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+ if(VERR){$('#view').innerHTML=sqlMsg();return}
+ const S=VL.map((v,i)=>({v,i,d:VM[v.k],...stat(v.k)})),tp=sumOf(S,x=>x.p),ty=sumOf(S,x=>x.y);
+ $('#view').innerHTML=`<div id=vform>${vFormHtml()}</div>
+ <div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr))">
   <div class="stat"><div class="label">TOTAL PURCHASE</div><strong>${inr(tp)}</strong><small>Poore hisaab ka</small></div>
   <div class="stat"><div class="label">TOTAL DIYA</div><strong>${inr(ty)}</strong><small>Vendors ko payment</small></div>
   <div class="stat"><div class="label">TOTAL BAAKI</div><strong class="${tp-ty>0?'due':'ok'}">${inr(tp-ty)}</strong><small>Abhi dena hai</small></div></div>
- <div class="panel"><div class="panel-head"><h2>Vendors</h2><span class="muted" style="font-size:11px">Naya vendor alag se jodne ki zaroorat nahi: Purchase ya Payment mein naam likhte hi yahan aa jata hai.</span></div>
- <div class="table-wrap"><table><thead><tr><th>VENDOR</th><th>PURCHASE</th><th>DIYA</th><th>BAAKI</th><th></th></tr></thead><tbody>
- ${S.map(x=>`<tr><td><b>${esc(x.v.name)}</b></td><td>${inr(x.p)}</td><td>${inr(x.y)}</td><td class="${x.b>0?'due':'ok'}">${inr(x.b)}</td><td><button class="btn secondary small" onclick="ledger(${x.i})">Hisaab</button></td></tr>`).join('')||'<tr><td colspan="5" class="empty">Abhi koi vendor nahi. Purchase tab se pehli entry karein.</td></tr>'}
+ <div class="panel"><div class="panel-head"><h2>Vendors</h2><span class="muted" style="font-size:11px">⚠ "Detail baaki" wale vendor ka naya purchase tab banega jab uski detail bhar di jaye.</span></div>
+ <div class="table-wrap"><table><thead><tr><th>VENDOR</th><th>CONTACT</th><th>GST</th><th>PURCHASE</th><th>DIYA</th><th>BAAKI</th><th></th></tr></thead><tbody>
+ ${S.map(x=>`<tr><td><b>${esc(x.v.name)}</b>${x.d?'':'<br><span class="due" style="font-size:10px">⚠ Detail baaki</span>'}</td><td>${x.d?esc(x.d.contact_person)+'<br><span class="muted">'+esc(x.d.contact_no)+'</span>':'—'}</td><td>${esc(x.d&&x.d.gst_no||'—')}</td><td>${inr(x.p)}</td><td>${inr(x.y)}</td><td class="${x.b>0?'due':'ok'}">${inr(x.b)}</td><td style="white-space:nowrap"><button class="btn secondary small" onclick="ledger(${x.i})">Hisaab</button> <button class="btn secondary small" onclick="vEdit(${x.i})">${x.d?'Detail':'Detail bharein'}</button></td></tr>`).join('')||'<tr><td colspan="7" class="empty">Abhi koi vendor nahi. Upar se pehla vendor add karein.</td></tr>'}
  </tbody></table></div></div>`}
 function ledger(i){
  const v=VL[i];if(!v)return;
@@ -122,41 +160,55 @@ function payFor(i){$('#modal').hidden=true;TAB='payment';tabsDraw();render();$('
 
 /* ---------- Purchase ---------- */
 function rPurchase(){
+ if(VERR){$('#view').innerHTML=sqlMsg();return}
  const L=P.filter(x=>inM(x.purchase_date)),tot=sumOf(L,x=>+x.amount);
- $('#view').innerHTML=`<div class="panel"><div class="panel-head"><h2>Naya purchase</h2></div>
- <div class="form-grid">
+ const form=VD.length?`<div class="form-grid">
   <div class="field"><label>DATE</label><input id=pd type=date value="${today()}"></div>
-  <div class="field"><label>KIS SE KHARIDA (VENDOR) *</label><input id=pv list=vendlist placeholder="Naam chunein ya naya likhein"></div>
+  <div class="field"><label>KIS SE KHARIDA (REGISTERED VENDOR) *</label><select id=pv onchange="showVInfo()"><option value="">-- vendor chunein --</option>${VD.map((v,i)=>`<option value="${i}">${esc(v.name)}</option>`).join('')}</select></div>
+  <div class="field"><label>INVOICE NUMBER *</label><input id=pn placeholder="Vendor ke bill ka number"></div>
   <div class="field"><label>KYA KHARIDA? *</label><input id=pi placeholder="jaise Atta, Gas cylinder"></div>
-  <div class="field"><label>KITNA</label><input id=pq placeholder="jaise 10 kg"></div>
+  <div class="field"><label>ITEM KA HSN NUMBER</label><input id=ph inputmode=numeric maxlength=8 placeholder="jaise 1101"></div>
+  <div class="field"><label>KITNA (total)</label><input id=pq placeholder="khali chhodenge to packing se apne aap bharega"></div>
+  <div class="field"><label>PACKING SIZE (ek bag/pack mein kitna)</label><div style="display:flex;gap:8px"><input id=pks type=number step=0.01 inputmode=decimal placeholder="jaise 10" oninput="showPack()"><select id=pku onchange="showPack()" style="max-width:110px"><option>kg</option><option>gm</option><option>litre</option><option>ml</option><option>piece</option><option>box</option></select></div></div>
+  <div class="field"><label>KITNE PACK / BAG LIYE</label><input id=pkc type=number step=1 min=0 inputmode=numeric placeholder="jaise 5" oninput="showPack()"></div>
   <div class="field"><label>TOTAL AMOUNT ₹ *</label><input id=pa type=number step=0.01 inputmode=decimal></div>
   <div class="field"><label>ABHI KITNA DIYA? (khali = udhaar)</label><input id=pp type=number step=0.01 inputmode=decimal placeholder="Diya hua ₹"></div>
   <div class="field"><label>PAYMENT MODE</label><select id=pm>${modeOpts()}</select></div>
  </div>
- <datalist id=vendlist>${VL.map(v=>`<option value="${esc(v.name)}">`).join('')}</datalist>
+ <p id=pvinfo class="muted" style="font-size:12px;margin:2px 0"></p><p id=ppack style="font-size:13px;margin:2px 0 10px;font-weight:700"></p>
  <div class="toolbar" style="margin-top:6px"><button type=button class="btn secondary" onclick="document.getElementById('pcCam').click()">📷 Camera se bill ki photo</button><button type=button class="btn secondary" onclick="document.getElementById('pcGal').click()">🖼 Gallery se photo chunein</button><button class="btn" onclick="addPurchase()">＋ Purchase save karein</button></div>
  <input id=pcCam type=file accept="image/*" capture=environment hidden onchange="pcPick(this.files[0])"><input id=pcGal type=file accept="image/*" hidden onchange="pcPick(this.files[0])">
- <div id=pcPrev class="muted" style="font-size:11px">Bill ki photo optional hai.</div></div>
+ <div id=pcPrev class="muted" style="font-size:11px">Bill ki photo optional hai.</div>`
+ :`<p style="font-size:13px"><b class="due">Abhi koi vendor registered nahi hai.</b><br>Pehle <a href="#" onclick="TAB='vendors';tabsDraw();render();return false" style="color:var(--red);font-weight:700">Vendors tab</a> mein vendor ki detail (GST, contact, address...) bharein, tabhi purchase ban sakta hai.</p>`;
+ $('#view').innerHTML=`<div class="panel"><div class="panel-head"><h2>Naya purchase</h2></div>${form}</div>
  <div class="panel"><div class="panel-head"><h2>Purchase list</h2><span class="muted" style="font-size:12px">${L.length} purchase · Kul <b>${inr(tot)}</b></span></div>
- <div class="table-wrap"><table><thead><tr><th>DATE</th><th>KIS SE</th><th>KYA</th><th>KITNA</th><th>AMOUNT</th><th>BILL</th><th></th></tr></thead><tbody>
- ${L.map(x=>`<tr><td>${fd(x.purchase_date)}</td><td><b>${esc(x.supplier)}</b></td><td>${esc(x.item)}</td><td>${esc(x.quantity||'—')}</td><td>${inr(x.amount)}</td><td>${x.bill_path?`<button class="btn secondary small" onclick="pcView('${x.id}')">Bill dekhein</button>`:'—'}</td><td><button class="btn danger small" onclick="pcDel('${x.id}')">Delete</button></td></tr>`).join('')||'<tr><td colspan="7" class="empty">Koi purchase nahi.</td></tr>'}
+ <div class="table-wrap"><table><thead><tr><th>DATE</th><th>KIS SE</th><th>INVOICE</th><th>KYA</th><th>HSN</th><th>PACKING</th><th>KITNA</th><th>AMOUNT</th><th>BILL</th><th></th></tr></thead><tbody>
+ ${L.map(x=>`<tr><td>${fd(x.purchase_date)}</td><td><b>${esc(x.supplier)}</b></td><td>${esc(x.invoice_no||'—')}</td><td>${esc(x.item)}</td><td>${esc(x.hsn_code||'—')}</td><td>${x.pack_size?esc(x.pack_size)+' × '+esc(x.pack_count):'—'}</td><td>${esc(x.quantity||'—')}</td><td>${inr(x.amount)}</td><td>${x.bill_path?`<button class="btn secondary small" onclick="pcView('${x.id}')">Bill dekhein</button>`:'—'}</td><td><button class="btn danger small" onclick="pcDel('${x.id}')">Delete</button></td></tr>`).join('')||'<tr><td colspan="10" class="empty">Koi purchase nahi.</td></tr>'}
  </tbody></table></div></div>`}
+function packTxt(){const sz=$('#pks').value,u=$('#pku').value,c=$('#pkc').value;if(!(+sz>0)||!(+c>0))return null;return{size:R(sz)+' '+u,count:+c,total:R(sz*c)+' '+u}}
+function showPack(){const p=packTxt();$('#ppack').textContent=p?'Packing: '+p.size+' × '+p.count+' = Total '+p.total:''}
+function showVInfo(){const i=$('#pv').value;if(i===''){$('#pvinfo').textContent='';return}const v=VD[+i];$('#pvinfo').textContent=(v.contact_person||'')+' · '+(v.contact_no||'')+(v.gst_no?' · GST '+v.gst_no:'')}
 async function addPurchase(){
- const sup0=$('#pv').value.trim(),item=$('#pi').value.trim(),amt=R($('#pa').value),paid=R($('#pp').value);
- if(!sup0)return alert('Vendor ka naam likhein');if(!item)return alert('Item likhein');if(!(amt>0))return alert('Amount likhein');
+ const vi=$('#pv').value,inv=$('#pn').value.trim(),item=$('#pi').value.trim(),hsn=$('#ph').value.trim(),amt=R($('#pa').value),paid=R($('#pp').value),pk=packTxt();
+ if(vi==='')return alert('Pehle registered vendor chunein');
+ if(!inv)return alert('Invoice number likhein');
+ if(!item)return alert('Item likhein');
+ if(hsn&&!/^\d{4,8}$/.test(hsn))return alert('HSN number 4 se 8 digit ka hona chahiye');
+ if(!(amt>0))return alert('Amount likhein');
  if(paid>amt)return alert('Diya hua amount total se zyada nahi ho sakta');
- const ex=VL.find(v=>v.k===vkey(sup0)),supplier=ex?ex.name:sup0,date=$('#pd').value||today();
+ const supplier=VD[+vi].name,date=$('#pd').value||today(),qty=$('#pq').value.trim()||(pk?pk.total:null);
  let path=null;
- if(PCFILE){const blob=await pcCompress(PCFILE);path=Date.now()+'_'+Math.random().toString(36).slice(2,8)+'.jpg';
-  const up=await SB.storage.from('bills').upload(path,blob,{contentType:'image/jpeg'});
-  if(up.error)return alert('Photo upload nahi hui: '+up.error.message)}
- const{error}=await SB.from('purchases').insert({purchase_date:date,supplier,item,quantity:$('#pq').value.trim()||null,amount:amt,bill_path:path,added_by:ME||null});
- if(error){if(path)await SB.storage.from('bills').remove([path]);return alert(error.message)}
- PCFILE=null;
- if(paid>0){const r=await SB.from('vendor_payments').insert({paid_on:date,vendor:supplier,amount:paid,mode:$('#pm').value,note:'Purchase ke saath',added_by:ME||null});
-  if(r.error)alert('Purchase save hua, par payment save nahi hui: '+r.error.message)}
- load()}
-
+ try{
+  if(PCFILE){const blob=await pcCompress(PCFILE);path=Date.now()+'_'+Math.random().toString(36).slice(2,8)+'.jpg';
+   const up=await SB.storage.from('bills').upload(path,blob,{contentType:'image/jpeg'});
+   if(up.error)throw new Error('Photo upload nahi hui: '+up.error.message)}
+  const{error}=await SB.from('purchases').insert({purchase_date:date,supplier,item,quantity:qty,amount:amt,bill_path:path,invoice_no:inv,hsn_code:hsn||null,pack_size:pk?pk.size:null,pack_count:pk?pk.count:null,added_by:ME||null});
+  if(error){if(path)await SB.storage.from('bills').remove([path]);throw error}
+  PCFILE=null;
+  if(paid>0){const r=await SB.from('vendor_payments').insert({paid_on:date,vendor:supplier,amount:paid,mode:$('#pm').value,note:'Invoice '+inv,added_by:ME||null});
+   if(r.error)alert('Purchase save hua, par payment save nahi hui: '+r.error.message)}
+  load()
+ }catch(e){alert((e.message||'Save nahi hua')+(/invoice_no|hsn_code|pack_/.test(e.message||'')?'\n\nPehle vendors_setup.sql Supabase mein run karein.':''))}}
 let PCFILE=null;
 function pcCompress(f){return new Promise(res=>{try{const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const m=1600,k=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);c.toBlob(b=>{URL.revokeObjectURL(u);res(b||f)},'image/jpeg',.8)};img.onerror=()=>res(f);img.src=u}catch(e){res(f)}})}
 function pcPick(f){if(!f)return;PCFILE=f;document.getElementById('pcPrev').textContent='📎 Bill photo chuni gayi: '+(f.name||'photo')+' ('+Math.round(f.size/1024)+' KB)'}
