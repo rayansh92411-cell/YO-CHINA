@@ -271,8 +271,9 @@ async function track(){
   $('#pg').innerHTML=S.map((s,k)=>`<i class="${k<=i?'on':''}"></i>`).join('')}
 function rate(n){R=n;for(let k=1;k<6;k++)$('#s'+k).textContent=k<=n?'★':'☆'}
 async function sendFb(){if(!R)return showNotice('Please choose a star rating');
-  await supabaseClient.rpc('submit_feedback',{p_id:localStorage.oid,p_rating:R,p_comment:$('#fc').value});
-  localStorage.removeItem('oid');$('#stt').dataset.i='rj';
+  const{error:fe}=await supabaseClient.rpc('submit_review',{p_id:String(localStorage.oid),p_rating:R,p_comment:$('#fc').value});
+  if(fe){console.error(fe);return showNotice('Review save nahi hua: '+fe.message)}
+  R=0;localStorage.removeItem('oid');$('#stt').dataset.i='rj';
   $('#stt').innerHTML='<h3 class="serif">Thank you! Please visit again 🙏</h3><button class="add-btn tb2" onclick="closeTrack()">Back to Menu</button>'}
 async function callWaiter(){if(!table)return showNotice('Table number not found. Scan the QR again.');
   const{error}=await supabaseClient.from('waiter_calls').insert({table_number:+table});showNotice(error?'Could not call waiter':'Waiter has been called')}

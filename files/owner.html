@@ -87,8 +87,8 @@
 <div class="metric"><label>REPEAT CUSTOMERS</label><strong id="cRepeat">0</strong><small id="cRepeatPct">0%</small></div>
 <div class="metric"><label>30+ DIN SE NAHI AAYE</label><strong id="cLapsed">0</strong><small>Follow-up ke liye</small></div>
 <div class="metric"><label>AVERAGE RATING</label><strong id="fAvg">–</strong><small id="fCount">0 reviews</small></div></div>
-<div class="two"><div class="panel"><div class="panel-head"><h2>Top customers</h2></div><div class="table-wrap"><table><thead><tr><th>CUSTOMER</th><th>ORDERS</th><th>SPENT</th></tr></thead><tbody id="topCust"></tbody></table></div></div>
-<div class="panel"><div class="panel-head"><h2>Customer feedback</h2></div><div id="fbList"></div></div></div></section>
+<div class="panel"><div class="panel-head"><h2>Top customers</h2></div><div class="table-wrap"><table><thead><tr><th>CUSTOMER</th><th>ORDERS</th><th>SPENT</th></tr></thead><tbody id="topCust"></tbody></table></div></div>
+<div class="panel"><div class="panel-head"><div><h2>Customer reviews</h2><p>Star par click karke dekhein ki logon ne kya likha</p></div></div><div class="tb" id="revChips"></div><div id="fbList" style="max-height:560px;overflow:auto"></div></div></section>
 <section class="section" id="staff"><div class="panel"><div class="panel-head"><h2>Staff</h2></div>
 <div class="tb"><input id="stEmail" type="email" placeholder="Staff ka email"><input id="stName" placeholder="Naam"><select id="stRole"><option>kitchen</option><option>admin</option><option>owner</option></select><button class="btn" id="stAdd">＋ Jodein</button></div>
 <div class="table-wrap"><table><thead><tr><th>NAME</th><th>EMAIL</th><th>ROLE</th><th></th></tr></thead><tbody id="staffBody"></tbody></table></div></div>
@@ -173,14 +173,22 @@ async function loadMore(){try{
  const {data:c}=await db.rpc('crm');const C=c||[],now=Date.now(),rp=C.filter(x=>x.orders>1).length;
  $('cTotal').textContent=C.length;$('cRepeat').textContent=rp;$('cRepeatPct').textContent=(C.length?Math.round(rp*100/C.length):0)+'% dobara aaye';$('cLapsed').textContent=C.filter(x=>(now-new Date(x.last_order))/864e5>=30).length;
  $('topCust').innerHTML=[...C].sort((a,b)=>b.spent-a.spent).slice(0,8).map(x=>`<tr><td>${esc(x.name||'Guest')}<br><small>${esc(x.phone)}</small></td><td>${x.orders}</td><td>${money(x.spent)}</td></tr>`).join('')||'<tr><td colspan="3" class="empty">Abhi data nahi.</td></tr>';
- const {data:f}=await db.from('feedback').select('rating,comment').order('created_at',{ascending:false}).limit(50);const F=f||[];
- $('fAvg').textContent=F.length?(F.reduce((a,x)=>a+x.rating,0)/F.length).toFixed(1)+' ★':'–';$('fCount').textContent=F.length+' reviews';
- $('fbList').innerHTML=F.filter(x=>x.comment).slice(0,8).map(x=>`<p><b>${'★'.repeat(x.rating)}</b> ${esc(x.comment)}</p>`).join('')||'<p class="empty">Abhi koi feedback nahi.</p>';
+ const fr=await db.rpc('owner_reviews');
+ if(fr.error){console.error(fr.error);$('fbList').innerHTML='<p class="empty">Reviews load nahi hue: '+esc(fr.error.message)+'<br>Pehle review_fix.sql ko Supabase SQL Editor me run karein.</p>'}
+ else{REV=fr.data||[];$('fAvg').textContent=REV.length?(REV.reduce((a,x)=>a+x.rating,0)/REV.length).toFixed(1)+' ★':'–';$('fCount').textContent=REV.length+' reviews';showRev()}
  const {data:st}=await db.from('staff').select('*').order('role');
  $('staffBody').innerHTML=(st||[]).map(x=>`<tr><td>${esc(x.name||'')}</td><td>${esc(x.email)}</td><td><span class="pill">${esc(x.role)}</span></td><td>${x.email===user?.email?'':`<button class="btn secondary" data-rm="${esc(x.email)}">Hatayein</button>`}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">Koi staff nahi.</td></tr>';
  $('staffBody').querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{if(!confirm('Hatana hai?'))return;const {error}=await db.from('staff').delete().eq('email',b.dataset.rm);if(error)toast(error.message);loadMore()});
  const {data:se}=await db.from('settings').select('*');const m=Object.fromEntries((se||[]).map(x=>[x.key,x.value]));$('setUpi').value=m.upi_id||'';$('setReview').value=m.review_url||'';
 }catch(e){console.error(e)}}
+var REV=[],revF='all';
+function revMatch(x,f){return f==='all'||(f==='neg'?x.rating<=2:f==='pos'?x.rating>=4:x.rating===+f)}
+function showRev(){
+ const chips=[['all','Sabhi'],['neg','😠 Negative (1-2★)'],['pos','😊 Positive (4-5★)'],['1','1★'],['2','2★'],['3','3★'],['4','4★'],['5','5★']];
+ $('revChips').innerHTML=chips.map(([k,t])=>`<button class="btn ${revF===k?'':'secondary'}" data-rf="${k}">${t} · ${REV.filter(x=>revMatch(x,k)).length}</button>`).join('');
+ $('revChips').querySelectorAll('[data-rf]').forEach(b=>b.onclick=()=>{revF=b.dataset.rf;showRev()});
+ const L=REV.filter(x=>revMatch(x,revF));
+ $('fbList').innerHTML=L.length?L.map(x=>`<div class="insight"><div class="icon">${x.rating}★</div><div><b>${'★'.repeat(x.rating)}${'☆'.repeat(5-x.rating)}</b> <span class="note">· ${x.table_number?'Table '+esc(x.table_number)+' · ':''}${esc(x.customer_name||'Guest')} · ${new Date(x.created_at).toLocaleDateString('en-GB')}</span><p>${x.comment?esc(x.comment):'<i>(Sirf rating di, kuch likha nahi)</i>'}</p></div></div>`).join(''):'<p class="empty">Is filter me koi review nahi hai.</p>'}
 $('stAdd').onclick=async()=>{const e=$('stEmail').value.trim().toLowerCase();if(!e)return;const {error}=await db.from('staff').upsert({email:e,name:$('stName').value,role:$('stRole').value,active:true});if(error)return toast(error.message);$('stEmail').value=$('stName').value='';loadMore();toast('Staff jud gaya.')};
 $('setSave').onclick=async()=>{const {error}=await db.from('settings').upsert([{key:'upi_id',value:$('setUpi').value.trim()},{key:'review_url',value:$('setReview').value.trim()}]);toast(error?error.message:'Save ho gaya.')};
 function drawQr(){const b=$('qrUrl').value.trim();$('qrBox').innerHTML='';for(let i=1;i<=Math.min(100,+$('qrN').value||1);i++){const d=document.createElement('div');d.className='qrc';d.innerHTML=`<b>Table ${i}</b><div></div>`;$('qrBox').append(d);new QRCode(d.lastChild,{text:b+'?table='+i,width:130,height:130})}}
