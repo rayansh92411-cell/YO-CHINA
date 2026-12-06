@@ -16,6 +16,17 @@
 .track-card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:var(--shadow)}.steps{display:flex;gap:6px;margin:14px 0}.steps i{flex:1;height:6px;border-radius:9px;background:#e6dccb}.steps i.on{background:var(--gold)}.s1{background:none;border:0;font-size:30px;color:var(--gold)}.fbtn{background:none;border:0;color:#fff;text-decoration:underline;font-size:12px;margin-right:14px}.tb2{width:auto;padding:11px 22px;margin-top:10px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+.slide-track{position:relative;height:58px;border-radius:32px;background:#f2ece5;border:1px solid #e5dccf;overflow:hidden;user-select:none;-webkit-user-select:none;margin-top:18px}
+.slide-fill{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#8b1e24,#a52a31);border-radius:32px}
+.slide-label{position:absolute;inset:0;display:grid;place-items:center;padding-left:52px;font-weight:700;font-size:14px;letter-spacing:.02em;color:#77716c;pointer-events:none}
+#slKnob{position:absolute;left:5px;top:5px;width:46px;height:46px;min-width:0;flex:none;border-radius:50%;border:0;background:#fff;color:#8b1e24;font-size:22px;font-weight:800;line-height:1;display:grid;place-items:center;box-shadow:0 2px 8px #0003;cursor:grab;touch-action:none;padding:0;margin:0}
+#slKnob:active{cursor:grabbing}
+.slide-track.anim #slKnob{transition:transform .25s ease}
+.slide-track.anim .slide-fill{transition:width .25s ease}
+.slide-track.busy .slide-label{color:#fff;opacity:1!important}
+.slide-track.busy #slKnob{cursor:wait}
+</style>
 </head>
 <body>
 <div class="topline"></div>
@@ -44,7 +55,7 @@
 <label class="f2">Spice level<select class="fld" id="sp"><option value="Normal teekha">Normal spicy</option><option value="Kam teekha">Less spicy</option><option value="Zyada teekha">Extra spicy</option></select></label>
 <label class="f2">Special instructions<textarea class="fld" id="in" rows="2"></textarea></label>
 <label class="f2">Payment<select class="fld" id="pm"><option value="cash">Cash</option><option value="upi">UPI</option><option value="card">Card</option></select></label>
-<label class="f2">Coupon code (optional)</label><div style="display:flex;gap:8px;align-items:center"><input class="fld" id="cc" placeholder="Jaise DIWALI20" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase"><button type="button" class="outline-dark" id="ca">Apply</button></div><p id="cm" style="margin:6px 0;font-size:13px"></p><div class="modal-actions"><button class="outline-dark" id="cancelReview">Back to Cart</button><button class="primary" id="placeOrder">Place Order</button></div></div></div>
+<label class="f2">Coupon code (optional)</label><div style="display:flex;gap:8px;align-items:center"><input class="fld" id="cc" placeholder="Jaise DIWALI20" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase"><button type="button" class="outline-dark" id="ca">Apply</button></div><p id="cm" style="margin:6px 0;font-size:13px"></p><div class="slide-track" id="slTrack" role="group" aria-label="Slide to place order"><i class="slide-fill" id="slFill"></i><span class="slide-label" id="slLabel">Slide to place order</span><button type="button" id="slKnob" aria-label="Slide right to place order">➜</button></div><div class="modal-actions" style="margin-top:12px"><button class="outline-dark" id="cancelReview">Back to Cart</button><button class="primary" id="placeOrder" style="display:none" tabindex="-1" aria-hidden="true">Place Order</button></div></div></div>
 <div class="notice" id="notice" role="status"></div>
 <script>
 /* YO CHINA — Supabase-connected customer ordering
@@ -215,7 +226,7 @@ let busy=false,R=0;
 function getPos(){return new Promise((ok,no)=>{
   if(!navigator.geolocation)return no(new Error('Is phone/browser mein location support nahi hai.'));
   navigator.geolocation.getCurrentPosition(ok,e=>no(new Error(e.code==1?'Order ke liye Location ki ijazat dein (browser settings mein Allow karein), phir dobara try karein.':'Location nahi mil paayi. GPS/Location on karke dobara try karein.')),{enableHighAccuracy:true,timeout:12000,maximumAge:0})})}
-document.getElementById('placeOrder').addEventListener('click',async()=>{
+async function doPlaceOrder(){
   if(busy||!cart.length)return;
   await askNotif();
   if(!table||!supabaseClient)return showNotice('Table number not found. Please scan the QR again.');
@@ -243,7 +254,28 @@ document.getElementById('placeOrder').addEventListener('click',async()=>{
   localStorage.nm=$('#nm').value;localStorage.ph=ph;localStorage.hist=JSON.stringify(h.slice(0,20));localStorage.oid=data;localStorage.pay=pay;localStorage.amt=amt;subscribePush(data);
   delete $('#stt').dataset.i;document.getElementById('reviewModal').classList.remove('show');closeCart();cart=[];renderCart();await track();
   $('#trackSec').scrollIntoView({behavior:'smooth'});
-});
+}
+document.getElementById('placeOrder').addEventListener('click',doPlaceOrder);
+/* ---- Slide to place order ---- */
+(function(){
+ const tr=document.getElementById('slTrack'),kn=document.getElementById('slKnob'),fl=document.getElementById('slFill'),lb=document.getElementById('slLabel'),hb=document.getElementById('placeOrder');
+ const IDLE='Slide to place order';let x=0,max=0,drag=false,sx=0,locked=false;
+ const calc=()=>{max=Math.max(0,tr.clientWidth-kn.offsetWidth-10)};
+ const paint=v=>{x=v;kn.style.transform='translateX('+v+'px)';fl.style.width=(v+kn.offsetWidth+5)+'px';if(!locked)lb.style.opacity=String(Math.max(0,1-(max?v/max:0)*1.4))};
+ const reset=()=>{locked=false;tr.classList.remove('busy');tr.classList.add('anim');lb.textContent=IDLE;lb.style.opacity='1';kn.textContent='➜';paint(0);setTimeout(()=>tr.classList.remove('anim'),300)};
+ async function go(){
+  if(locked)return;locked=true;calc();tr.classList.add('anim');tr.classList.add('busy');kn.textContent='✓';paint(max);
+  lb.textContent='Placing Order…';try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}
+  try{await doPlaceOrder()}catch(e){console.error(e);showNotice('Order nahi ho paaya, dobara try karein')}finally{reset()}}
+ /* handler jo status text (Location check ho rahi hai… etc.) badalta hai, wo slider par dikhao */
+ new MutationObserver(()=>{if(locked)lb.textContent=hb.textContent}).observe(hb,{childList:true,characterData:true,subtree:true});
+ kn.addEventListener('pointerdown',e=>{if(locked)return;calc();drag=true;sx=e.clientX-x;tr.classList.remove('anim');try{kn.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
+ kn.addEventListener('pointermove',e=>{if(!drag)return;paint(Math.min(max,Math.max(0,e.clientX-sx)))});
+ const up=()=>{if(!drag)return;drag=false;tr.classList.add('anim');if(max>0&&x>=max*0.85)go();else paint(0)};
+ kn.addEventListener('pointerup',up);kn.addEventListener('pointercancel',up);
+ kn.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='Enter'){e.preventDefault();go()}});
+ paint(0)})();
+
 function closeTrack(){delete $('#stt').dataset.i;$('#trackSec').hidden=true;document.getElementById('menu').scrollIntoView({behavior:'smooth'})}
 function init(id){const el=$('#stt');if(el.dataset.i==id)return;el.dataset.i=id;
   const h=JSON.parse(localStorage.hist||'[]').find(x=>x.id==id);
