@@ -403,7 +403,7 @@ async function sendBillLink(L,table){
   const data={t:table,n:name,d:Date.now(),o:L.map(o=>String(o.id).slice(0,8)),p:[...new Set(L.map(o=>o.payment_method).filter(Boolean))].join(', '),s:sub,c:disc>0.5?disc:0,i:lines.map(x=>[x.name,x.price,x.qty,x.mrp])};
   const b64=btoa(unescape(encodeURIComponent(JSON.stringify(data)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
   const link=location.origin+'/bill.html#'+b64;
-  const txt='Namaste '+(name?name+'! ':'! ')+'YO CHINA ka bill taiyaar hai.\n\nTable '+table+' | Total: Rs.'+T.tot.toFixed(2)+' (GST ke saath)\n\nAapka Digital Bill (dekhne aur PDF download karne ke liye):\n'+link+'\n\nDhanyavaad! Phir aaiyega 🙏 - YO CHINA';
+  const txt='Namaste '+(name?name+'! ':'! ')+'YO CHINA ka bill taiyaar hai.\n\nTable '+table+' | Total: Rs.'+T.tot.toFixed(2)+' (GST ke saath)\n\nAapka Bill PDF (link kholte hi download ho jayega):\n'+link+'\n\nDhanyavaad! Phir aaiyega 🙏 - YO CHINA';
   const nb=L.filter(o=>!o.billed_at);
   if(PAYCOLS&&nb.length){const ts=new Date().toISOString(),ids=nb.map(o=>o.id);const {error}=await db.from('orders').update({billed_at:ts}).in('id',ids);if(!error){const S=new Set(ids.map(String));orders.forEach(o=>{if(S.has(String(o.id)))o.billed_at=ts});renderTables()}}
   location.href=wa(ph,txt);

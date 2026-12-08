@@ -67,11 +67,13 @@ function render(){
    <tr class="tot"><td colspan="2">TOTAL</td><td class="r">Rs.${tot.toFixed(2)}</td></tr>
   </table>
   <div class="note" style="margin-top:8px">Payment: ${esc(D.p)}</div>
+  <div class="note" id="pdfmsg" style="text-align:center;margin-top:12px">📄 Aapka bill PDF download ho raha hai... Na ho to neeche button dabayein.</div>
   <button onclick="pdf()">⬇ PDF Download karein</button>
   <div class="thanks">Dhanyavaad! Phir aaiyega - YO CHINA</div>`;
 }
-function pdf(){
- if(!window.jspdf||!window.jspdf.jsPDF){alert('PDF library load nahi hui, internet check karein.');return;}
+function pdf(auto){
+ if(!D)return;
+ if(!window.jspdf||!window.jspdf.jsPDF){if(auto===true){var m=document.getElementById('pdfmsg');if(m)m.textContent='PDF library load nahi hui. Internet check karke button dabayein.';return;}alert('PDF library load nahi hui, internet check karein.');return;}
  const {jsPDF}=window.jspdf;
  const doc=new jsPDF({unit:'pt',format:'a5'});
  const {sub,mrp,gst,tot}=calc(D);
@@ -110,6 +112,8 @@ function pdf(){
  doc.save(`YO-CHINA-Bill-Table-${D.t}.pdf`);
 }
 render();
+// Link khulte hi PDF apne aap download
+window.addEventListener('load',function(){if(D)setTimeout(function(){try{pdf(true)}catch(e){}},500)});
 </script>
 </body>
 </html>
