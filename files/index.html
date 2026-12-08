@@ -2505,6 +2505,7 @@ async function doPlaceOrder(){
   if(error)return showNotice('Order not placed: '+error.message);
   if(cr){amt=Math.max(0,amt-Number(cr.discount||0));if(cr.freebie)showNotice('🎁 Aapko mila: '+cr.freebie);$('#cc').value='';$('#cm').textContent=''}
   const h=JSON.parse(localStorage.hist||'[]');h.unshift({id:data,amt,d:new Date().toLocaleString(),items:names,list:cart.map(x=>({name:x.name,qty:x.qty,price:x.price,note:x.note||''})),table:table,name:$('#nm').value.trim(),pay:pay,instr:fullInstr});
+  await pruneSession();
   const sids=JSON.parse(localStorage.session_oids||'[]');if(!sids.includes(String(data)))sids.push(String(data));
   localStorage.nm=$('#nm').value;localStorage.ph=ph;localStorage.hist=JSON.stringify(h.slice(0,20));localStorage.session_oids=JSON.stringify(sids);localStorage.oid=data;localStorage.pay=pay;localStorage.amt=amt;subscribePush(data);
   delete $('#stt').dataset.i;document.getElementById('reviewModal').classList.remove('show');closeCart();cart=[];openNoteIds.clear();renderCart();await track();
@@ -2532,10 +2533,18 @@ document.getElementById('placeOrder').addEventListener('click',doPlaceOrder);
  paint(0)})();
 
 function closeTrack(){delete $('#stt').dataset.i;$('#trackSec').hidden=true;document.getElementById('menu').scrollIntoView({behavior:'smooth'})}
+async function pruneSession(){
+  const sids=JSON.parse(localStorage.session_oids||'[]');
+  if(!sids.length||!supabaseClient)return;
+  const res=await Promise.all(sids.map(id=>supabaseClient.rpc('track_order',{p_id:id}).then(r=>r.error?{keep:true}:{o:r.data&&r.data[0]}).catch(()=>({keep:true}))));
+  const keep=sids.filter((id,i)=>res[i].keep||(res[i].o&&!['served','rejected'].includes(res[i].o.status)));
+  localStorage.session_oids=JSON.stringify(keep);
+}
 function getSessionOrders(){
   const h=JSON.parse(localStorage.hist||'[]');
   const sids=JSON.parse(localStorage.session_oids||'[]');
   if(!sids.length){
+    if(localStorage.session_done===String(localStorage.oid))return [];
     const cur=h.find(x=>String(x.id)===String(localStorage.oid));
     return cur?[cur]:[];
   }
@@ -2558,10 +2567,11 @@ async function track(){
   const id=localStorage.oid,sec=$('#trackSec');
   if(!id){sec.hidden=true;return}
   let el=$('#stt');if(['fb','rj'].includes(el.dataset.i))return;
+  await pruneSession();
   const{data}=await supabaseClient.rpc('track_order',{p_id:id});const o=data&&data[0];if(!o)return;
   { const k=id+':'+o.status; if(localStorage.ls!==k){ localStorage.ls=k; if(o.status!=='placed')notifyStatus(o); } }
   sec.hidden=false;el=$('#stt');
-  if(o.status=='served'){el.dataset.i='fb';
+  if(o.status=='served'){el.dataset.i='fb';localStorage.session_done=String(id);
     el.innerHTML=`<div class="kicker">Thank you</div><h3 class="serif" style="margin:6px 0;font-size:30px">How was your meal? 🙏</h3><div id="gr"></div><div>${[1,2,3,4,5].map(n=>`<button class="s1" id="s${n}" aria-label="${n} stars" onclick="rate(${n})">☆</button>`).join('')}</div><textarea class="fld" id="fc" rows="2" placeholder="Feedback (optional)"></textarea><button class="add-btn tb2" onclick="sendFb()">Submit</button>`;
     supabaseClient.rpc('get_review_url').then(r=>{if(r.data&&$('#gr'))$('#gr').innerHTML=`<a href="${escapeHtml(r.data)}" target="_blank" rel="noopener"><button class="add-btn tb2">⭐ Review us on Google</button></a>`});return}
   if(o.status=='rejected'){el.dataset.i='rj';
@@ -2584,7 +2594,8 @@ async function sendFb(){if(!R)return showNotice('Please choose a star rating');
 async function callWaiter(){if(!table)return showNotice('Table number not found. Scan the QR again.');
   const{error}=await supabaseClient.from('waiter_calls').insert({table_number:+table});showNotice(error?'Could not call waiter':'Waiter has been called')}
 
-function showHist(){
+async function showHist(){
+  await pruneSession();
   const h=JSON.parse(localStorage.hist||'[]');
   const sOrders=getSessionOrders();
   const body=document.getElementById('histBody');
@@ -2655,8 +2666,11 @@ function openOrderBook(id){
   const order=h.find(x=>String(x.id)===String(id));
   renderBookModal(order?[order]:[]);
 }
-function openSessionBook(){
-  renderBookModal(getSessionOrders());
+async function openSessionBook(){
+  await pruneSession();
+  const o=getSessionOrders();
+  if(!o.length)return showNotice('Abhi koi active order nahi hai.');
+  renderBookModal(o);
 }
 document.getElementById('bookModal').addEventListener('click',e=>{if(e.target.id==='bookModal')closeOrderBook()});
 
