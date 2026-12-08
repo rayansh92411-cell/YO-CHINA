@@ -78,6 +78,21 @@ function downloadBillPdf(g){
  return fileName;
 }
 
+function makeBillLink(g){
+ const b=calcGroupBill(g);
+ const data={
+  t:g.table_number,
+  n:g.customer_name||'',
+  d:new Date(g.created_at).getTime(),
+  o:g.orders.map(o=>String(o.id).slice(0,8)),
+  p:g.payment_method||'',
+  s:b.sub,
+  i:g.items.map(i=>[i.name,Number(i.price||0),Number(i.qty||1),i.mrp===true?1:0])
+ };
+ const b64=btoa(unescape(encodeURIComponent(JSON.stringify(data)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+ return new URL('bill.html',location.href).href+'#'+b64;
+}
+
 function remindGroup(gk){
  const g=GRP[gk];if(!g||!g.whatsapp)return;
  const remKey=g.orders.map(o=>o.id).sort().join('|');
@@ -88,8 +103,9 @@ function remindGroup(gk){
  let msg='';
 
  if(r.n===0){
-  downloadBillPdf(g);
-  msg=`Namaste ${nm}! Aapka ${orderLabel} ready hai. Kripya counter se pickup karein. Aapka bill PDF ke saath bheja gaya hai. - YO CHINA`;
+  const bl=makeBillLink(g);
+  const b=calcGroupBill(g);
+  msg=`Namaste ${nm}! Aapka ${orderLabel} ready hai. Kripya counter se pickup karein.\n\nTable ${g.table_number} | Total: Rs.${b.tot.toFixed(2)} (GST ke saath)\n\nAapka Digital Bill (dekhne aur PDF download karne ke liye):\n${bl}\n\n- YO CHINA`;
  }else{
   msg=`Namaste ${nm}! Yaad dilane ke liye: aapka ${orderLabel} ready hai aur counter par rakha hai. Kripya jaldi pickup karein. - YO CHINA`;
  }

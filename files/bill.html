@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bill | YO CHINA</title>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f3f3;font-family:system-ui,Arial,sans-serif;color:#222}
+.wrap{max-width:420px;margin:0 auto;padding:14px}
+.bill{background:#fff;border-radius:12px;padding:18px;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+h1{margin:0;text-align:center;font-size:22px}
+.sub{text-align:center;color:#666;font-size:13px;margin:4px 0 10px}
+.meta{font-size:13px;color:#444;line-height:1.6;border-top:1px dashed #bbb;border-bottom:1px dashed #bbb;padding:8px 0;margin-bottom:8px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;border-bottom:1px solid #ccc;padding:6px 0;font-size:13px}
+td{padding:6px 0;vertical-align:top}
+.r{text-align:right}
+.tot td{border-top:1px solid #ccc;font-weight:bold;font-size:16px;padding-top:10px}
+.note{font-size:12px;color:#777}
+button{display:block;width:100%;margin-top:14px;padding:14px;border:0;border-radius:10px;background:#c0392b;color:#fff;font-size:16px;font-weight:bold}
+.thanks{text-align:center;margin-top:12px;font-size:13px;color:#555}
+</style>
+</head>
+<body>
+<div class="wrap"><div class="bill" id="bill">Bill load ho raha hai...</div></div>
+<script>
+let D=null;
+function decode(){
+ try{
+  let h=location.hash.slice(1).replace(/-/g,'+').replace(/_/g,'/');
+  while(h.length%4)h+='=';
+  return JSON.parse(decodeURIComponent(escape(atob(h))));
+ }catch(e){return null}
+}
+function calc(d){
+ const sub=Number(d.s||0);
+ const mrp=d.i.reduce((s,x)=>s+(x[3]===1?x[1]*x[2]:0),0);
+ const tx=Math.max(0,sub-mrp);
+ const gst=Math.round(tx*2.5)/100;
+ return {sub,mrp,gst,tot:sub+gst*2};
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+ D=decode();
+ const el=document.getElementById('bill');
+ if(!D||!D.i){el.innerHTML='<b>Bill link sahi nahi hai.</b><br><small>Kripya restaurant se sampark karein.</small>';return;}
+ const {sub,mrp,gst,tot}=calc(D);
+ el.innerHTML=`
+  <h1>YO CHINA</h1>
+  <div class="sub">Digital Bill</div>
+  <div class="meta">
+   Table: <b>${esc(D.t)}</b><br>
+   Orders: ${D.o.map(x=>'#'+esc(x)).join(', ')}<br>
+   ${D.n?'Guest: '+esc(D.n)+'<br>':''}
+   Date: ${esc(new Date(D.d).toLocaleString())}
+  </div>
+  <table>
+   <tr><th>Item</th><th class="r">Qty</th><th class="r">Amount</th></tr>
+   ${D.i.map(x=>`<tr><td>${esc(x[0])}${x[3]?' (MRP)':''}</td><td class="r">${x[2]}</td><td class="r">Rs.${(x[1]*x[2]).toFixed(2)}</td></tr>`).join('')}
+   <tr><td colspan="2" style="border-top:1px solid #ccc">Subtotal</td><td class="r" style="border-top:1px solid #ccc">Rs.${sub.toFixed(2)}</td></tr>
+   ${mrp>0?`<tr><td colspan="3" class="note">(MRP items Rs.${mrp.toFixed(2)} - GST exempt)</td></tr>`:''}
+   <tr><td colspan="2">SGST (2.5%)</td><td class="r">Rs.${gst.toFixed(2)}</td></tr>
+   <tr><td colspan="2">CGST (2.5%)</td><td class="r">Rs.${gst.toFixed(2)}</td></tr>
+   <tr class="tot"><td colspan="2">TOTAL</td><td class="r">Rs.${tot.toFixed(2)}</td></tr>
+  </table>
+  <div class="note" style="margin-top:8px">Payment: ${esc(D.p)}</div>
+  <button onclick="pdf()">⬇ PDF Download karein</button>
+  <div class="thanks">Dhanyavaad! Phir aaiyega - YO CHINA</div>`;
+}
+function pdf(){
+ if(!window.jspdf||!window.jspdf.jsPDF){alert('PDF library load nahi hui, internet check karein.');return;}
+ const {jsPDF}=window.jspdf;
+ const doc=new jsPDF({unit:'pt',format:'a5'});
+ const {sub,mrp,gst,tot}=calc(D);
+ let y=36;
+ doc.setFont('helvetica','bold');doc.setFontSize(16);
+ doc.text('YO CHINA',210,y,{align:'center'});y+=18;
+ doc.setFont('helvetica','normal');doc.setFontSize(10);
+ doc.text(`Table ${D.t}  |  Orders: ${D.o.map(x=>'#'+x).join(', ')}`,24,y);y+=14;
+ if(D.n){doc.text(`Guest: ${D.n}`,24,y);y+=14;}
+ doc.text(`Date: ${new Date(D.d).toLocaleString()}`,24,y);y+=14;
+ doc.line(24,y,396,y);y+=16;
+ doc.setFont('helvetica','bold');
+ doc.text('Item',24,y);doc.text('Qty',250,y,{align:'right'});doc.text('Amount',396,y,{align:'right'});
+ y+=10;doc.line(24,y,396,y);y+=15;
+ doc.setFont('helvetica','normal');
+ D.i.forEach(x=>{
+  const lines=doc.splitTextToSize(x[0]+(x[3]?' (MRP)':''),205);
+  doc.text(lines,24,y);
+  doc.text(String(x[2]),250,y,{align:'right'});
+  doc.text('Rs.'+(x[1]*x[2]).toFixed(2),396,y,{align:'right'});
+  y+=Math.max(15,lines.length*13);
+  if(y>520){doc.addPage();y=36;}
+ });
+ y+=4;doc.line(24,y,396,y);y+=16;
+ doc.text('Subtotal',24,y);doc.text('Rs.'+sub.toFixed(2),396,y,{align:'right'});y+=14;
+ if(mrp>0){doc.setFontSize(8.5);doc.text(`(MRP items Rs.${mrp.toFixed(2)} - GST exempt)`,24,y);doc.setFontSize(10);y+=14;}
+ doc.text('SGST (2.5%)',24,y);doc.text('Rs.'+gst.toFixed(2),396,y,{align:'right'});y+=14;
+ doc.text('CGST (2.5%)',24,y);doc.text('Rs.'+gst.toFixed(2),396,y,{align:'right'});y+=10;
+ doc.line(24,y,396,y);y+=18;
+ doc.setFont('helvetica','bold');doc.setFontSize(12);
+ doc.text('TOTAL',24,y);doc.text('Rs.'+tot.toFixed(2),396,y,{align:'right'});y+=18;
+ doc.setFont('helvetica','normal');doc.setFontSize(9.5);
+ doc.text(`Payment: ${D.p}`,24,y);y+=22;
+ doc.text('Dhanyavaad! Phir aaiyega - YO CHINA',210,y,{align:'center'});
+ doc.save(`YO-CHINA-Bill-Table-${D.t}.pdf`);
+}
+render();
+</script>
+</body>
+</html>
