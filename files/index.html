@@ -9,7 +9,7 @@
 <meta name="description" content="Order authentic Chinese dishes straight from your table at YO CHINA.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
   --red:#8c1b23;
@@ -991,7 +991,7 @@ button{cursor:pointer}
   white-space:nowrap;
 }
 
-/* Cart Drawer */
+/* Cart Drawer (Upgraded) */
 .drawer-backdrop{
   position:fixed;
   inset:0;
@@ -1008,8 +1008,8 @@ button{cursor:pointer}
   right:0;
   top:0;
   height:100%;
-  width:min(430px,100%);
-  background:var(--paper);
+  width:min(440px,100%);
+  background:var(--cream);
   z-index:41;
   transform:translateX(105%);
   transition:.32s cubic-bezier(.22,1,.36,1);
@@ -1018,31 +1018,81 @@ button{cursor:pointer}
   flex-direction:column;
 }
 .drawer.show{transform:translateX(0)}
+.drawer-handle{
+  display:none;
+  width:42px;
+  height:4px;
+  border-radius:999px;
+  background:#d5c6b4;
+  margin:10px auto 2px;
+  flex-shrink:0;
+}
 .drawer-head{
-  padding:20px 22px;
+  padding:18px 20px;
+  background:var(--paper);
   border-bottom:1px solid var(--line);
   display:flex;
   justify-content:space-between;
   align-items:center;
+  gap:10px;
+}
+.drawer-title-wrap{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
 }
 .drawer-head h3{
   font-family:"Cormorant Garamond",Georgia,serif;
-  font-size:28px;
+  font-size:27px;
   font-weight:700;
   margin:0;
+}
+.drawer-table{
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:.08em;
+  background:linear-gradient(135deg,#fff9ef,#faeedb);
+  border:1px solid #e6cfa9;
+  color:#784b20;
+  padding:4px 9px;
+  border-radius:999px;
+}
+.drawer-head-actions{
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.clear-cart-btn{
+  border:1px solid #e6d5c3;
+  background:transparent;
+  color:var(--red);
+  font-size:11.5px;
+  font-weight:700;
+  padding:6px 11px;
+  border-radius:999px;
+  transition:all .18s ease;
+}
+.clear-cart-btn:hover{
+  background:#fdeeee;
+  border-color:#e5b3b3;
 }
 .close{
   border:0;
   background:var(--cream-2);
   border-radius:50%;
-  width:36px;
-  height:36px;
+  width:34px;
+  height:34px;
   font-size:20px;
   color:var(--ink);
   display:grid;
   place-items:center;
 }
-.drawer-body{padding:18px 22px;overflow:auto;flex:1}
+.drawer-body{
+  padding:16px 18px;
+  overflow:auto;
+  flex:1;
+}
 .cart-empty{
   text-align:center;
   padding:64px 14px;
@@ -1050,31 +1100,211 @@ button{cursor:pointer}
   font-size:13px;
   line-height:1.7;
 }
-.cart-row{
+
+/* Card-style Cart Items */
+.cart-list{
+  display:flex;
+  flex-direction:column;
+  gap:11px;
+}
+.cart-card{
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:12px;
+  box-shadow:0 4px 14px rgba(38,20,14,.04);
+}
+.cart-card-top{
+  display:flex;
+  gap:11px;
+  align-items:flex-start;
+}
+.cart-thumb{
+  width:54px;
+  height:54px;
+  border-radius:12px;
+  object-fit:cover;
+  flex-shrink:0;
+  background:#efe4d6;
+  border:1px solid var(--line);
+}
+.cart-thumb-ph{
+  width:54px;
+  height:54px;
+  border-radius:12px;
+  display:grid;
+  place-items:center;
+  background:radial-gradient(circle at 50% 45%,#f8efe2,#ebdcc8);
+  border:1px solid var(--line);
+  font-size:22px;
+  flex-shrink:0;
+}
+.cart-meta{
+  flex:1;
+  min-width:0;
+}
+.cart-name-row{
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+.cart-name-row strong{
+  font-size:13.5px;
+  font-weight:700;
+  color:var(--ink);
+  line-height:1.3;
+}
+.cart-unit{
+  font-size:11.5px;
+  color:var(--muted);
+  margin-top:3px;
+}
+.cart-note-btn{
+  margin-top:6px;
+  border:0;
+  background:none;
+  padding:0;
+  font-size:11px;
+  font-weight:600;
+  color:var(--red);
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+}
+.cart-note-btn:hover{text-decoration:underline}
+.cart-right{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  gap:6px;
+  flex-shrink:0;
+}
+.cart-right-top{
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+.cart-del{
+  border:0;
+  background:transparent;
+  color:var(--muted);
+  font-size:13px;
+  padding:3px 5px;
+  border-radius:6px;
+  line-height:1;
+}
+.cart-del:hover{
+  color:var(--red);
+  background:#fdeeee;
+}
+.cart-line-total{
+  font-size:13px;
+  font-weight:800;
+  color:var(--ink);
+}
+.cart-note-box{
+  margin-top:9px;
+  padding-top:9px;
+  border-top:1px dashed var(--line);
+}
+.cart-note-input{
+  width:100%;
+  border:1px solid var(--line);
+  background:var(--cream);
+  border-radius:10px;
+  padding:8px 10px;
+  font-size:12px;
+  color:var(--ink);
+  outline:none;
+}
+.cart-note-input:focus{
+  background:#fff;
+  border-color:var(--gold);
+}
+
+/* Upsell Strip */
+.cart-upsell{
+  margin-top:18px;
+  padding-top:14px;
+  border-top:1px dashed #dacab6;
+}
+.cart-upsell-head{
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:var(--muted);
+  margin-bottom:10px;
+}
+.upsell-row{
+  display:flex;
+  gap:10px;
+  overflow-x:auto;
+  padding-bottom:4px;
+  scrollbar-width:thin;
+  scrollbar-color:#d8c6b0 transparent;
+}
+.upsell-row::-webkit-scrollbar{height:4px}
+.upsell-row::-webkit-scrollbar-thumb{background:#d8c6b0;border-radius:999px}
+.upsell-card{
+  flex:0 0 155px;
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:9px;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+.upsell-card img,.upsell-ph{
+  width:100%;
+  height:74px;
+  border-radius:10px;
+  object-fit:cover;
+  display:block;
+}
+.upsell-ph{
+  display:grid;
+  place-items:center;
+  background:#efe4d6;
+  font-size:24px;
+}
+.upsell-card strong{
+  font-size:12px;
+  line-height:1.25;
+  display:-webkit-box;
+  -webkit-line-clamp:1;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+}
+.upsell-foot{
   display:flex;
   justify-content:space-between;
   align-items:center;
-  gap:12px;
-  padding:14px 0;
-  border-bottom:1px solid var(--line);
+  margin-top:auto;
 }
-.cart-row strong{font-size:13.5px;display:block}
-.cart-row small{display:block;color:var(--muted);margin-top:4px;font-size:12px}
-.qty{display:flex;align-items:center;gap:9px}
-.qty button{
-  border:1px solid var(--line);
-  background:#fff;
-  border-radius:50%;
-  width:28px;
-  height:28px;
+.upsell-foot span{
+  font-size:12px;
   font-weight:700;
-  color:var(--ink);
 }
-.qty button:hover{border-color:var(--red);color:var(--red)}
+.upsell-add{
+  border:1px solid var(--red);
+  background:#fff;
+  color:var(--red);
+  border-radius:999px;
+  padding:4px 10px;
+  font-size:11px;
+  font-weight:700;
+}
+.upsell-add:hover{
+  background:var(--red);
+  color:#fff;
+}
+
 .drawer-foot{
-  padding:18px 22px 22px;
+  padding:16px 20px 20px;
   border-top:1px solid var(--line);
-  background:#fdfaf5;
+  background:var(--paper);
 }
 .total-line{
   display:flex;
@@ -1288,6 +1518,196 @@ label.f2{
 .hist-top span{color:var(--red)}
 .hist-item small{display:block;color:var(--muted);font-size:11.5px;margin-top:4px;line-height:1.5}
 
+/* Digital Handwritten Order Book */
+.book-btn{
+  border:1px solid #d7b98b;
+  background:linear-gradient(135deg,#fff9ef,#f6ebd5);
+  color:#5b0f15;
+  border-radius:999px;
+  padding:8px 15px;
+  font-size:12px;
+  font-weight:700;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  box-shadow:0 4px 12px rgba(91,15,21,.08);
+  transition:transform .16s ease,box-shadow .16s ease;
+}
+.book-btn:hover{
+  transform:translateY(-1px);
+  box-shadow:0 8px 18px rgba(91,15,21,.14);
+}
+.book-modal-card{
+  width:min(760px,100%);
+  max-height:92vh;
+  overflow:auto;
+  background:transparent;
+  border:0;
+  padding:0;
+  box-shadow:none;
+}
+.order-book{
+  display:grid;
+  grid-template-columns:235px 1fr;
+  border-radius:18px;
+  overflow:hidden;
+  box-shadow:0 26px 65px rgba(15,8,6,.45);
+  border:2px solid #5b0f15;
+  background:#fffdf4;
+}
+.book-cover{
+  background:linear-gradient(155deg,#6e1319,#3d090d);
+  color:#f6ebd5;
+  padding:24px 20px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  border-right:6px solid #2b0609;
+  position:relative;
+}
+.book-cover:after{
+  content:"";
+  position:absolute;
+  inset:10px;
+  border:1px solid rgba(240,210,156,.28);
+  border-radius:10px;
+  pointer-events:none;
+}
+.book-emblem{
+  width:46px;
+  height:46px;
+  border-radius:12px;
+  border:1px solid rgba(240,210,156,.45);
+  display:grid;
+  place-items:center;
+  font-family:"Cormorant Garamond",Georgia,serif;
+  font-size:24px;
+  font-weight:700;
+  color:#f0d29c;
+  margin-bottom:12px;
+}
+.book-cover h4{
+  font-family:"Cormorant Garamond",Georgia,serif;
+  font-size:26px;
+  margin:0 0 4px;
+  color:#fff;
+}
+.book-meta{
+  margin-top:16px;
+  font-size:12px;
+  line-height:1.7;
+  color:#ead8c0;
+}
+.book-meta strong{color:#fff}
+.book-page{
+  position:relative;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      #fffdf4 0px,
+      #fffdf4 33px,
+      #e2e8f0 34px
+    );
+  padding:22px 24px 22px 54px;
+  color:#1d2b4f;
+  min-height:360px;
+  display:flex;
+  flex-direction:column;
+}
+.book-page:before{
+  content:"";
+  position:absolute;
+  left:38px;
+  top:0;
+  bottom:0;
+  width:2px;
+  background:rgba(196,69,75,.45);
+}
+.book-hand{
+  font-family:"Caveat",cursive;
+}
+.book-page-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:10px;
+  margin-bottom:8px;
+}
+.book-page-title{
+  font-family:"Caveat",cursive;
+  font-size:30px;
+  font-weight:700;
+  line-height:1.05;
+  color:#5b0f15;
+  margin:0;
+}
+.book-stamp{
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:#1f7a4c;
+  border:1.5px solid #1f7a4c;
+  padding:3px 8px;
+  border-radius:6px;
+  transform:rotate(-4deg);
+  white-space:nowrap;
+}
+.book-items{
+  flex:1;
+  margin:6px 0 12px;
+}
+.book-line{
+  font-family:"Caveat",cursive;
+  font-size:23px;
+  font-weight:600;
+  line-height:34px;
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  color:#18264a;
+}
+.book-line-note{
+  font-family:"Caveat",cursive;
+  font-size:18px;
+  line-height:26px;
+  color:#7c2d12;
+  padding-left:18px;
+}
+.book-instr{
+  font-family:"Caveat",cursive;
+  font-size:19px;
+  line-height:26px;
+  color:#4d433e;
+  border-top:1px dashed rgba(29,43,79,.25);
+  padding-top:6px;
+  margin-top:6px;
+}
+.book-total{
+  border-top:2px solid #1d2b4f;
+  padding-top:8px;
+  margin-top:10px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-family:"Caveat",cursive;
+  font-size:28px;
+  font-weight:700;
+  color:#5b0f15;
+}
+.book-foot-actions{
+  display:flex;
+  justify-content:flex-end;
+  margin-top:14px;
+}
+@media(max-width:680px){
+  .order-book{grid-template-columns:1fr}
+  .book-cover{border-right:0;border-bottom:5px solid #2b0609;padding:18px}
+  .book-page{padding:18px 16px 18px 44px;min-height:280px}
+  .book-page:before{left:30px}
+  .book-line{font-size:21px}
+}
+
 /* Responsive */
 @media(max-width:920px){
   .hero-panel{grid-template-columns:1fr;padding:38px 28px;gap:22px}
@@ -1335,6 +1755,21 @@ label.f2{
   .info-strip{grid-template-columns:1fr;margin:38px 0 46px}
   .footer-inner{align-items:flex-start;flex-direction:column}
   .fbtn{margin:4px 8px 0 0}
+  .drawer{
+    top:auto;
+    bottom:0;
+    left:0;
+    right:0;
+    width:100%;
+    height:auto;
+    max-height:86vh;
+    border-radius:24px 24px 0 0;
+    transform:translateY(105%);
+    box-shadow:0 -18px 50px rgba(0,0,0,.24);
+  }
+  .drawer.show{transform:translateY(0)}
+  .drawer-handle{display:block}
+  .drawer-head{padding:12px 18px 14px}
 }
 @media(max-width:500px){
   .product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -1521,9 +1956,16 @@ label.f2{
 
 <div class="drawer-backdrop" id="backdrop"></div>
 <aside class="drawer" id="cartDrawer" aria-label="Shopping cart">
+  <div class="drawer-handle" aria-hidden="true"></div>
   <div class="drawer-head">
-    <h3>Your Cart</h3>
-    <button class="close" id="closeCart" aria-label="Close cart">×</button>
+    <div class="drawer-title-wrap">
+      <h3>Your Cart</h3>
+      <span class="drawer-table" id="drawerTable" hidden>TABLE —</span>
+    </div>
+    <div class="drawer-head-actions">
+      <button type="button" class="clear-cart-btn" id="clearCartBtn" hidden>Clear</button>
+      <button class="close" id="closeCart" aria-label="Close cart">×</button>
+    </div>
   </div>
   <div class="drawer-body" id="cartBody">
     <div class="cart-empty">Your cart is empty.<br>Explore the menu to add dishes.</div>
@@ -1594,6 +2036,10 @@ label.f2{
   </div>
 </div>
 
+<div class="modal" id="bookModal">
+  <div class="book-modal-card" id="bookBody"></div>
+</div>
+
 <div class="notice" id="notice" role="status"></div>
 
 <script>
@@ -1614,6 +2060,8 @@ if (table) {
   tablePill.hidden = false;
   tablePill.textContent = 'TABLE ' + table;
   document.getElementById('heroTable').textContent = "You're dining at Table " + table + ".";
+  const dt = document.getElementById('drawerTable');
+  if (dt) { dt.hidden = false; dt.textContent = 'TABLE ' + table; }
 }
 document.getElementById('year').textContent = new Date().getFullYear();
 
@@ -1641,6 +2089,7 @@ let activeCategory = 'All';
 let vegOnly = false;
 let searchTerm = '';
 let sortMode = '';
+let openNoteIds = new Set();
 
 function showNotice(msg) {
   const n=document.getElementById('notice');
@@ -1884,24 +2333,119 @@ function addToCart(id) {
   if(!item)return;
   const existing=cart.find(x=>x.id===item.id);
   if(existing)existing.qty++;
-  else cart.push({id:item.id,name:item.name,price:item.price,qty:1});
+  else cart.push({id:item.id,name:item.name,price:item.price,qty:1,note:''});
   renderCart();showNotice(item.name+' added to cart.');
 }
 function changeQty(id,delta) {
   const item=cart.find(x=>x.id===String(id));if(!item)return;
-  item.qty+=delta;if(item.qty<=0)cart=cart.filter(x=>x.id!==String(id));
+  item.qty+=delta;
+  if(item.qty<=0){
+    cart=cart.filter(x=>x.id!==String(id));
+    openNoteIds.delete(String(id));
+  }
   renderCart();
 }
+function removeFromCart(id) {
+  cart=cart.filter(x=>x.id!==String(id));
+  openNoteIds.delete(String(id));
+  renderCart();
+  showNotice('Item removed from cart.');
+}
+document.getElementById('clearCartBtn').addEventListener('click',()=>{
+  if(!cart.length)return;
+  cart=[];
+  openNoteIds.clear();
+  renderCart();
+  showNotice('Cart cleared.');
+});
+
+function renderUpsell() {
+  if(!cart.length||!menuItems.length)return '';
+  const inCart=new Set(cart.map(x=>x.id));
+  const candidates=menuItems.filter(m=>m.available!==false&&!inCart.has(m.id));
+  if(!candidates.length)return '';
+  const prio=m=>/drink|bev|tea|soup|momo|start|sweet|dessert/i.test(m.category||'')?0:1;
+  const picks=[...candidates].sort((a,b)=>prio(a)-prio(b)).slice(0,5);
+  return `<div class="cart-upsell">
+    <div class="cart-upsell-head">Complete your meal</div>
+    <div class="upsell-row">${picks.map(m=>{
+      const img=m.image
+        ? `<img src="${escapeHtml(m.image)}" alt="${escapeHtml(m.name)}" loading="lazy" onerror="this.outerHTML='<div class=&quot;upsell-ph&quot;>🥢</div>'">`
+        : '<div class="upsell-ph">🥢</div>';
+      return `<div class="upsell-card">
+        ${img}
+        <strong>${escapeHtml(m.name)}</strong>
+        <div class="upsell-foot">
+          <span>${money(m.price)}</span>
+          <button type="button" class="upsell-add" data-uadd="${escapeHtml(m.id)}">+ Add</button>
+        </div>
+      </div>`;
+    }).join('')}</div>
+  </div>`;
+}
+
 function renderCart() {
   localStorage.cart=JSON.stringify(cart);
   const totalCount=cart.reduce((s,x)=>s+x.qty,0);
   const subtotal=cart.reduce((s,x)=>s+x.price*x.qty,0);
   document.getElementById('cartCount').textContent=totalCount;
   document.getElementById('cartSubtotal').textContent=money(subtotal);
-  document.getElementById('cartBody').innerHTML=cart.length
-    ? cart.map(x=>`<div class="cart-row"><div><strong>${escapeHtml(x.name)}</strong><small>${money(x.price)} each · ${money(x.price*x.qty)}</small></div><div class="qty"><button data-qty="${escapeHtml(x.id)}" data-delta="-1">−</button><b>${x.qty}</b><button data-qty="${escapeHtml(x.id)}" data-delta="1">+</button></div></div>`).join('')
-    : '<div class="cart-empty">Your cart is empty.<br>Explore the menu to add dishes.</div>';
-  document.querySelectorAll('[data-qty]').forEach(btn=>btn.addEventListener('click',()=>changeQty(btn.dataset.qty,Number(btn.dataset.delta))));
+  document.getElementById('clearCartBtn').hidden=cart.length===0;
+
+  const body=document.getElementById('cartBody');
+  if(!cart.length){
+    body.innerHTML='<div class="cart-empty">Your cart is empty.<br>Explore the menu to add dishes.</div>';
+  }else{
+    const cards=cart.map(x=>{
+      const m=menuItems.find(i=>i.id===x.id)||{};
+      const thumb=m.image
+        ? `<img class="cart-thumb" src="${escapeHtml(m.image)}" alt="${escapeHtml(x.name)}" onerror="this.outerHTML='<div class=&quot;cart-thumb-ph&quot;>🥢</div>'">`
+        : '<div class="cart-thumb-ph">🥢</div>';
+      const isVeg=m.veg!==false;
+      const showNote=openNoteIds.has(x.id)||!!(x.note&&x.note.trim());
+      return `<div class="cart-card">
+        <div class="cart-card-top">
+          ${thumb}
+          <div class="cart-meta">
+            <div class="cart-name-row">
+              <i class="${isVeg?'veg-dot':'veg-dot nonveg-dot'}"></i>
+              <strong>${escapeHtml(x.name)}</strong>
+            </div>
+            <div class="cart-unit">${money(x.price)} each</div>
+            <button type="button" class="cart-note-btn" data-notetog="${escapeHtml(x.id)}">✎ ${x.note?'Edit note':'Add cooking note'}</button>
+          </div>
+          <div class="cart-right">
+            <div class="cart-right-top">
+              <div class="card-qty">
+                <button data-qty="${escapeHtml(x.id)}" data-delta="-1" aria-label="Decrease quantity">−</button>
+                <b>${x.qty}</b>
+                <button data-qty="${escapeHtml(x.id)}" data-delta="1" aria-label="Increase quantity">+</button>
+              </div>
+              <button type="button" class="cart-del" data-del="${escapeHtml(x.id)}" aria-label="Remove item" title="Remove">🗑️</button>
+            </div>
+            <span class="cart-line-total">${money(x.price*x.qty)}</span>
+          </div>
+        </div>
+        ${showNote?`<div class="cart-note-box"><input class="cart-note-input" data-noteinp="${escapeHtml(x.id)}" placeholder="e.g. Less oil, extra crispy..." value="${escapeHtml(x.note||'')}"></div>`:''}
+      </div>`;
+    }).join('');
+    body.innerHTML=`<div class="cart-list">${cards}</div>${renderUpsell()}`;
+  }
+
+  body.querySelectorAll('[data-qty]').forEach(btn=>btn.addEventListener('click',()=>changeQty(btn.dataset.qty,Number(btn.dataset.delta))));
+  body.querySelectorAll('[data-del]').forEach(btn=>btn.addEventListener('click',()=>removeFromCart(btn.dataset.del)));
+  body.querySelectorAll('[data-uadd]').forEach(btn=>btn.addEventListener('click',()=>addToCart(btn.dataset.uadd)));
+  body.querySelectorAll('[data-notetog]').forEach(btn=>btn.addEventListener('click',()=>{
+    const id=btn.dataset.notetog;
+    if(openNoteIds.has(id))openNoteIds.delete(id);else openNoteIds.add(id);
+    renderCart();
+    const inp=body.querySelector(`[data-noteinp="${CSS.escape(id)}"]`);
+    if(inp)inp.focus();
+  }));
+  body.querySelectorAll('[data-noteinp]').forEach(inp=>inp.addEventListener('input',e=>{
+    const item=cart.find(x=>x.id===e.target.dataset.noteinp);
+    if(item){item.note=e.target.value;localStorage.cart=JSON.stringify(cart);}
+  }));
 
   const bar=document.getElementById('mobileCartBar');
   if(totalCount>0){
@@ -1946,7 +2490,9 @@ async function doPlaceOrder(){
   if(gone.length){busy=false;b.disabled=false;b.textContent='Place Order';cart=cart.filter(x=>!gone.includes(x));renderCart();document.getElementById('reviewModal').classList.remove('show');return showNotice(gone.map(x=>x.name).join(', ')+' is no longer available and was removed. Please review your cart.')}
   const pay=$('#pm').value;let amt=cart.reduce((s,x)=>s+x.price*x.qty,0);const names=cart.map(x=>x.name+' ×'+x.qty).join(', ');
   const cpn=$('#cc').value.trim().toUpperCase();
-  const args={p_table:+table,p_name:$('#nm').value,p_phone:ph,p_consent:true,p_instr:$('#sp').value+($('#in').value?' | '+$('#in').value:''),p_pay:pay,p_items:cart.map(x=>({id:x.id,qty:x.qty}))};
+  const itemNotes=cart.filter(x=>x.note&&x.note.trim()).map(x=>`${x.name}: ${x.note.trim()}`).join('; ');
+  const fullInstr=[$('#sp').value,$('#in').value.trim(),itemNotes].filter(Boolean).join(' | ');
+  const args={p_table:+table,p_name:$('#nm').value,p_phone:ph,p_consent:true,p_instr:fullInstr,p_pay:pay,p_items:cart.map(x=>({id:x.id,qty:x.qty}))};
   let cr=null;
   if(cpn){const pr=await supabaseClient.rpc('coupon_calc',{p_code:cpn,p_phone:ph,p_amount:amt});cr=pr.data&&pr.data[0];
     if(pr.error||!cr||!cr.ok){busy=false;b.disabled=false;b.textContent='Place Order';return showNotice(pr.error?pr.error.message:(cr?cr.msg:'Coupon check nahi ho paya'))}}
@@ -1958,9 +2504,10 @@ async function doPlaceOrder(){
   busy=false;b.disabled=false;b.textContent='Place Order';
   if(error)return showNotice('Order not placed: '+error.message);
   if(cr){amt=Math.max(0,amt-Number(cr.discount||0));if(cr.freebie)showNotice('🎁 Aapko mila: '+cr.freebie);$('#cc').value='';$('#cm').textContent=''}
-  const h=JSON.parse(localStorage.hist||'[]');h.unshift({id:data,amt,d:new Date().toLocaleString(),items:names});
-  localStorage.nm=$('#nm').value;localStorage.ph=ph;localStorage.hist=JSON.stringify(h.slice(0,20));localStorage.oid=data;localStorage.pay=pay;localStorage.amt=amt;subscribePush(data);
-  delete $('#stt').dataset.i;document.getElementById('reviewModal').classList.remove('show');closeCart();cart=[];renderCart();await track();
+  const h=JSON.parse(localStorage.hist||'[]');h.unshift({id:data,amt,d:new Date().toLocaleString(),items:names,list:cart.map(x=>({name:x.name,qty:x.qty,price:x.price,note:x.note||''})),table:table,name:$('#nm').value.trim(),pay:pay,instr:fullInstr});
+  const sids=JSON.parse(localStorage.session_oids||'[]');if(!sids.includes(String(data)))sids.push(String(data));
+  localStorage.nm=$('#nm').value;localStorage.ph=ph;localStorage.hist=JSON.stringify(h.slice(0,20));localStorage.session_oids=JSON.stringify(sids);localStorage.oid=data;localStorage.pay=pay;localStorage.amt=amt;subscribePush(data);
+  delete $('#stt').dataset.i;document.getElementById('reviewModal').classList.remove('show');closeCart();cart=[];openNoteIds.clear();renderCart();await track();
   $('#trackSec').scrollIntoView({behavior:'smooth'});
 }
 document.getElementById('placeOrder').addEventListener('click',doPlaceOrder);
@@ -1985,9 +2532,23 @@ document.getElementById('placeOrder').addEventListener('click',doPlaceOrder);
  paint(0)})();
 
 function closeTrack(){delete $('#stt').dataset.i;$('#trackSec').hidden=true;document.getElementById('menu').scrollIntoView({behavior:'smooth'})}
+function getSessionOrders(){
+  const h=JSON.parse(localStorage.hist||'[]');
+  const sids=JSON.parse(localStorage.session_oids||'[]');
+  if(!sids.length){
+    const cur=h.find(x=>String(x.id)===String(localStorage.oid));
+    return cur?[cur]:[];
+  }
+  return sids.map(sid=>h.find(x=>String(x.id)===String(sid))).filter(Boolean);
+}
 function init(id){const el=$('#stt');if(el.dataset.i==id)return;el.dataset.i=id;
-  const h=JSON.parse(localStorage.hist||'[]').find(x=>x.id==id);
-  el.innerHTML=`<div class="kicker">Order tracking</div><h3 class="serif" style="margin:6px 0;font-size:30px">Your Order Has Been Placed!</h3><div id="sl" style="font-size:14px;line-height:1.6"></div><div class="steps" id="pg"></div>${h?`<small style="color:var(--muted)">${escapeHtml(h.items)} · <b>${money(h.amt)}</b></small>`:''}<div id="qrw"></div>`;
+  const sessionOrders=getSessionOrders();
+  const h=sessionOrders.find(x=>String(x.id)===String(id))||JSON.parse(localStorage.hist||'[]').find(x=>x.id==id);
+  const totalAmt=sessionOrders.length?sessionOrders.reduce((s,x)=>s+Number(x.amt||0),0):(h?Number(h.amt||0):0);
+  const summaryHtml=sessionOrders.length>1
+    ? `<div style="margin-top:8px;font-size:12.5px;color:var(--ink-soft);line-height:1.55">${sessionOrders.map(o=>`<div><b>Order #${escapeHtml(o.id)}:</b> ${escapeHtml(o.items)} · <b>${money(o.amt)}</b></div>`).join('')}<div style="margin-top:4px;color:var(--red);font-weight:800">Total (${sessionOrders.length} Orders): ${money(totalAmt)}</div></div>`
+    : (h?`<small style="color:var(--muted)">${escapeHtml(h.items)} · <b>${money(h.amt)}</b></small>`:'');
+  el.innerHTML=`<div class="kicker">Order tracking</div><h3 class="serif" style="margin:6px 0;font-size:30px">Your Order Has Been Placed!</h3><div id="sl" style="font-size:14px;line-height:1.6"></div><div class="steps" id="pg"></div>${summaryHtml}<div style="margin-top:12px"><button type="button" class="book-btn" onclick="openSessionBook()">📖 ${sessionOrders.length>1?'View Full Order Book ('+sessionOrders.length+' Orders)':'View Order Book'}</button></div><div id="qrw"></div>`;
   if(localStorage.pay=='upi')supabaseClient.rpc('get_upi_id').then(r=>{const u=r.data||'';if(!u||!$('#qrw'))return;
     const K=`upi://pay?pa=${encodeURIComponent(u)}&pn=YO%20CHINA&am=${localStorage.amt}&cu=INR&tn=Table%20${table}`;
     $('#qrw').innerHTML=`<p style="margin-top:14px">Pay with UPI:</p><a href="${escapeHtml(K)}"><button class="add-btn tb2">📱 Open UPI app</button></a><p><small>Or scan this QR from another phone</small></p><div id="qq"></div>`;
@@ -2004,6 +2565,8 @@ async function track(){
     el.innerHTML=`<div class="kicker">Thank you</div><h3 class="serif" style="margin:6px 0;font-size:30px">How was your meal? 🙏</h3><div id="gr"></div><div>${[1,2,3,4,5].map(n=>`<button class="s1" id="s${n}" aria-label="${n} stars" onclick="rate(${n})">☆</button>`).join('')}</div><textarea class="fld" id="fc" rows="2" placeholder="Feedback (optional)"></textarea><button class="add-btn tb2" onclick="sendFb()">Submit</button>`;
     supabaseClient.rpc('get_review_url').then(r=>{if(r.data&&$('#gr'))$('#gr').innerHTML=`<a href="${escapeHtml(r.data)}" target="_blank" rel="noopener"><button class="add-btn tb2">⭐ Review us on Google</button></a>`});return}
   if(o.status=='rejected'){el.dataset.i='rj';
+    const sids=JSON.parse(localStorage.session_oids||'[]').filter(x=>x!==String(id));
+    localStorage.session_oids=JSON.stringify(sids);
     el.innerHTML=`<h3 class="serif" style="font-size:28px">Order not accepted</h3><p>${escapeHtml(o.reject_reason||'')}</p><button class="add-btn tb2" onclick="localStorage.removeItem('oid');closeTrack()">Order again</button>`;return}
   init(id);
   const S=['placed','accepted','preparing','ready'],i=S.indexOf(o.status),pm=o.prep_minutes?' · about '+o.prep_minutes+' min':'';
@@ -2015,7 +2578,7 @@ function rate(n){R=n;for(let k=1;k<6;k++)$('#s'+k).textContent=k<=n?'★':'☆'}
 async function sendFb(){if(!R)return showNotice('Please choose a star rating');
   const{error:fe}=await supabaseClient.rpc('submit_review',{p_id:String(localStorage.oid),p_rating:R,p_comment:$('#fc').value});
   if(fe){console.error(fe);return showNotice('Review save nahi hua: '+fe.message)}
-  R=0;localStorage.removeItem('oid');$('#stt').dataset.i='rj';
+  R=0;localStorage.removeItem('oid');localStorage.removeItem('session_oids');$('#stt').dataset.i='rj';
   $('#stt').innerHTML='<h3 class="serif" style="font-size:28px">Thank you! Please visit again 🙏</h3><button class="add-btn tb2" onclick="closeTrack()">Back to Menu</button>'}
 
 async function callWaiter(){if(!table)return showNotice('Table number not found. Scan the QR again.');
@@ -2023,12 +2586,79 @@ async function callWaiter(){if(!table)return showNotice('Table number not found.
 
 function showHist(){
   const h=JSON.parse(localStorage.hist||'[]');
+  const sOrders=getSessionOrders();
   const body=document.getElementById('histBody');
+  const fullBtn=sOrders.length>1?`<div style="margin-bottom:10px"><button type="button" class="book-btn" onclick="openSessionBook()">📖 View Full Table Order Book (${sOrders.length} Orders)</button></div>`:'';
   body.innerHTML=h.length
-    ? `<div class="hist-list">${h.map(x=>`<div class="hist-item"><div class="hist-top"><strong>Order #${escapeHtml(x.id)}</strong><span>${money(x.amt)}</span></div><small>${escapeHtml(x.d)}</small><small style="color:var(--ink)">${escapeHtml(x.items)}</small></div>`).join('')}</div>`
+    ? `${fullBtn}<div class="hist-list">${h.map(x=>`<div class="hist-item"><div class="hist-top"><strong>Order #${escapeHtml(x.id)}</strong><span>${money(x.amt)}</span></div><small>${escapeHtml(x.d)}</small><small style="color:var(--ink)">${escapeHtml(x.items)}</small><button type="button" class="book-btn" style="margin-top:9px;padding:6px 12px;font-size:11.5px" onclick="openOrderBook('${escapeHtml(x.id)}')">📖 Open Order Book</button></div>`).join('')}</div>`
     : '<p>Abhi tak koi order nahi hai. Menu se apni pasand ki dish add karein!</p>';
   document.getElementById('histModal').classList.add('show');
 }
+
+function closeOrderBook(){
+  document.getElementById('bookModal').classList.remove('show');
+}
+function renderBookModal(orders){
+  if(!orders.length){showNotice('Order details not found.');return;}
+  const latest=orders[orders.length-1];
+  const first=orders[0];
+  let itemNum=0;
+  const rows=orders.map(order=>{
+    const header=orders.length>1?`<div class="book-line-note" style="padding-left:0;color:#8c1b23;font-weight:700;margin-top:4px">— Order #${escapeHtml(order.id)} —</div>`:'';
+    const itemsHtml=Array.isArray(order.list)&&order.list.length
+      ? order.list.map(it=>{itemNum++;return `<div class="book-line"><span>${itemNum}. ${escapeHtml(it.name)} × ${it.qty}</span><span>${money(Number(it.price||0)*Number(it.qty||1))}</span></div>${it.note?`<div class="book-line-note">✎ Note: ${escapeHtml(it.note)}</div>`:''}`;}).join('')
+      : String(order.items||'').split(',').map(s=>s.trim()).filter(Boolean).map(s=>{itemNum++;return `<div class="book-line"><span>${itemNum}. ${escapeHtml(s)}</span><span></span></div>`;}).join('');
+    const instrHtml=order.instr?`<div class="book-instr">Kitchen note: ${escapeHtml(order.instr)}</div>`:'';
+    return header+itemsHtml+instrHtml;
+  }).join('');
+  const grandTotal=orders.reduce((s,x)=>s+Number(x.amt||0),0);
+  const orderIdsText=orders.map(o=>'#'+escapeHtml(o.id)).join(', ');
+
+  document.getElementById('bookBody').innerHTML=`
+    <div class="order-book">
+      <div class="book-cover">
+        <div>
+          <div class="book-emblem">食</div>
+          <h4>YO CHINA</h4>
+          <div style="font-size:11px;letter-spacing:.18em;color:#e5be75;text-transform:uppercase">Order Diary</div>
+          <div class="book-meta">
+            <div>${orders.length>1?'Orders':'Order'}: <strong>${orderIdsText}</strong></div>
+            ${latest.table?`<div>Table: <strong>#${escapeHtml(latest.table)}</strong></div>`:''}
+            ${latest.name?`<div>Guest: <strong>${escapeHtml(latest.name)}</strong></div>`:''}
+            ${latest.pay?`<div>Payment: <strong>${escapeHtml(String(latest.pay).toUpperCase())}</strong></div>`:''}
+            <div>Time: <strong>${escapeHtml(first.d||'')}</strong></div>
+          </div>
+        </div>
+        <div style="font-size:11px;color:#d6bfa2;margin-top:16px">Freshly wok-tossed to order.</div>
+      </div>
+      <div class="book-page">
+        <div class="book-page-head">
+          <h3 class="book-page-title">My Ordered Dishes</h3>
+          <span class="book-stamp">${orders.length>1?orders.length+' Orders Confirmed ✓':'Order Confirmed ✓'}</span>
+        </div>
+        <div class="book-items">
+          ${rows||'<div class="book-line"><span>No items recorded</span><span></span></div>'}
+        </div>
+        <div class="book-total">
+          <span>Total Bill</span>
+          <span>${money(grandTotal)}</span>
+        </div>
+        <div class="book-foot-actions">
+          <button type="button" class="outline-dark" onclick="closeOrderBook()">Close Book</button>
+        </div>
+      </div>
+    </div>`;
+  document.getElementById('bookModal').classList.add('show');
+}
+function openOrderBook(id){
+  const h=JSON.parse(localStorage.hist||'[]');
+  const order=h.find(x=>String(x.id)===String(id));
+  renderBookModal(order?[order]:[]);
+}
+function openSessionBook(){
+  renderBookModal(getSessionOrders());
+}
+document.getElementById('bookModal').addEventListener('click',e=>{if(e.target.id==='bookModal')closeOrderBook()});
 
 /* ---- Coupon apply ---- */
 $('#ca').addEventListener('click',async()=>{
@@ -2149,6 +2779,7 @@ document.addEventListener('keydown',e=>{
     closeCart();
     document.getElementById('reviewModal').classList.remove('show');
     document.getElementById('histModal').classList.remove('show');
+    closeOrderBook();
   }
 });
 </script>
