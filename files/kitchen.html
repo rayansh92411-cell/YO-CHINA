@@ -13,9 +13,12 @@ let GRP={};
 const NEXT={accepted:['preparing','Preparing shuru'],preparing:['ready','Ready for Pickup'],ready:['served','Completed']};
 let REM={};try{REM=JSON.parse(localStorage.getItem('rem')||'{}')}catch(e){}
 
+function billOrders(g){return g.orders.filter(o=>o.status!=='placed')}
+function billItems(g){const a=[];billOrders(g).forEach(o=>(o.items||[]).forEach(i=>a.push(i)));return a}
+
 function calcGroupBill(g){
- const sub=g.orders.reduce((s,o)=>s+Number(o.amount||0),0);
- const mrp=g.items.reduce((s,i)=>s+(i.mrp===true?Number(i.price||0)*Number(i.qty||1):0),0);
+ const sub=billOrders(g).reduce((s,o)=>s+Number(o.amount||0),0);
+ const mrp=billItems(g).reduce((s,i)=>s+(i.mrp===true?Number(i.price||0)*Number(i.qty||1):0),0);
  const tx=Math.max(0,sub-mrp);
  const gst=Math.round(tx*2.5)/100;
  const tot=sub+gst*2;
@@ -33,7 +36,7 @@ function downloadBillPdf(g){
  doc.text('YO CHINA',210,y,{align:'center'});y+=18;
  doc.setFont('helvetica','normal');
  doc.setFontSize(10);
- doc.text(`Table ${g.table_number}  |  Orders: ${g.orders.map(o=>'#'+String(o.id).slice(0,8)).join(', ')}`,24,y);y+=14;
+ doc.text(`Table ${g.table_number}  |  Orders: ${billOrders(g).map(o=>'#'+String(o.id).slice(0,8)).join(', ')}`,24,y);y+=14;
  if(g.customer_name){doc.text(`Guest: ${g.customer_name}`,24,y);y+=14;}
  doc.text(`Date: ${new Date(g.created_at).toLocaleString()}`,24,y);y+=14;
  doc.line(24,y,396,y);y+=16;
@@ -46,7 +49,7 @@ function downloadBillPdf(g){
  doc.line(24,y,396,y);y+=15;
 
  doc.setFont('helvetica','normal');
- g.items.forEach(i=>{
+ billItems(g).forEach(i=>{
   const label=`${i.name}${i.mrp?' (MRP)':''}`;
   const lines=doc.splitTextToSize(label,205);
   doc.text(lines,24,y);
@@ -84,10 +87,10 @@ function makeBillLink(g){
   t:g.table_number,
   n:g.customer_name||'',
   d:new Date(g.created_at).getTime(),
-  o:g.orders.map(o=>String(o.id).slice(0,8)),
+  o:billOrders(g).map(o=>String(o.id).slice(0,8)),
   p:g.payment_method||'',
   s:b.sub,
-  i:g.items.map(i=>[i.name,Number(i.price||0),Number(i.qty||1),i.mrp===true?1:0])
+  i:billItems(g).map(i=>[i.name,Number(i.price||0),Number(i.qty||1),i.mrp===true?1:0])
  };
  const b64=btoa(unescape(encodeURIComponent(JSON.stringify(data)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
  return new URL('bill.html',location.href).href+'#'+b64;
@@ -99,7 +102,7 @@ function remindGroup(gk){
  const r=REM[remKey]||{n:0};
  const ph=String(g.whatsapp).replace(/\D/g,'').slice(-10);
  const nm=g.customer_name||'';
- const orderLabel=g.orders.length>1?`${g.orders.length} orders`:`order #${g.orders[0].id}`;
+ const bo=billOrders(g);const orderLabel=bo.length>1?`${bo.length} orders`:`order #${(bo[0]||g.orders[0]).id}`;
  let msg='';
 
  if(r.n===0){
@@ -183,7 +186,7 @@ async function load(){
 
   let btns='';
   if(placedIds.length){
-   btns+=`<button onclick="accGroup('${esc(g.key)}')">Accept${placedIds.length>1?' All ('+placedIds.length+')':''}</button><button class=bad onclick="rejGroup('${esc(g.key)}')">Reject</button>`;
+   btns+=`<button onclick="accGroup('${esc(g.key)}')">Accept${placedIds.length>1?' All ('+placedIds.length+')':''}</button><button class=bad onclick="rejGroup('${esc(g.key)}')">Reject${placedIds.length>1?' All':''}</button>`;
   }
   if(accIds.length){
    btns+=`<button onclick="setGroup('${esc(g.key)}','accepted','preparing')">Preparing shuru</button>`;
@@ -206,7 +209,7 @@ async function load(){
 
   return `<div class=card>
    <b>Table ${g.table_number}</b> · ${idLabel} · <small>${esc(statuses)}</small><br>
-   ${g.items.map(i=>`${esc(i.name)} × ${i.qty}`).join('<br>')}<br>
+   ${g.orders.map(o=>`<div style="border-top:1px dashed #ccc;margin-top:6px;padding-top:4px"><small>#${esc(String(o.id).slice(0,8))} · <b>${esc(o.status)}</b> · ₹${Number(o.amount||0)}</small><br>${(o.items||[]).map(i=>`${esc(i.name)} × ${i.qty}`).join('<br>')}${o.status==='placed'&&placedIds.length>1?`<br><button onclick="accOne('${esc(o.id)}')">Accept</button><button class=bad onclick="rejOne('${esc(o.id)}')">Reject</button>`:''}</div>`).join('')}<br>
    <small>${esc(g.customer_name)} ${esc([...new Set(g.instructions)].join(' | '))}</small>
    ${g.freebies.length?`<br><b>🎁 Freebie: ${esc(g.freebies.join(', '))}</b>`:''}
    <br>₹${totalAmt} · ${esc(g.payment_method)}<br>
@@ -241,11 +244,22 @@ function rejGroup(gk){
  const r=prompt('Reject ka karan (jaise: item khatam)');
  if(r)setMany(ids,'rejected',{reject_reason:r});
 }
+function findOrder(id){for(const k in GRP){const o=GRP[k].orders.find(x=>String(x.id)===String(id));if(o)return o}return null}
+function accOne(id){
+ const o=findOrder(id);if(!o)return;
+ const m=prompt('Kitne minute lagenge? (jaise 20)','20');
+ if(m&&+m>0)setMany([o.id],'accepted',{prep_minutes:+m});
+}
+function rejOne(id){
+ const o=findOrder(id);if(!o)return;
+ const r=prompt('Reject ka karan (jaise: item khatam)');
+ if(r)setMany([o.id],'rejected',{reject_reason:r});
+}
 function billGroup(gk){
  const g=GRP[gk];if(!g)return;
  const {sub,mrp,gst,tot}=calcGroupBill(g);
  const w=open('','_blank');
- w.document.write(`<pre style="font:14px monospace">   YO CHINA\nTable ${g.table_number}   Orders: ${g.orders.map(o=>'#'+o.id).join(', ')}\n${new Date(g.created_at).toLocaleString()}\n--------------------------\n${g.items.map(i=>`${i.name}${i.mrp?' (MRP)':''} x${i.qty}   Rs.${Number(i.price||0)*Number(i.qty||1)}`).join('\n')}\n--------------------------\nSubtotal   Rs.${sub.toFixed(2)}\n${mrp>0?'(MRP items Rs.'+mrp.toFixed(2)+' - GST nahi)\n':''}SGST 2.5%  Rs.${gst.toFixed(2)}\nCGST 2.5%  Rs.${gst.toFixed(2)}\n--------------------------\nTOTAL  Rs.${tot.toFixed(2)}\nPayment: ${g.payment_method}\n\n  Dhanyavaad! Phir aaiyega</pre>`);
+ w.document.write(`<pre style="font:14px monospace">   YO CHINA\nTable ${g.table_number}   Orders: ${billOrders(g).map(o=>'#'+o.id).join(', ')}\n${new Date(g.created_at).toLocaleString()}\n--------------------------\n${billItems(g).map(i=>`${i.name}${i.mrp?' (MRP)':''} x${i.qty}   Rs.${Number(i.price||0)*Number(i.qty||1)}`).join('\n')}\n--------------------------\nSubtotal   Rs.${sub.toFixed(2)}\n${mrp>0?'(MRP items Rs.'+mrp.toFixed(2)+' - GST nahi)\n':''}SGST 2.5%  Rs.${gst.toFixed(2)}\nCGST 2.5%  Rs.${gst.toFixed(2)}\n--------------------------\nTOTAL  Rs.${tot.toFixed(2)}\nPayment: ${g.payment_method}\n\n  Dhanyavaad! Phir aaiyega</pre>`);
  w.document.close();w.print();
 }
 async function done(id){await SB.from('waiter_calls').update({resolved:true}).eq('id',id);load()}
