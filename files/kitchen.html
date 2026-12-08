@@ -1,33 +1,236 @@
 <!DOCTYPE html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kitchen | YO CHINA</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script src="config.js"></script></head><body>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="config.js"></script></head><body>
 <div id=login></div>
 <div id=app hidden><header><b>Kitchen <small>v2 GST</small></b><button class=alt onclick="logout()">Logout</button></header><main><div id=calls></div><div id=list class=grid></div></main></div>
 <script>
 function beep(){try{const c=new AudioContext(),o=c.createOscillator();o.connect(c.destination);o.frequency.value=880;o.start();setTimeout(()=>o.stop(),400)}catch(e){}}
 staffPage(['kitchen','admin','owner'],()=>{load();
  SB.channel('k').on('postgres_changes',{event:'*',schema:'public',table:'orders'},p=>{if(p.eventType=='INSERT')beep();load()}).on('postgres_changes',{event:'*',schema:'public',table:'waiter_calls'},()=>load()).subscribe();setInterval(load,15000)});
-let ORD={};const NEXT={accepted:['preparing','Preparing shuru'],preparing:['ready','Ready for Pickup'],ready:['served','Completed']};
+
+let GRP={};
+const NEXT={accepted:['preparing','Preparing shuru'],preparing:['ready','Ready for Pickup'],ready:['served','Completed']};
 let REM={};try{REM=JSON.parse(localStorage.getItem('rem')||'{}')}catch(e){}
-function remind(id){const o=ORD[id];if(!o||!o.whatsapp)return;
- const r=REM[id]||{n:0},ph=String(o.whatsapp).replace(/\D/g,'').slice(-10),nm=o.customer_name||'';
- const msg=r.n?'Namaste '+nm+'! Yaad dilane ke liye: aapka order #'+o.id+' ready hai aur counter par rakha hai. Kripya jaldi pickup karein. - YO CHINA':'Namaste '+nm+'! Aapka order #'+o.id+' ready hai. Kripya counter se pickup karein. - YO CHINA';
- REM[id]={n:r.n+1,t:Date.now()};try{localStorage.setItem('rem',JSON.stringify(REM))}catch(e){}
- location.href='whatsapp://send?phone=91'+ph+'&text='+encodeURIComponent(msg);load()}
+
+function calcGroupBill(g){
+ const sub=g.orders.reduce((s,o)=>s+Number(o.amount||0),0);
+ const mrp=g.items.reduce((s,i)=>s+(i.mrp===true?Number(i.price||0)*Number(i.qty||1):0),0);
+ const tx=Math.max(0,sub-mrp);
+ const gst=Math.round(tx*2.5)/100;
+ const tot=sub+gst*2;
+ return {sub,mrp,gst,tot};
+}
+
+function downloadBillPdf(g){
+ if(!window.jspdf||!window.jspdf.jsPDF){alert('PDF library load nahi hui, internet check karein.');return null;}
+ const {jsPDF}=window.jspdf;
+ const doc=new jsPDF({unit:'pt',format:'a5'});
+ const {sub,mrp,gst,tot}=calcGroupBill(g);
+ let y=36;
+ doc.setFont('helvetica','bold');
+ doc.setFontSize(16);
+ doc.text('YO CHINA',210,y,{align:'center'});y+=18;
+ doc.setFont('helvetica','normal');
+ doc.setFontSize(10);
+ doc.text(`Table ${g.table_number}  |  Orders: ${g.orders.map(o=>'#'+String(o.id).slice(0,8)).join(', ')}`,24,y);y+=14;
+ if(g.customer_name){doc.text(`Guest: ${g.customer_name}`,24,y);y+=14;}
+ doc.text(`Date: ${new Date(g.created_at).toLocaleString()}`,24,y);y+=14;
+ doc.line(24,y,396,y);y+=16;
+
+ doc.setFont('helvetica','bold');
+ doc.text('Item',24,y);
+ doc.text('Qty',250,y,{align:'right'});
+ doc.text('Amount',396,y,{align:'right'});
+ y+=10;
+ doc.line(24,y,396,y);y+=15;
+
+ doc.setFont('helvetica','normal');
+ g.items.forEach(i=>{
+  const label=`${i.name}${i.mrp?' (MRP)':''}`;
+  const lines=doc.splitTextToSize(label,205);
+  doc.text(lines,24,y);
+  doc.text(String(i.qty),250,y,{align:'right'});
+  doc.text('Rs.'+(Number(i.price||0)*Number(i.qty||1)).toFixed(2),396,y,{align:'right'});
+  y+=Math.max(15,lines.length*13);
+  if(y>520){doc.addPage();y=36;}
+ });
+
+ y+=4;doc.line(24,y,396,y);y+=16;
+ doc.text('Subtotal',24,y);doc.text('Rs.'+sub.toFixed(2),396,y,{align:'right'});y+=14;
+ if(mrp>0){doc.setFontSize(8.5);doc.text(`(MRP items Rs.${mrp.toFixed(2)} - GST exempt)`,24,y);doc.setFontSize(10);y+=14;}
+ doc.text('SGST (2.5%)',24,y);doc.text('Rs.'+gst.toFixed(2),396,y,{align:'right'});y+=14;
+ doc.text('CGST (2.5%)',24,y);doc.text('Rs.'+gst.toFixed(2),396,y,{align:'right'});y+=10;
+ doc.line(24,y,396,y);y+=18;
+
+ doc.setFont('helvetica','bold');
+ doc.setFontSize(12);
+ doc.text('TOTAL',24,y);
+ doc.text('Rs.'+tot.toFixed(2),396,y,{align:'right'});y+=18;
+
+ doc.setFont('helvetica','normal');
+ doc.setFontSize(9.5);
+ doc.text(`Payment: ${g.payment_method}`,24,y);y+=22;
+ doc.text('Dhanyavaad! Phir aaiyega - YO CHINA',210,y,{align:'center'});
+
+ const fileName=`YO-CHINA-Bill-Table-${g.table_number}.pdf`;
+ doc.save(fileName);
+ return fileName;
+}
+
+function remindGroup(gk){
+ const g=GRP[gk];if(!g||!g.whatsapp)return;
+ const remKey=g.orders.map(o=>o.id).sort().join('|');
+ const r=REM[remKey]||{n:0};
+ const ph=String(g.whatsapp).replace(/\D/g,'').slice(-10);
+ const nm=g.customer_name||'';
+ const orderLabel=g.orders.length>1?`${g.orders.length} orders`:`order #${g.orders[0].id}`;
+ let msg='';
+
+ if(r.n===0){
+  downloadBillPdf(g);
+  msg=`Namaste ${nm}! Aapka ${orderLabel} ready hai. Kripya counter se pickup karein. Aapka bill PDF ke saath bheja gaya hai. - YO CHINA`;
+ }else{
+  msg=`Namaste ${nm}! Yaad dilane ke liye: aapka ${orderLabel} ready hai aur counter par rakha hai. Kripya jaldi pickup karein. - YO CHINA`;
+ }
+
+ REM[remKey]={n:r.n+1,t:Date.now()};
+ try{localStorage.setItem('rem',JSON.stringify(REM))}catch(e){}
+ location.href='whatsapp://send?phone=91'+ph+'&text='+encodeURIComponent(msg);
+ load();
+}
+
 async function load(){
  const BASE='id,table_number,customer_name,instructions,payment_method,items,amount,status,prep_minutes,freebie,created_at';
  let data=null,err=null;
  for(const extra of ['*',',whatsapp',',phone','']){
   const r=await SB.from('orders').select(extra==='*'?'*':BASE+extra).in('status',['placed','accepted','preparing','ready']).order('created_at');
-  if(!r.error){data=r.data;(data||[]).forEach(o=>{if(!o.whatsapp){const k=Object.keys(o).find(k=>/phone|whatsapp|mobile|contact/i.test(k)&&o[k]);if(k)o.whatsapp=o[k]}});err=null;break}
-  err=r.error}
- if(err){$('#list').innerHTML='<div class=card><b>Orders load nahi hue:</b><br><small>'+esc(err.message)+'</small></div>';return}
- if(data&&data.length){const pr=await SB.rpc('kitchen_phones');if(!pr.error){const M={};(pr.data||[]).forEach(p=>M[p.id]=p.whatsapp);data.forEach(o=>{if(M[o.id])o.whatsapp=M[o.id]})}}
- ORD={};(data||[]).forEach(o=>ORD[o.id]=o);$('#list').innerHTML=(data||[]).map(o=>`<div class=card><b>Table ${o.table_number}</b> · #${o.id} · <small>${o.status}</small><br>${(o.items||[]).map(i=>`${esc(i.name)} × ${i.qty}`).join('<br>')}<br><small>${esc(o.customer_name)} ${esc(o.instructions)}</small>${o.freebie?`<br><b>🎁 Freebie: ${esc(o.freebie)}</b>`:''}<br>₹${o.amount} · ${esc(o.payment_method)}<br>${o.status=='placed'?`<button onclick="acc('${o.id}')">Accept</button><button class=bad onclick="rej('${o.id}')">Reject</button>`:`<button onclick="set('${o.id}','${NEXT[o.status][0]}')">${NEXT[o.status][1]}</button>${o.status=='ready'?`<button class=alt onclick="bill('${o.id}')">🧾 Bill</button>`:''}${o.status=='ready'&&o.whatsapp?`<br><button onclick="remind('${o.id}')">${(REM[o.id]||{n:0}).n?'🔔 Dobara Yaad dilayein':'📲 WhatsApp: Order Ready'}</button>${REM[o.id]?`<br><small>Msg ${REM[o.id].n} baar bheja · last ${new Date(REM[o.id].t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}</small>`:''}`:(o.status=='ready'?'<br><small>⚠ Customer ka number kitchen ko nahi mil raha</small>':'')}`}</div>`).join('')||'<p>Koi active order nahi</p>';
+  if(!r.error){
+   data=r.data;
+   (data||[]).forEach(o=>{
+    if(!o.whatsapp){
+     const k=Object.keys(o).find(k=>/phone|whatsapp|mobile|contact/i.test(k)&&o[k]);
+     if(k)o.whatsapp=o[k];
+    }
+   });
+   err=null;break;
+  }
+  err=r.error;
+ }
+ if(err){$('#list').innerHTML='<div class=card><b>Orders load nahi hue:</b><br><small>'+esc(err.message)+'</small></div>';return;}
+ if(data&&data.length){
+  const pr=await SB.rpc('kitchen_phones');
+  if(!pr.error){const M={};(pr.data||[]).forEach(p=>M[p.id]=p.whatsapp);data.forEach(o=>{if(M[o.id])o.whatsapp=M[o.id]})}
+ }
+
+ // Group orders by same table + same customer (phone or name)
+ GRP={};
+ (data||[]).forEach(o=>{
+  const who=String(o.whatsapp||o.customer_name||'').trim().toLowerCase();
+  const gk=`t${o.table_number}_${who||o.id}`;
+  if(!GRP[gk]){
+   GRP[gk]={
+    key:gk,
+    table_number:o.table_number,
+    customer_name:o.customer_name||'',
+    whatsapp:o.whatsapp||'',
+    payment_method:o.payment_method||'',
+    created_at:o.created_at,
+    orders:[],
+    items:[],
+    freebies:[],
+    instructions:[]
+   };
+  }
+  const g=GRP[gk];
+  g.orders.push(o);
+  if(!g.whatsapp&&o.whatsapp)g.whatsapp=o.whatsapp;
+  if(!g.customer_name&&o.customer_name)g.customer_name=o.customer_name;
+  (o.items||[]).forEach(it=>g.items.push(it));
+  if(o.freebie)g.freebies.push(o.freebie);
+  if(o.instructions)g.instructions.push(o.instructions);
+ });
+
+ const groups=Object.values(GRP);
+ $('#list').innerHTML=groups.map(g=>{
+  const totalAmt=g.orders.reduce((s,o)=>s+Number(o.amount||0),0);
+  const placedIds=g.orders.filter(o=>o.status==='placed').map(o=>o.id);
+  const accIds=g.orders.filter(o=>o.status==='accepted').map(o=>o.id);
+  const prepIds=g.orders.filter(o=>o.status==='preparing').map(o=>o.id);
+  const readyIds=g.orders.filter(o=>o.status==='ready').map(o=>o.id);
+  const allReady=readyIds.length===g.orders.length;
+
+  const statuses=[...new Set(g.orders.map(o=>o.status))].join(' / ');
+  const idLabel=g.orders.length>1?`${g.orders.length} Orders`:`#${g.orders[0].id}`;
+  const remKey=g.orders.map(o=>o.id).sort().join('|');
+  const remInfo=REM[remKey];
+
+  let btns='';
+  if(placedIds.length){
+   btns+=`<button onclick="accGroup('${esc(g.key)}')">Accept${placedIds.length>1?' All ('+placedIds.length+')':''}</button><button class=bad onclick="rejGroup('${esc(g.key)}')">Reject</button>`;
+  }
+  if(accIds.length){
+   btns+=`<button onclick="setGroup('${esc(g.key)}','accepted','preparing')">Preparing shuru</button>`;
+  }
+  if(prepIds.length){
+   btns+=`<button onclick="setGroup('${esc(g.key)}','preparing','ready')">Ready for Pickup</button>`;
+  }
+  if(readyIds.length){
+   btns+=`<button onclick="setGroup('${esc(g.key)}','ready','served')">${allReady?'Completed':'Mark Ready Completed'}</button>`;
+   btns+=`<button class=alt onclick="billGroup('${esc(g.key)}')">🧾 Bill</button>`;
+   if(g.whatsapp){
+    btns+=`<br><button onclick="remindGroup('${esc(g.key)}')">${remInfo&&remInfo.n?'🔔 Dobara Yaad dilayein':'📲 WhatsApp: Order Ready'}</button>`;
+    if(remInfo){
+     btns+=`<br><small>Msg ${remInfo.n} baar bheja · last ${new Date(remInfo.t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}</small>`;
+    }
+   }else{
+    btns+='<br><small>⚠ Customer ka number kitchen ko nahi mil raha</small>';
+   }
+  }
+
+  return `<div class=card>
+   <b>Table ${g.table_number}</b> · ${idLabel} · <small>${esc(statuses)}</small><br>
+   ${g.items.map(i=>`${esc(i.name)} × ${i.qty}`).join('<br>')}<br>
+   <small>${esc(g.customer_name)} ${esc([...new Set(g.instructions)].join(' | '))}</small>
+   ${g.freebies.length?`<br><b>🎁 Freebie: ${esc(g.freebies.join(', '))}</b>`:''}
+   <br>₹${totalAmt} · ${esc(g.payment_method)}<br>
+   ${btns}
+  </div>`;
+ }).join('')||'<p>Koi active order nahi</p>';
+
  const{data:w}=await SB.from('waiter_calls').select('*').eq('resolved',false);
- $('#calls').innerHTML=(w||[]).map(c=>`<div class=card>Table ${c.table_number} waiter bula raha hai <button onclick="done('${c.id}')">Ho gaya</button></div>`).join('')}
-async function set(id,s,extra={}){const{error}=await SB.from('orders').update({status:s,...extra}).eq('id',id);if(error)alert(error.message);load()}
-function acc(id){const m=prompt('Kitne minute lagenge? (jaise 20)','20');if(m&&+m>0)set(id,'accepted',{prep_minutes:+m})}
-function rej(id){const r=prompt('Reject ka karan (jaise: item khatam)');if(r)set(id,'rejected',{reject_reason:r})}
-function bill(id){const o=ORD[id];if(!o)return;const sub=+o.amount,mrp=(o.items||[]).reduce((s,i)=>s+(i.mrp===true?i.price*i.qty:0),0),tx=Math.max(0,sub-mrp),gst=Math.round(tx*2.5)/100,tot=sub+gst*2;const w=open('','_blank');w.document.write(`<pre style="font:14px monospace">   YO CHINA\nTable ${o.table_number}   Order #${o.id}\n${new Date(o.created_at).toLocaleString()}\n--------------------------\n${o.items.map(i=>`${i.name}${i.mrp?' (MRP)':''} x${i.qty}   Rs.${i.price*i.qty}`).join('\n')}\n--------------------------\nSubtotal   Rs.${sub.toFixed(2)}\n${mrp>0?'(MRP items Rs.'+mrp.toFixed(2)+' - GST nahi)\n':''}SGST 2.5%  Rs.${gst.toFixed(2)}\nCGST 2.5%  Rs.${gst.toFixed(2)}\n--------------------------\nTOTAL  Rs.${tot.toFixed(2)}\nPayment: ${o.payment_method}\n\n  Dhanyavaad! Phir aaiyega</pre>`);w.document.close();w.print()}
+ $('#calls').innerHTML=(w||[]).map(c=>`<div class=card>Table ${c.table_number} waiter bula raha hai <button onclick="done('${c.id}')">Ho gaya</button></div>`).join('');
+}
+
+async function setMany(ids,s,extra={}){
+ if(!ids.length)return;
+ const{error}=await SB.from('orders').update({status:s,...extra}).in('id',ids);
+ if(error)alert(error.message);
+ load();
+}
+function setGroup(gk,fromStatus,toStatus){
+ const g=GRP[gk];if(!g)return;
+ const ids=g.orders.filter(o=>o.status===fromStatus).map(o=>o.id);
+ setMany(ids,toStatus);
+}
+function accGroup(gk){
+ const g=GRP[gk];if(!g)return;
+ const ids=g.orders.filter(o=>o.status==='placed').map(o=>o.id);
+ const m=prompt('Kitne minute lagenge? (jaise 20)','20');
+ if(m&&+m>0)setMany(ids,'accepted',{prep_minutes:+m});
+}
+function rejGroup(gk){
+ const g=GRP[gk];if(!g)return;
+ const ids=g.orders.filter(o=>o.status==='placed').map(o=>o.id);
+ const r=prompt('Reject ka karan (jaise: item khatam)');
+ if(r)setMany(ids,'rejected',{reject_reason:r});
+}
+function billGroup(gk){
+ const g=GRP[gk];if(!g)return;
+ const {sub,mrp,gst,tot}=calcGroupBill(g);
+ const w=open('','_blank');
+ w.document.write(`<pre style="font:14px monospace">   YO CHINA\nTable ${g.table_number}   Orders: ${g.orders.map(o=>'#'+o.id).join(', ')}\n${new Date(g.created_at).toLocaleString()}\n--------------------------\n${g.items.map(i=>`${i.name}${i.mrp?' (MRP)':''} x${i.qty}   Rs.${Number(i.price||0)*Number(i.qty||1)}`).join('\n')}\n--------------------------\nSubtotal   Rs.${sub.toFixed(2)}\n${mrp>0?'(MRP items Rs.'+mrp.toFixed(2)+' - GST nahi)\n':''}SGST 2.5%  Rs.${gst.toFixed(2)}\nCGST 2.5%  Rs.${gst.toFixed(2)}\n--------------------------\nTOTAL  Rs.${tot.toFixed(2)}\nPayment: ${g.payment_method}\n\n  Dhanyavaad! Phir aaiyega</pre>`);
+ w.document.close();w.print();
+}
 async function done(id){await SB.from('waiter_calls').update({resolved:true}).eq('id',id);load()}
 </script></body></html>
