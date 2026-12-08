@@ -59,6 +59,7 @@ function render(){
   <table>
    <tr><th>Item</th><th class="r">Qty</th><th class="r">Amount</th></tr>
    ${D.i.map(x=>`<tr><td>${esc(x[0])}${x[3]?' (MRP)':''}</td><td class="r">${x[2]}</td><td class="r">Rs.${(x[1]*x[2]).toFixed(2)}</td></tr>`).join('')}
+   ${D.c>0?`<tr><td colspan="2" style="border-top:1px solid #ccc">Discount</td><td class="r" style="border-top:1px solid #ccc">-Rs.${Number(D.c).toFixed(2)}</td></tr>`:''}
    <tr><td colspan="2" style="border-top:1px solid #ccc">Subtotal</td><td class="r" style="border-top:1px solid #ccc">Rs.${sub.toFixed(2)}</td></tr>
    ${mrp>0?`<tr><td colspan="3" class="note">(MRP items Rs.${mrp.toFixed(2)} - GST exempt)</td></tr>`:''}
    <tr><td colspan="2">SGST (2.5%)</td><td class="r">Rs.${gst.toFixed(2)}</td></tr>
@@ -95,6 +96,7 @@ function pdf(){
   if(y>520){doc.addPage();y=36;}
  });
  y+=4;doc.line(24,y,396,y);y+=16;
+ if(D.c>0){doc.text('Discount',24,y);doc.text('-Rs.'+Number(D.c).toFixed(2),396,y,{align:'right'});y+=14;}
  doc.text('Subtotal',24,y);doc.text('Rs.'+sub.toFixed(2),396,y,{align:'right'});y+=14;
  if(mrp>0){doc.setFontSize(8.5);doc.text(`(MRP items Rs.${mrp.toFixed(2)} - GST exempt)`,24,y);doc.setFontSize(10);y+=14;}
  doc.text('SGST (2.5%)',24,y);doc.text('Rs.'+gst.toFixed(2),396,y,{align:'right'});y+=14;
