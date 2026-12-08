@@ -309,7 +309,7 @@ function renderTables(){
  grid.innerHTML=keys.map(t=>{const L=by[t],C=groupBy(L,cKey),up=L.filter(o=>!o.paid);
   return `<div class="tcard ${up.length?'unpaid':'paidc'}" data-open="${esc(t)}" style="cursor:pointer"><div class="thead"><b>Table ${esc(t)}</b>${up.length?`<span class="pill red">${up.length} UNPAID</span>`:'<span class="pill green">SAB PAID</span>'}</div><div style="font-size:12px;margin-bottom:8px">${C.map(g=>'👤 '+esc(g[0].customer_name||'Guest')).join('<br>')}</div><div class="ttot"><span>${C.length} customer · ${L.length} order</span><span>${money(gstOf(sumAmt(L),mrpAmt(L)).tot)}</span></div><small class="muted">Order dekhne ke liye tap karein</small></div>`}).join('')||'<div class="empty">Abhi kisi table par koi open order nahi.</div>';
  const g=billedGroups();
- $('tbBilled').innerHTML=Object.keys(g).sort((a,b)=>b.split('|')[1].localeCompare(a.split('|')[1])).map(k=>{const L=g[k];return `<div class="row" style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #eee"><span><b>Table ${esc(k.split('|')[0])}</b> · ${esc(whoOf(L)||'Poora table')} · ${money(gstOf(sumAmt(L),mrpAmt(L)).tot)}<br><small class="muted">${fmtDate(L[0].billed_at)}</small></span><span style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="btn secondary small" data-rp="${esc(k)}">🖨 Dobara print</button><button class="btn secondary small" data-wb="${esc(k)}">📲 WhatsApp bill</button><button class="btn secondary small" data-wlb="${esc(k)}">🔗 Bill link</button></span></div>`}).join('')||'<div class="empty">Aaj abhi koi bill print nahi hua.</div>';
+ $('tbBilled').innerHTML=Object.keys(g).sort((a,b)=>b.split('|')[1].localeCompare(a.split('|')[1])).map(k=>{const L=g[k];return `<div class="row" style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #eee"><span><b>Table ${esc(k.split('|')[0])}</b> · ${esc(whoOf(L)||'Poora table')} · ${money(gstOf(sumAmt(L),mrpAmt(L)).tot)}<br><small class="muted">${fmtDate(L[0].billed_at)}</small></span><span style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="btn secondary small" data-rp="${esc(k)}">🖨 Dobara print</button><button class="btn secondary small" data-wlb="${esc(k)}">🔗 Bill link</button></span></div>`}).join('')||'<div class="empty">Aaj abhi koi bill print nahi hua.</div>';
  if(TBOPEN!==null)renderTableDetail();
 }
 function renderTableDetail(){
@@ -318,8 +318,8 @@ function renderTableDetail(){
  const C=groupBy(L,cKey).map(g=>g.sort(byTime));
  $('tbDetail').innerHTML=`<h2>Table ${esc(TBOPEN)}</h2><p class="muted" style="font-size:12px">${C.length} customer · ${L.length} order</p>`+C.map(g=>{
   const o=g[0],paid=g.every(x=>x.paid),T=gstOf(sumAmt(g),mrpAmt(g)),k=cKey(o);
-  return `<div class="tcard ${paid?'paidc':'unpaid'}" style="margin:10px 0"><div class="thead"><b style="font-size:17px">👤 ${esc(o.customer_name||'Guest')}</b>${paid?'<span class="pill green">PAID</span>':'<span class="pill red">UNPAID</span>'}</div>${o.whatsapp?`<small class="muted">${esc(o.whatsapp)}</small>`:''}${g.map(x=>`<div class="tord"><div style="display:flex;justify-content:space-between;gap:8px"><b>#${esc(x.id)}</b><span>${statusPill(x.status)} ${x.paid?'<span class="pill green">PAID</span>':'<span class="pill red">UNPAID</span>'}</span></div><div>${itemsText(x)}</div><div style="display:flex;justify-content:space-between"><small>${fmtDate(x.created_at)} · ${esc(x.payment_method||'—')}</small><b>${money(x.amount)}</b></div></div>`).join('')}<div class="ttot"><span>Bill total (5% GST ke saath)</span><span>${money(T.tot)}</span></div><div class="actions">${paid?`<span class="pill green" style="padding:9px 14px;font-size:11px">✓ PAID</span><button class="btn secondary small" data-unpay="${esc(k)}">↺ Undo</button>`:`<button class="btn small" data-pay="${esc(k)}">💵 Take payment</button>`}<button class="btn dark small" data-bill="${esc(k)}">🧾 Print bill</button><button class="btn secondary small" data-wa="${esc(k)}">📲 WhatsApp bill</button><button class="btn secondary small" data-wl="${esc(k)}">🔗 Bill link</button></div></div>`}).join('')
-  +(C.length>1?'<div class="actions"><button class="btn small" data-billtable="1">🧾 Poore table ka bill print</button><button class="btn secondary small" data-watable="1">📲 Poore table ka WhatsApp bill</button><button class="btn secondary small" data-wltable="1">🔗 Poore table ka Bill link</button></div>':'');
+  return `<div class="tcard ${paid?'paidc':'unpaid'}" style="margin:10px 0"><div class="thead"><b style="font-size:17px">👤 ${esc(o.customer_name||'Guest')}</b>${paid?'<span class="pill green">PAID</span>':'<span class="pill red">UNPAID</span>'}</div>${o.whatsapp?`<small class="muted">${esc(o.whatsapp)}</small>`:''}${g.map(x=>`<div class="tord"><div style="display:flex;justify-content:space-between;gap:8px"><b>#${esc(x.id)}</b><span>${statusPill(x.status)} ${x.paid?'<span class="pill green">PAID</span>':'<span class="pill red">UNPAID</span>'}</span></div><div>${itemsText(x)}</div><div style="display:flex;justify-content:space-between"><small>${fmtDate(x.created_at)} · ${esc(x.payment_method||'—')}</small><b>${money(x.amount)}</b></div></div>`).join('')}<div class="ttot"><span>Bill total (5% GST ke saath)</span><span>${money(T.tot)}</span></div><div class="actions">${paid?`<span class="pill green" style="padding:9px 14px;font-size:11px">✓ PAID</span><button class="btn secondary small" data-unpay="${esc(k)}">↺ Undo</button>`:`<button class="btn small" data-pay="${esc(k)}">💵 Take payment</button>`}<button class="btn dark small" data-bill="${esc(k)}">🧾 Print bill</button><button class="btn secondary small" data-wl="${esc(k)}">🔗 Bill link</button></div></div>`}).join('')
+  +(C.length>1?'<div class="actions"><button class="btn small" data-billtable="1">🧾 Poore table ka bill print</button><button class="btn secondary small" data-wltable="1">🔗 Poore table ka Bill link</button></div>':'');
 }
 async function markPaid(ids,val=true){
  if(!PAYCOLS)return notice('Pehle Supabase me payment_setup.sql chalayein.');
@@ -352,44 +352,10 @@ $('tbDetail').onclick=e=>{const b=e.target.closest('button');if(!b)return;const 
  else if(d.unpay){const g=L.filter(o=>cKey(o)===d.unpay);if(g.length&&confirm('Ise wapas UNPAID karna hai?'))markPaid(g.map(o=>String(o.id)),false)}
  else if(d.bill)printBill(L.filter(o=>cKey(o)===d.bill).sort(byTime),TBOPEN);
  else if(d.billtable)printBill(L.slice().sort(byTime),TBOPEN);
- else if(d.wa)sendBillWA(L.filter(o=>cKey(o)===d.wa).sort(byTime),TBOPEN);
- else if(d.watable)sendBillWA(L.slice().sort(byTime),TBOPEN)
  else if(d.wl)sendBillLink(L.filter(o=>cKey(o)===d.wl).sort(byTime),TBOPEN)
  else if(d.wltable)sendBillLink(L.slice().sort(byTime),TBOPEN)};
 $('tbBilled').onclick=e=>{const wl=e.target.closest('[data-wlb]');if(wl){const k=wl.dataset.wlb;return sendBillLink((billedGroups()[k]||[]).sort(byTime),k.split('|')[0])}
- const w=e.target.closest('[data-wb]');if(w){const k=w.dataset.wb;return sendBillWA((billedGroups()[k]||[]).sort(byTime),k.split('|')[0])}
  const b=e.target.closest('[data-rp]');if(!b)return;const k=b.dataset.rp;printBill((billedGroups()[k]||[]).sort(byTime),k.split('|')[0])};
-
-/* ===== WhatsApp bill ===== */
-async function sendBillWA(L,table){
- try{
-  if(!L.length)return notice('Koi order nahi mila.');
-  const m={};L.forEach(o=>(Array.isArray(o.items)?o.items:[]).forEach(i=>{const k=i.name+'|'+i.price;(m[k]=m[k]||{name:i.name,price:Number(i.price||0),qty:0}).qty+=Number(i.qty||1)}));
-  const lines=Object.values(m),sub=sumAmt(L),itemsSum=lines.reduce((s,x)=>s+x.price*x.qty,0),disc=Math.round((itemsSum-sub)*100)/100,T=gstOf(sub,mrpAmt(L));
-  let ph=String((L.find(o=>o.whatsapp)||{}).whatsapp||'').replace(/\D/g,'').slice(-10);
-  if(!/^[6-9]\d{9}$/.test(ph)){ph=(prompt('Customer ka 10-digit WhatsApp number daalein',ph)||'').replace(/\D/g,'').slice(-10);if(!/^[6-9]\d{9}$/.test(ph))return notice('Sahi 10-digit number nahi mila.')}
-  let upi='';try{const {data:se}=await db.from('settings').select('value').eq('key','upi_id').maybeSingle();upi=((se&&se.value)||'').trim()}catch(_){}
-  const name=(L[0].customer_name||'').trim(),rs=n=>'Rs.'+Number(n).toFixed(2);
-  const txt=[
-   '*YO CHINA — Bill*',
-   'Table '+table+' · '+new Date().toLocaleString('en-IN'),
-   'Order: '+L.map(o=>'#'+o.id).join(', '),
-   '--------------------',
-   ...lines.map(x=>x.name+' x'+x.qty+'  '+rs(x.price*x.qty)),
-   '--------------------',
-   ...(disc>0.5?['Discount  -'+rs(disc)]:[]),
-   'Subtotal  '+rs(T.sub),
-   ...(T.m>0?['MRP items (GST nahi)  '+rs(T.m)]:[]),
-   'SGST 2.5%  '+rs(T.g),
-   'CGST 2.5%  '+rs(T.g),
-   '*TOTAL  '+rs(T.tot)+'*',
-   ...(upi?['','UPI se pay karein: '+upi+' ('+rs(T.tot)+')']:[]),
-   '',(name?'Dhanyavaad '+name+'! ':'Dhanyavaad! ')+'Phir aaiyega 🙏'
-  ].join('\n');
-  const nb=L.filter(o=>!o.billed_at);
-  if(PAYCOLS&&nb.length){const ts=new Date().toISOString(),ids=nb.map(o=>o.id);const {error}=await db.from('orders').update({billed_at:ts}).in('id',ids);if(!error){const S=new Set(ids.map(String));orders.forEach(o=>{if(S.has(String(o.id)))o.billed_at=ts});renderTables()}}
-  location.href=wa(ph,txt);
- }catch(e){notice(e.message||'WhatsApp bill error')}}
 
 /* ===== WhatsApp bill LINK (customer ke phone par digital bill + PDF) ===== */
 async function sendBillLink(L,table){
