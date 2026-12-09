@@ -1920,16 +1920,6 @@ label.f2{
         <div class="cyl-scene" id="specialsRow"></div>
       </section>
 
-      <section class="section" id="catCarouselSec" hidden style="padding-top:26px;padding-bottom:0">
-        <div class="section-head" style="margin-bottom:6px">
-          <div>
-            <div class="kicker">Spin &amp; pick</div>
-            <h2 id="catCarouselTitle"></h2>
-          </div>
-        </div>
-        <div class="cyl-scene" id="catCarouselRow"></div>
-      </section>
-
       <section class="section" id="menu">
       <div class="section-head">
         <div>
@@ -2243,7 +2233,6 @@ function filteredMenu() {
 }
 
 function renderMenu() {
-  renderCatCarousel();
   const grid=document.getElementById('productGrid');
   const empty=document.getElementById('menuEmpty');
   const items=filteredMenu();
@@ -2413,7 +2402,7 @@ requestAnimationFrame(cylLoop);
   let t;
   window.addEventListener('resize', () => {
     clearTimeout(t);
-    t = setTimeout(() => { renderSpecials(); renderCatCarousel(); }, 200);
+    t = setTimeout(() => { renderSpecials(); }, 200);
   });
 })();
 
@@ -2428,17 +2417,6 @@ function renderSpecials() {
   cylRender(row, list);
 }
 
-function renderCatCarousel() {
-  const sec = document.getElementById('catCarouselSec');
-  const row = document.getElementById('catCarouselRow');
-  if (!sec || !row) return;
-  if (activeCategory === 'All') { sec.hidden = true; return; }
-  const list = menuItems.filter(x => x.category === activeCategory && x.available !== false && (!vegOnly || x.veg === true));
-  if (!list.length) { sec.hidden = true; return; }
-  sec.hidden = false;
-  document.getElementById('catCarouselTitle').innerHTML = catIcon(activeCategory) + escapeHtml(activeCategory);
-  cylRender(row, list);
-}
 
 function bind3DTilt(cards) {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
