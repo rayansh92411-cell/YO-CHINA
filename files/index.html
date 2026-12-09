@@ -566,9 +566,11 @@ button{cursor:pointer}
 .cyl-body h4{font-family:"Cormorant Garamond",Georgia,serif;font-size:19px;font-weight:700;margin:0;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .cyl-foot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-top:auto;gap:6px}
 .cyl-foot strong{font-size:15px}
-.cyl-flat{perspective:none;cursor:default;height:auto;padding:6px 0 14px;overflow:visible}
-.cyl-flat .cyl-ring{width:auto;height:auto;display:flex;gap:16px;flex-wrap:wrap;justify-content:center;transform:none!important}
-.cyl-flat .cyl-card{position:relative;inset:auto;width:var(--cw);height:var(--ch);transform:none!important;opacity:1!important;pointer-events:auto!important}
+.cyl-flat{perspective:none;cursor:default;height:auto;display:block;padding:6px 0 14px;overflow:visible;touch-action:auto}
+.cyl-flat .cyl-ring{width:100%;height:auto;display:flex;flex-wrap:nowrap;gap:14px;overflow-x:auto;padding:4px 2px 14px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#d8c6b0 transparent;transform:none!important}
+.cyl-flat .cyl-ring::-webkit-scrollbar{height:5px}
+.cyl-flat .cyl-ring::-webkit-scrollbar-thumb{background:#d8c6b0;border-radius:999px}
+.cyl-flat .cyl-card{position:relative;inset:auto;flex:0 0 var(--cw);width:var(--cw);height:var(--ch);scroll-snap-align:start;transform:none!important;opacity:1!important;pointer-events:auto!important}
 
 /* Category Chips */
 .cat-wrap{
@@ -2370,7 +2372,7 @@ function cylRender(el, items) {
   el.style.setProperty('--ch', ch + 'px');
   el.style.setProperty('--ih', ih + 'px');
   const n = items.length;
-  st.flat = n < 4;
+  st.flat = true;
   el.classList.toggle('cyl-flat', st.flat);
   st.ring.innerHTML = items.map(cylCardHtml).join('');
   st.cards = Array.from(st.ring.children);
