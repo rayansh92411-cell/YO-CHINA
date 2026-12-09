@@ -535,6 +535,41 @@ button{cursor:pointer}
 .special-body h4{font-family:"Cormorant Garamond",Georgia,serif;font-size:19px;font-weight:700;margin:0;line-height:1.15}
 .special-foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:6px}
 
+/* 3D Cylinder Carousel */
+.cyl-scene{
+  --cw:190px;--ch:284px;--ih:140px;
+  position:relative;
+  height:calc(var(--ch) + 36px);
+  display:flex;align-items:center;justify-content:center;
+  perspective:1100px;
+  overflow:hidden;
+  touch-action:pan-y;
+  cursor:grab;
+  user-select:none;-webkit-user-select:none;
+}
+.cyl-scene:active{cursor:grabbing}
+.cyl-ring{position:relative;width:var(--cw);height:var(--ch);transform-style:preserve-3d;will-change:transform}
+.cyl-card{
+  position:absolute;inset:0;
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:18px;
+  overflow:hidden;
+  box-shadow:var(--shadow-sm);
+  display:flex;flex-direction:column;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+}
+.cyl-card img,.cyl-ph{width:100%;height:var(--ih);object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none}
+.cyl-ph{display:grid;place-items:center;background:#efe4d6;font-size:34px}
+.cyl-body{padding:12px;display:flex;flex-direction:column;gap:6px;flex:1;min-height:0}
+.cyl-meta{font-size:10px;font-weight:700;color:var(--muted);display:inline-flex;align-items:center;gap:5px}
+.cyl-body h4{font-family:"Cormorant Garamond",Georgia,serif;font-size:19px;font-weight:700;margin:0;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cyl-foot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-top:auto;gap:6px}
+.cyl-foot strong{font-size:15px}
+.cyl-flat{perspective:none;cursor:default;height:auto;padding:6px 0 14px;overflow:visible}
+.cyl-flat .cyl-ring{width:auto;height:auto;display:flex;gap:16px;flex-wrap:wrap;justify-content:center;transform:none!important}
+.cyl-flat .cyl-card{position:relative;inset:auto;width:var(--cw);height:var(--ch);transform:none!important;opacity:1!important;pointer-events:auto!important}
+
 /* Category Chips */
 .cat-wrap{
   position:relative;
@@ -1882,7 +1917,17 @@ label.f2{
             <h2>Chef's Specials</h2>
           </div>
         </div>
-        <div class="specials-row" id="specialsRow"></div>
+        <div class="cyl-scene" id="specialsRow"></div>
+      </section>
+
+      <section class="section" id="catCarouselSec" hidden style="padding-top:26px;padding-bottom:0">
+        <div class="section-head" style="margin-bottom:6px">
+          <div>
+            <div class="kicker">Spin &amp; pick</div>
+            <h2 id="catCarouselTitle"></h2>
+          </div>
+        </div>
+        <div class="cyl-scene" id="catCarouselRow"></div>
       </section>
 
       <section class="section" id="menu">
@@ -2198,6 +2243,7 @@ function filteredMenu() {
 }
 
 function renderMenu() {
+  renderCatCarousel();
   const grid=document.getElementById('productGrid');
   const empty=document.getElementById('menuEmpty');
   const items=filteredMenu();
@@ -2241,6 +2287,136 @@ function renderMenu() {
   bind3DTilt(grid.querySelectorAll('.product-card'));
 }
 
+/* ===== 3D cylinder carousel (Chef's Specials + category view) ===== */
+var cylStates = new Map();
+var cylReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function cylSize() {
+  return window.innerWidth <= 520 ? { cw: 150, ch: 262, ih: 94 } : { cw: 190, ch: 284, ih: 140 };
+}
+
+function cylCardHtml(item) {
+  const img = item.image
+    ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" loading="lazy" draggable="false" onerror="this.outerHTML='<div class=&quot;cyl-ph&quot;>🥢</div>'">`
+    : '<div class="cyl-ph">🥢</div>';
+  const c = cart.find(x => x.id === item.id);
+  const btn = c
+    ? `<div class="card-qty"><button data-cqty="${escapeHtml(item.id)}" data-delta="-1" aria-label="Decrease quantity">−</button><b>${c.qty}</b><button data-cqty="${escapeHtml(item.id)}" data-delta="1" aria-label="Increase quantity">+</button></div>`
+    : `<button class="add-btn" data-cadd="${escapeHtml(item.id)}">Add +</button>`;
+  return `<article class="cyl-card">
+    ${img}
+    <div class="cyl-body">
+      <span class="cyl-meta"><i class="${item.veg ? 'veg-dot' : 'veg-dot nonveg-dot'}"></i>${escapeHtml(item.category || 'Special')}</span>
+      <h4>${escapeHtml(item.name)}</h4>
+      <div class="cyl-foot"><strong>${money(item.price)}</strong>${btn}</div>
+    </div>
+  </article>`;
+}
+
+function cylFrame(st) {
+  if (st.flat) return;
+  st.ring.style.transform = `translateZ(${-st.radius}px) rotateY(${st.rot}deg)`;
+  const cards = st.cards;
+  for (let i = 0; i < cards.length; i++) {
+    let a = (i * st.step + st.rot) % 360;
+    if (a < 0) a += 360;
+    const d = a > 180 ? 360 - a : a;
+    cards[i].style.opacity = d > 95 ? 0 : Math.max(0.35, 1 - d / 110).toFixed(2);
+    cards[i].style.pointerEvents = d > 70 ? 'none' : 'auto';
+  }
+}
+
+function cylBind(st) {
+  const el = st.el;
+  el.addEventListener('pointerdown', e => {
+    if (e.target.closest('button')) { st.pauseUntil = performance.now() + 4000; return; }
+    st.dragging = true; st.lastX = e.clientX; st.vel = 0; st.lastMove = performance.now();
+  });
+  window.addEventListener('pointermove', e => {
+    if (!st.dragging) return;
+    const dx = e.clientX - st.lastX;
+    st.lastX = e.clientX;
+    st.rot += dx * 0.35;
+    st.vel = dx * 0.35;
+    st.lastMove = performance.now();
+  });
+  const end = () => {
+    if (!st.dragging) return;
+    st.dragging = false;
+    if (performance.now() - st.lastMove > 80) st.vel = 0;
+    st.pauseUntil = performance.now() + 3000;
+  };
+  window.addEventListener('pointerup', end);
+  window.addEventListener('pointercancel', end);
+  el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') st.hover = true; });
+  el.addEventListener('pointerleave', () => { st.hover = false; });
+  el.addEventListener('click', e => {
+    const a = e.target.closest('[data-cadd]');
+    if (a) { st.pauseUntil = performance.now() + 4000; addToCart(a.dataset.cadd); return; }
+    const q = e.target.closest('[data-cqty]');
+    if (q) { st.pauseUntil = performance.now() + 4000; changeQty(q.dataset.cqty, Number(q.dataset.delta)); }
+  });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(es => { st.visible = es[0].isIntersecting; }).observe(el);
+  }
+}
+
+function cylRender(el, items) {
+  let st = cylStates.get(el);
+  if (!st) {
+    el.innerHTML = '<div class="cyl-ring"></div>';
+    st = { el, ring: el.firstChild, cards: [], sig: '', rot: 0, vel: 0, step: 0, radius: 0, flat: false,
+           dragging: false, lastX: 0, lastMove: 0, pauseUntil: 0, hover: false, visible: true };
+    cylStates.set(el, st);
+    cylBind(st);
+  }
+  const small = window.innerWidth <= 520;
+  const sig = items.map(it => it.id + ':' + ((cart.find(x => x.id === it.id) || {}).qty || 0)).join('|') + '@' + small;
+  if (sig === st.sig) return;
+  st.sig = sig;
+  const { cw, ch, ih } = cylSize();
+  el.style.setProperty('--cw', cw + 'px');
+  el.style.setProperty('--ch', ch + 'px');
+  el.style.setProperty('--ih', ih + 'px');
+  const n = items.length;
+  st.flat = n < 4;
+  el.classList.toggle('cyl-flat', st.flat);
+  st.ring.innerHTML = items.map(cylCardHtml).join('');
+  st.cards = Array.from(st.ring.children);
+  if (st.flat) {
+    st.ring.style.transform = '';
+    st.cards.forEach(c => { c.style.transform = ''; c.style.opacity = ''; c.style.pointerEvents = ''; });
+  } else {
+    st.step = 360 / n;
+    st.radius = Math.max(Math.round((cw + 22) / 2 / Math.tan(Math.PI / n)), Math.round(cw * 1.25));
+    st.cards.forEach((c, i) => { c.style.transform = `rotateY(${i * st.step}deg) translateZ(${st.radius}px)`; });
+  }
+  cylFrame(st);
+}
+
+function cylLoop(t) {
+  cylStates.forEach(st => {
+    if (st.flat || !st.visible) return;
+    if (!st.dragging) {
+      const auto = (cylReduced || st.hover || t < st.pauseUntil) ? 0 : 0.16;
+      st.rot += auto + st.vel;
+      st.vel *= 0.94;
+      if (Math.abs(st.vel) < 0.01) st.vel = 0;
+    }
+    cylFrame(st);
+  });
+  requestAnimationFrame(cylLoop);
+}
+requestAnimationFrame(cylLoop);
+
+(function () {
+  let t;
+  window.addEventListener('resize', () => {
+    clearTimeout(t);
+    t = setTimeout(() => { renderSpecials(); renderCatCarousel(); }, 200);
+  });
+})();
+
 function renderSpecials() {
   const sec = document.getElementById('specialsSec');
   const row = document.getElementById('specialsRow');
@@ -2249,28 +2425,19 @@ function renderSpecials() {
   const list = picks.length >= 3 ? picks : menuItems.filter(x => x.available !== false).slice(0, 8);
   if (!list.length) { sec.hidden = true; return; }
   sec.hidden = false;
-  row.innerHTML = list.map(item => {
-    const img = item.image
-      ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" loading="lazy" onerror="this.outerHTML='<div class=&quot;sp-ph&quot;>🥢</div>'">`
-      : '<div class="sp-ph">🥢</div>';
-    const c = cart.find(x => x.id === item.id);
-    const btn = c
-      ? `<div class="card-qty"><button data-sqty="${escapeHtml(item.id)}" data-delta="-1">−</button><b>${c.qty}</b><button data-sqty="${escapeHtml(item.id)}" data-delta="1">+</button></div>`
-      : `<button class="add-btn" data-sadd="${escapeHtml(item.id)}">Add +</button>`;
-    return `<article class="special-card">
-      ${img}
-      <div class="special-body">
-        <span style="font-size:10px;font-weight:700;color:var(--muted);display:inline-flex;align-items:center;gap:5px"><i class="${item.veg?'veg-dot':'veg-dot nonveg-dot'}"></i>${escapeHtml(item.category||'Special')}</span>
-        <h4>${escapeHtml(item.name)}</h4>
-        <div class="special-foot">
-          <strong style="font-size:15px">${money(item.price)}</strong>
-          ${btn}
-        </div>
-      </div>
-    </article>`;
-  }).join('');
-  row.querySelectorAll('[data-sadd]').forEach(btn => btn.addEventListener('click', () => addToCart(btn.dataset.sadd)));
-  row.querySelectorAll('[data-sqty]').forEach(btn => btn.addEventListener('click', () => changeQty(btn.dataset.sqty, Number(btn.dataset.delta))));
+  cylRender(row, list);
+}
+
+function renderCatCarousel() {
+  const sec = document.getElementById('catCarouselSec');
+  const row = document.getElementById('catCarouselRow');
+  if (!sec || !row) return;
+  if (activeCategory === 'All') { sec.hidden = true; return; }
+  const list = menuItems.filter(x => x.category === activeCategory && x.available !== false && (!vegOnly || x.veg === true));
+  if (!list.length) { sec.hidden = true; return; }
+  sec.hidden = false;
+  document.getElementById('catCarouselTitle').innerHTML = catIcon(activeCategory) + escapeHtml(activeCategory);
+  cylRender(row, list);
 }
 
 function bind3DTilt(cards) {
