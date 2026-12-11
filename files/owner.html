@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#251d19">
-<title>YO CHINA — Owner Dashboard</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#251d19"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Yo China — Owner Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script src="ca-extra.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
 :root{--bg:#f5f2ed;--paper:#fff;--ink:#28211d;--muted:#81766d;--line:#e9e2d9;--red:#8b1e24;--gold:#c6a15b;--green:#28734e;--shadow:0 12px 35px #3523180b}
@@ -13,7 +13,7 @@
 </head>
 <body>
 <div class="login" id="loginView"><form class="login-card" id="loginForm">
- <div class="brand"><div class="seal">中</div><div><b>YO CHINA</b><small>OWNER CONTROL ROOM</small></div></div>
+ <div class="brand"><div class="seal">中</div><div><b>Yo China</b><small>OWNER CONTROL ROOM</small></div></div>
  <h1>Owner access</h1><p class="muted">A business-level view of restaurant performance, sales and operations.</p>
  <div class="field"><label>OWNER EMAIL</label><input id="email" type="email" required autocomplete="username" placeholder="owner@example.com"></div>
  <div class="field"><label>PASSWORD</label><input id="password" type="password" required autocomplete="current-password" placeholder="Your password"></div>
@@ -22,7 +22,7 @@
 </form></div>
 <div class="shell hidden" id="appView">
 <aside class="side" id="sidebar">
- <div class="brand"><div class="seal">中</div><div><b>YO CHINA</b><small>OWNER CONTROL ROOM</small></div></div>
+ <div class="brand"><div class="seal">中</div><div><b>Yo China</b><small>OWNER CONTROL ROOM</small></div></div>
  <div class="eyebrow">BUSINESS</div>
  <button class="nav active" data-page="overview"><span>▦</span>Business overview</button>
  <button class="nav" data-page="sales"><span>▥</span>Sales performance</button>
@@ -34,7 +34,7 @@
  <div class="side-foot"><div class="eyebrow">ACCOUNT</div><button class="nav" id="logout"><span>↪</span>Sign out</button></div>
 </aside>
 <main class="main">
-<header class="head"><div style="display:flex;gap:12px;align-items:flex-start"><button class="btn secondary mobile-menu" id="menuBtn">☰</button><div><h1 id="title">Business overview</h1><p id="dateLabel">YO CHINA · Owner dashboard</p></div></div><div class="head-actions"><span class="connection"><i class="dot" id="dbDot"></i><span id="dbStatus">Connecting</span></span><select class="period" id="period"><option value="today">Today</option><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="all">All time</option></select><button class="btn secondary" id="refresh">↻ Refresh</button></div></header>
+<header class="head"><div style="display:flex;gap:12px;align-items:flex-start"><button class="btn secondary mobile-menu" id="menuBtn">☰</button><div><h1 id="title">Business overview</h1><p id="dateLabel">Yo China · Owner dashboard</p></div></div><div class="head-actions"><span class="connection"><i class="dot" id="dbDot"></i><span id="dbStatus">Connecting</span></span><select class="period" id="period"><option value="today">Today</option><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="all">All time</option></select><button class="btn secondary" id="refresh">↻ Refresh</button></div></header>
 <section class="section active" id="overview">
  <div class="grid">
   <div class="metric"><label>GROSS SALES</label><strong id="grossSales">₹0</strong><small id="salesPeriod">Selected period</small></div>
@@ -105,6 +105,9 @@ let allOrders=[],menu=[],user=null;
 const D2S={placed:'NEW',accepted:'ACCEPTED',preparing:'PREPARING',ready:'READY',served:'COMPLETED',rejected:'CANCELLED'};
 const $=id=>document.getElementById(id),money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeCell=v=>typeof v==='string'&&/^[\s\t\r]*[=+\-@]|^[\t\r]/.test(v)?"'"+v:v;
+const safeAoa=aoa=>aoa.map(r=>r.map(safeCell));
+function clearSensitiveData(){allOrders=[];menu=[];REV=[];['dailyRows','statusBreakdown','topDishes','insights','productRanking','categoryRanking','productRows','latestOrders','topCust','fbList','staffBody','qrBox'].forEach(id=>{const el=$(id);if(el)el.innerHTML=''});$('setUpi').value='';$('setReview').value=''}
 const st=o=>String(o.status||'NEW').toUpperCase(),dateOf=o=>new Date(o.created_at||0),cancel=o=>st(o)==='CANCELLED';
 function toast(s){let t=$('toast');t.textContent=s;t.style.opacity=1;setTimeout(()=>t.style.opacity=0,2800)}
 function setConnection(ok,s){$('dbDot').classList.toggle('ok',ok);$('dbStatus').textContent=s}
@@ -133,7 +136,7 @@ function renderProducts(os){let best=getBest(os),max=best[0]?.[1]||1;$('productR
 function renderOps(os){$('latestOrders').innerHTML=os.slice(0,25).map(o=>`<tr><td><b>${esc(o.id)}</b></td><td>${esc(o.table_number||'—')}</td><td>${esc(o.customer_name||'Guest')}</td><td>${money(o.amount)}</td><td>${pill(o.status)}</td><td>${fmt(o.created_at)}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">No orders found.</td></tr>'}
 function renderInsights(os,sales,avg){let pending=os.filter(o=>['NEW','PENDING'].includes(st(o))).length,available=menu.filter(x=>x.available!==false).length;$('insights').innerHTML=`<div class="insight"><div class="icon">₹</div><div><b>${money(sales)} gross sales</b><p>Across the selected reporting period, excluding cancelled orders.</p></div></div><div class="insight"><div class="icon">◷</div><div><b>${pending} orders need attention</b><p>New or pending orders in the selected period.</p></div></div><div class="insight"><div class="icon">♨</div><div><b>${available} menu items available</b><p>Items currently marked available in the menu catalogue.</p></div></div><div class="insight"><div class="icon">◎</div><div><b>${money(avg)} average order value</b><p>Calculated from non-cancelled orders. Not a profit estimate.</p></div></div>`}
 function drawChart(os){let c=$('salesChart'),ctx=c.getContext('2d'),rect=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1;c.width=rect.width*dpr;c.height=rect.height*dpr;ctx.scale(dpr,dpr);let w=rect.width,h=rect.height,pad=35,groups={};os.forEach(o=>{let d=String(o.created_at||'').slice(0,10);if(!d)return;groups[d]??=0;if(!cancel(o))groups[d]+=Number(o.amount||0)});let entries=Object.entries(groups).sort((a,b)=>a[0].localeCompare(b[0]));if(entries.length>14)entries=entries.slice(-14);if(!entries.length){ctx.fillStyle='#81766d';ctx.font='12px sans-serif';ctx.fillText('No sales data for selected period',12,35);return}let max=Math.max(1,...entries.map(x=>x[1])),cw=(w-pad*2)/entries.length;ctx.strokeStyle='#eee8e1';ctx.fillStyle='#81766d';ctx.font='9px sans-serif';for(let i=0;i<4;i++){let y=15+(h-55)*i/3;ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(w-8,y);ctx.stroke();ctx.fillText(money(max*(1-i/3)).replace('₹',''),2,y+3)}entries.forEach(([d,v],i)=>{let bh=(h-65)*v/max,x=pad+i*cw+cw*.22,y=h-30-bh;ctx.fillStyle='#8b1e24';ctx.beginPath();ctx.roundRect(x,y,Math.max(5,cw*.56),bh,4);ctx.fill();if(entries.length<=8||i%2===0){ctx.fillStyle='#81766d';ctx.fillText(d.slice(5),x-4,h-10)}})}
-function csv(){let rows=[['Order ID','Created At','Table','Customer','Amount','Status'],...filtered().map(o=>[o.id,o.created_at,o.table_number,o.customer_name,o.amount,o.status])];let blob=new Blob([rows.map(r=>r.map(x=>'"'+String(x??'').replace(/^([=+\-@])/,"'$1").replace(/"/g,'""')+'"').join(',')).join('\n')],{type:'text/csv'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='yo-china-owner-sales.csv';a.click();URL.revokeObjectURL(a.href)}
+function csv(){let rows=[['Order ID','Created At','Table','Customer','Amount','Status'],...filtered().map(o=>[o.id,o.created_at,o.table_number,o.customer_name,o.amount,o.status])];let blob=new Blob([rows.map(r=>r.map(x=>'"'+String(safeCell(String(x??''))).replace(/"/g,'""')+'"').join(',')).join('\n')],{type:'text/csv'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='yo-china-owner-sales.csv';a.click();URL.revokeObjectURL(a.href)}
 function loadXLSX(){return window.XLSX?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=()=>no(new Error('Excel library load nahi hui, internet check karein'));document.head.append(s)})}
 const mrpAmt=L=>(Array.isArray(L)?L:[L]).reduce((s,o)=>s+(Array.isArray(o.items)?o.items:[]).reduce((t,i)=>t+(i.mrp===true?Number(i.price||0)*Number(i.qty||1):0),0),0);
 async function excelOwner(){try{
@@ -142,7 +145,7 @@ async function excelOwner(){try{
  const X=os.map(o=>{const d=dateOf(o),a=Number(o.amount)||0,m=mrpAmt(o),g=Math.round(Math.max(0,a-m)*2.5)/100;return{o,d,a,m,g,t:r2(a+g*2),key:d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}});
  const rows=[['Order ID','Date','Time','Table','Customer Name','Payment','Status','Subtotal','SGST 2.5%','CGST 2.5%','Total (with GST)','MRP items (no GST)'],...X.map(x=>[x.o.id,x.d.toLocaleDateString('en-GB'),x.d.toLocaleTimeString('en-GB'),x.o.table_number,x.o.customer_name||'',x.o.payment_method||'',st(x.o),x.a,x.g,x.g,x.t,x.m])];
  const done=X.filter(x=>st(x.o)==='COMPLETED'),sum=(arr,f)=>r2(arr.reduce((s,x)=>s+f(x),0));
- const S=[['YO CHINA - Sales Summary (sirf COMPLETED orders)'],['Period',$('period').selectedOptions[0].text],[],['Orders',done.length],['Subtotal',sum(done,x=>x.a)],['MRP items (isme GST nahi lagta)',sum(done,x=>x.m)],['SGST 2.5%',sum(done,x=>x.g)],['CGST 2.5%',sum(done,x=>x.g)],['Total (with GST)',sum(done,x=>x.t)],[],['Payment Method','Orders','Subtotal','SGST','CGST','Total']];
+ const S=[['Yo China - Sales Summary (sirf COMPLETED orders)'],['Period',$('period').selectedOptions[0].text],[],['Orders',done.length],['Subtotal',sum(done,x=>x.a)],['MRP items (isme GST nahi lagta)',sum(done,x=>x.m)],['SGST 2.5%',sum(done,x=>x.g)],['CGST 2.5%',sum(done,x=>x.g)],['Total (with GST)',sum(done,x=>x.t)],[],['Payment Method','Orders','Subtotal','SGST','CGST','Total']];
  const grp=(arr,k)=>{const m={};arr.forEach(x=>{const v=k(x);(m[v]=m[v]||[]).push(x)});return m};
  const pm=grp(done,x=>x.o.payment_method||'-');Object.keys(pm).forEach(k=>S.push([k,pm[k].length,sum(pm[k],x=>x.a),sum(pm[k],x=>x.g),sum(pm[k],x=>x.g),sum(pm[k],x=>x.t)]));
  S.push([],['Date','Orders','Subtotal','SGST','CGST','Total']);
@@ -150,29 +153,30 @@ async function excelOwner(){try{
  const _v=$('period').value;let _st=null;if(_v==='today'){_st=new Date();_st.setHours(0,0,0,0)}else if(_v!=='all')_st=new Date(Date.now()-Number(_v)*864e5);
  const CX=window.caExtra?await caExtra(db,d=>!_st||new Date(d+'T00:00:00')>=_st,sum(done,x=>x.a)):{summary:[],sheets:[]};S.push(...CX.summary);
  if(fmt!=='pdf'){await loadXLSX();
-  const wb=XLSX.utils.book_new(),w1=XLSX.utils.aoa_to_sheet(S),w2=XLSX.utils.aoa_to_sheet(rows);
+  const wb=XLSX.utils.book_new(),w1=XLSX.utils.aoa_to_sheet(safeAoa(S)),w2=XLSX.utils.aoa_to_sheet(safeAoa(rows));
   w1['!cols']=[{wch:30},{wch:14},{wch:14},{wch:12},{wch:12},{wch:16}];w2['!cols']=[10,12,10,7,20,12,12,11,11,11,15,15].map(w=>({wch:w}));
   XLSX.utils.book_append_sheet(wb,w1,'Summary');XLSX.utils.book_append_sheet(wb,w2,'Orders');
-  CX.sheets.forEach(([n,a])=>{const w=XLSX.utils.aoa_to_sheet(a);w['!cols']=a[0].map(()=>({wch:18}));XLSX.utils.book_append_sheet(wb,w,n)});
+  CX.sheets.forEach(([n,a])=>{const w=XLSX.utils.aoa_to_sheet(safeAoa(a));w['!cols']=a[0].map(()=>({wch:18}));XLSX.utils.book_append_sheet(wb,w,n)});
   XLSX.writeFile(wb,'yo-china-report-'+$('period').value+'.xlsx')}
  if(fmt!=='excel'){await caPdf({period:$('period').selectedOptions[0].text,S,rows,sheets:CX.sheets,file:'yo-china-report-'+$('period').value+'.pdf'})}
 }catch(e){toast(e.message||'Excel error')}}
 function nav(page){document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===page));document.querySelectorAll('.nav[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===page));$('title').textContent=({overview:'Business overview',sales:'Sales performance',products:'Product performance',operations:'Operations',customers:'Customers & feedback',staff:'Staff & settings',qr:'Table QR codes'})[page];$('sidebar').classList.remove('open')}
 document.querySelectorAll('.nav[data-page]').forEach(b=>b.onclick=()=>nav(b.dataset.page));document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>nav(b.dataset.go));
 $('period').onchange=renderAll;$('refresh').onclick=load;$('csvBtn').onclick=csv;$('xlsBtn').onclick=excelOwner;$('menuBtn').onclick=()=>$('sidebar').classList.toggle('open');
-$('loginForm').onsubmit=async e=>{e.preventDefault();$('loginBtn').disabled=true;$('loginError').textContent='';try{let {data,error}=await db.auth.signInWithPassword({email:$('email').value,password:$('password').value});if(error)throw error;user=data.user;if(await gate(data.user))showApp()}catch(err){$('loginError').textContent=err.message}finally{$('loginBtn').disabled=false}};
-async function gate(u){const {data}=await db.from('staff').select('role').eq('email',u.email).eq('active',true).maybeSingle();if(!data||data.role!=='owner'){await db.auth.signOut();showLogin();$('loginError').textContent='Ye page sirf Owner ke liye hai.';return false}return true}
+let _loginFails=0,_loginLockUntil=0;
+$('loginForm').onsubmit=async e=>{e.preventDefault();if(Date.now()<_loginLockUntil){$('loginError').textContent='Bahut saare galat attempts. Kripya '+Math.ceil((_loginLockUntil-Date.now())/1000)+' second baad try karein.';return}$('loginBtn').disabled=true;$('loginError').textContent='';try{let {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim().toLowerCase(),password:$('password').value});if(error){_loginFails++;if(_loginFails>=5){_loginLockUntil=Date.now()+30000;_loginFails=0}throw error}_loginFails=0;user=data.user;if(await gate(data.user))showApp()}catch(err){$('loginError').textContent=err.message}finally{$('loginBtn').disabled=false}};
+async function gate(u){if(!u||!u.email)return false;const {data}=await db.from('staff').select('role').eq('email',u.email.toLowerCase()).eq('active',true).maybeSingle();if(!data||data.role!=='owner'){await db.auth.signOut();user=null;clearSensitiveData();showLogin();$('loginError').textContent='Ye page sirf Owner ke liye hai.';return false}return true}
 function showApp(){$('loginView').classList.add('hidden');$('appView').classList.remove('hidden');$('dateLabel').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});load()}
 function showLogin(){$('appView').classList.add('hidden');$('loginView').classList.remove('hidden')}
-$('logout').onclick=async()=>{await db.auth.signOut();showLogin()};
+$('logout').onclick=async()=>{await db.auth.signOut();user=null;clearSensitiveData();showLogin()};
 window.addEventListener('resize',()=>{if(!$('appView').classList.contains('hidden'))drawChart(filtered())});
-(async()=>{if(!db){$('loginError').textContent='Could not load Supabase client. Check internet.';return}try{let {data:{session}}=await db.auth.getSession();if(session&&await gate(session.user)){user=session.user;showApp()}else showLogin();db.auth.onAuthStateChange((_e,s)=>{if(s&&$('appView').classList.contains('hidden')){setTimeout(async()=>{if(await gate(s.user)){user=s.user;showApp()}},0)}else if(!s)showLogin()})}catch(e){showLogin()}})();
+(async()=>{if(!db){$('loginError').textContent='Could not load Supabase client. Check internet.';return}try{let {data:{session}}=await db.auth.getSession();if(session&&await gate(session.user)){user=session.user;showApp()}else showLogin();db.auth.onAuthStateChange((ev,s)=>{if(s&&(ev==='TOKEN_REFRESHED'||$('appView').classList.contains('hidden'))){setTimeout(async()=>{if(await gate(s.user)){user=s.user;if($('appView').classList.contains('hidden'))showApp()}},0)}else if(!s){user=null;clearSensitiveData();showLogin()}})}catch(e){showLogin()}})();
 
 async function loadMore(){try{
  if(!$('qrUrl').value){$('qrUrl').value=new URL('index.html',location.href).href;drawQr()}
  const {data:c}=await db.rpc('crm');const C=c||[],now=Date.now(),rp=C.filter(x=>x.orders>1).length;
  $('cTotal').textContent=C.length;$('cRepeat').textContent=rp;$('cRepeatPct').textContent=(C.length?Math.round(rp*100/C.length):0)+'% dobara aaye';$('cLapsed').textContent=C.filter(x=>(now-new Date(x.last_order))/864e5>=30).length;
- $('topCust').innerHTML=[...C].sort((a,b)=>b.spent-a.spent).slice(0,8).map(x=>`<tr><td>${esc(x.name||'Guest')}<br><small>${esc(x.phone)}</small></td><td>${x.orders}</td><td>${money(x.spent)}</td></tr>`).join('')||'<tr><td colspan="3" class="empty">Abhi data nahi.</td></tr>';
+ $('topCust').innerHTML=[...C].sort((a,b)=>b.spent-a.spent).slice(0,8).map(x=>`<tr><td>${esc(x.name||'Guest')}<br><small>${esc(x.phone)}</small></td><td>${Number(x.orders||0)}</td><td>${money(x.spent)}</td></tr>`).join('')||'<tr><td colspan="3" class="empty">Abhi data nahi.</td></tr>';
  const fr=await db.rpc('owner_reviews');
  if(fr.error){console.error(fr.error);$('fbList').innerHTML='<p class="empty">Reviews load nahi hue: '+esc(fr.error.message)+'<br>Pehle review_fix.sql ko Supabase SQL Editor me run karein.</p>'}
  else{REV=fr.data||[];$('fAvg').textContent=REV.length?(REV.reduce((a,x)=>a+x.rating,0)/REV.length).toFixed(1)+' ★':'–';$('fCount').textContent=REV.length+' reviews';showRev()}
@@ -188,9 +192,9 @@ function showRev(){
  $('revChips').innerHTML=chips.map(([k,t])=>`<button class="btn ${revF===k?'':'secondary'}" data-rf="${k}">${t} · ${REV.filter(x=>revMatch(x,k)).length}</button>`).join('');
  $('revChips').querySelectorAll('[data-rf]').forEach(b=>b.onclick=()=>{revF=b.dataset.rf;showRev()});
  const L=REV.filter(x=>revMatch(x,revF));
- $('fbList').innerHTML=L.length?L.map(x=>`<div class="insight"><div class="icon">${x.rating}★</div><div><b>${'★'.repeat(x.rating)}${'☆'.repeat(5-x.rating)}</b> <span class="note">· ${x.table_number?'Table '+esc(x.table_number)+' · ':''}${esc(x.customer_name||'Guest')} · ${new Date(x.created_at).toLocaleDateString('en-GB')}</span><p>${x.comment?esc(x.comment):'<i>(Sirf rating di, kuch likha nahi)</i>'}</p></div></div>`).join(''):'<p class="empty">Is filter me koi review nahi hai.</p>'}
-$('stAdd').onclick=async()=>{const e=$('stEmail').value.trim().toLowerCase();if(!e)return;const {error}=await db.from('staff').upsert({email:e,name:$('stName').value,role:$('stRole').value,active:true});if(error)return toast(error.message);$('stEmail').value=$('stName').value='';loadMore();toast('Staff jud gaya.')};
-$('setSave').onclick=async()=>{const {error}=await db.from('settings').upsert([{key:'upi_id',value:$('setUpi').value.trim()},{key:'review_url',value:$('setReview').value.trim()}]);toast(error?error.message:'Save ho gaya.')};
+ $('fbList').innerHTML=L.length?L.map(x=>{const r=Math.min(5,Math.max(1,Number(x.rating)||1));return `<div class="insight"><div class="icon">${r}★</div><div><b>${'★'.repeat(r)}${'☆'.repeat(5-r)}</b> <span class="note">· ${x.table_number?'Table '+esc(x.table_number)+' · ':''}${esc(x.customer_name||'Guest')} · ${new Date(x.created_at).toLocaleDateString('en-GB')}</span><p>${x.comment?esc(x.comment):'<i>(Sirf rating di, kuch likha nahi)</i>'}</p></div></div>`}).join(''):'<p class="empty">Is filter me koi review nahi hai.</p>'}
+$('stAdd').onclick=async()=>{const e=$('stEmail').value.trim().toLowerCase();if(!e||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))return toast('Sahi email likhein.');const {error}=await db.from('staff').upsert({email:e,name:$('stName').value.trim().slice(0,80),role:$('stRole').value,active:true});if(error)return toast(error.message);$('stEmail').value=$('stName').value='';loadMore();toast('Staff jud gaya.')};
+$('setSave').onclick=async()=>{const upi=$('setUpi').value.trim(),rev=$('setReview').value.trim();if(upi&&!/^[a-zA-Z0-9.\-_]{2,256}@[a-zA-Z]{2,64}$/.test(upi))return toast('Sahi UPI ID daalein (jaise name@oksbi)');if(rev&&!/^https:\/\//i.test(rev))return toast('Review URL https:// se shuru hona chahiye');const {error}=await db.from('settings').upsert([{key:'upi_id',value:upi},{key:'review_url',value:rev}]);toast(error?error.message:'Save ho gaya.')};
 function drawQr(){const b=$('qrUrl').value.trim();$('qrBox').innerHTML='';for(let i=1;i<=Math.min(100,+$('qrN').value||1);i++){const d=document.createElement('div');d.className='qrc';d.innerHTML=`<b>Table ${i}</b><div></div>`;$('qrBox').append(d);new QRCode(d.lastChild,{text:b+'?table='+i,width:130,height:130})}}
 $('qrGo').onclick=drawQr;
 setInterval(()=>{if(!$('appView').classList.contains('hidden'))load()},30000);

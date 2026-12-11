@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#7f1717"><title>Purchase / Kharcha / Vendor | YO CHINA</title>
+<!DOCTYPE html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#7f1717"><title>Purchase / Kharcha / Vendor | Yo China</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script src="config.js"></script>
 <style>
 
@@ -36,7 +36,7 @@ body .panel small,body .stat small{color:var(--muted)}
 <div id=login></div>
 <div id=app class="app" hidden>
 <aside class="sidebar" id="sidebar">
-  <div class="logo"><div class="logo-mark">中</div><div><strong>YO CHINA</strong><small>ADMIN CONSOLE</small></div></div>
+  <div class="logo"><div class="logo-mark">中</div><div><strong>Yo China</strong><small>ADMIN CONSOLE</small></div></div>
   <div class="nav-label">WORKSPACE</div>
   <button class="nav-btn" onclick="location.href='admin.html'"><span>▦</span>Overview</button>
   <button class="nav-btn" onclick="location.href='admin.html'"><span>▤</span>Orders</button>
@@ -51,7 +51,7 @@ body .panel small,body .stat small{color:var(--muted)}
   <div class="side-bottom"><div class="nav-label">ACCOUNT</div><button class="nav-btn" onclick="logout()"><span>↪</span>Sign out</button></div>
 </aside>
 <main class="main">
- <div class="topbar"><div style="display:flex;gap:12px;align-items:flex-start"><button class="btn secondary mobile-menu" id="mobileMenu">☰</button><div><h1>Purchase / Kharcha / Vendor</h1><p>YO CHINA · Vendor hisaab aur kharcha</p></div></div><div class="top-actions"><button class="btn secondary" onclick="location.href='admin.html'">← Admin</button></div></div>
+ <div class="topbar"><div style="display:flex;gap:12px;align-items:flex-start"><button class="btn secondary mobile-menu" id="mobileMenu">☰</button><div><h1>Purchase / Kharcha / Vendor</h1><p>Yo China · Vendor hisaab aur kharcha</p></div></div><div class="top-actions"><button class="btn secondary" onclick="location.href='admin.html'">← Admin</button></div></div>
  <div class="toolbar" id="tabs"></div>
  <div class="toolbar"><span class="muted" style="font-size:11px;align-self:center">Mahina chunein (khali = sab). Vendor ka baaki hamesha poore hisaab ka hota hai.</span><input id=fm type=month style="max-width:190px" onchange="render()"></div>
  <div id=view></div>
@@ -183,7 +183,7 @@ function rPurchase(){
  $('#view').innerHTML=`<div class="panel"><div class="panel-head"><h2>Naya purchase</h2></div>${form}</div>
  <div class="panel"><div class="panel-head"><h2>Purchase list</h2><span class="muted" style="font-size:12px">${L.length} purchase · Kul <b>${inr(tot)}</b></span></div>
  <div class="table-wrap"><table><thead><tr><th>DATE</th><th>KIS SE</th><th>INVOICE</th><th>KYA</th><th>HSN</th><th>PACKING</th><th>KITNA</th><th>AMOUNT</th><th>BILL</th><th></th></tr></thead><tbody>
- ${L.map(x=>`<tr><td>${fd(x.purchase_date)}</td><td><b>${esc(x.supplier)}</b></td><td>${esc(x.invoice_no||'—')}</td><td>${esc(x.item)}</td><td>${esc(x.hsn_code||'—')}</td><td>${x.pack_size?esc(x.pack_size)+' × '+esc(x.pack_count):'—'}</td><td>${esc(x.quantity||'—')}</td><td>${inr(x.amount)}</td><td>${x.bill_path?`<button class="btn secondary small" onclick="pcView('${x.id}')">Bill dekhein</button>`:'—'}</td><td><button class="btn danger small" onclick="pcDel('${x.id}')">Delete</button></td></tr>`).join('')||'<tr><td colspan="10" class="empty">Koi purchase nahi.</td></tr>'}
+ ${L.map(x=>`<tr><td>${fd(x.purchase_date)}</td><td><b>${esc(x.supplier)}</b></td><td>${esc(x.invoice_no||'—')}</td><td>${esc(x.item)}</td><td>${esc(x.hsn_code||'—')}</td><td>${x.pack_size?esc(x.pack_size)+' × '+esc(x.pack_count):'—'}</td><td>${esc(x.quantity||'—')}</td><td>${inr(x.amount)}</td><td>${x.bill_path?`<button class="btn secondary small" onclick="pcView('${esc(x.id)}')">Bill dekhein</button>`:'—'}</td><td><button class="btn danger small" onclick="pcDel('${esc(x.id)}')">Delete</button></td></tr>`).join('')||'<tr><td colspan="10" class="empty">Koi purchase nahi.</td></tr>'}
  </tbody></table></div></div>`}
 function packTxt(){const sz=$('#pks').value,u=$('#pku').value,c=$('#pkc').value;if(!(+sz>0)||!(+c>0))return null;return{size:R(sz)+' '+u,count:+c,total:R(sz*c)+' '+u}}
 function showPack(){const p=packTxt();$('#ppack').textContent=p?'Packing: '+p.size+' × '+p.count+' = Total '+p.total:''}
@@ -199,7 +199,7 @@ async function addPurchase(){
  const supplier=VD[+vi].name,date=$('#pd').value||today(),qty=$('#pq').value.trim()||(pk?pk.total:null);
  let path=null;
  try{
-  if(PCFILE){const blob=await pcCompress(PCFILE);path=Date.now()+'_'+Math.random().toString(36).slice(2,8)+'.jpg';
+  if(PCFILE){const blob=await pcCompress(PCFILE);if(!blob)throw new Error('Sirf valid image photo upload kar sakte hain');const rb=new Uint8Array(6);crypto.getRandomValues(rb);path=Date.now()+'_'+Array.from(rb,b=>b.toString(16).padStart(2,'0')).join('')+'.jpg';
    const up=await SB.storage.from('bills').upload(path,blob,{contentType:'image/jpeg'});
    if(up.error)throw new Error('Photo upload nahi hui: '+up.error.message)}
   const{error}=await SB.from('purchases').insert({purchase_date:date,supplier,item,quantity:qty,amount:amt,bill_path:path,invoice_no:inv,hsn_code:hsn||null,pack_size:pk?pk.size:null,pack_count:pk?pk.count:null,added_by:ME||null});
@@ -210,12 +210,12 @@ async function addPurchase(){
   load()
  }catch(e){alert((e.message||'Save nahi hua')+(/invoice_no|hsn_code|pack_/.test(e.message||'')?'\n\nPehle vendors_setup.sql Supabase mein run karein.':''))}}
 let PCFILE=null;
-function pcCompress(f){return new Promise(res=>{try{const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const m=1600,k=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);c.toBlob(b=>{URL.revokeObjectURL(u);res(b||f)},'image/jpeg',.8)};img.onerror=()=>res(f);img.src=u}catch(e){res(f)}})}
-function pcPick(f){if(!f)return;PCFILE=f;document.getElementById('pcPrev').textContent='📎 Bill photo chuni gayi: '+(f.name||'photo')+' ('+Math.round(f.size/1024)+' KB)'}
+function pcCompress(f){return new Promise(res=>{try{const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const m=1600,k=Math.min(1,m/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);c.toBlob(b=>{URL.revokeObjectURL(u);res(b||null)},'image/jpeg',.8)};img.onerror=()=>{URL.revokeObjectURL(u);res(null)};img.src=u}catch(e){res(null)}})}
+function pcPick(f){if(!f)return;if(!/^image\/(jpeg|jpg|png|webp|gif|heic|heif)$/i.test(f.type||'')){alert('Sirf image file (JPG/PNG/WebP) chunein');return}if(f.size>10*1024*1024){alert('Photo 10 MB se chhoti honi chahiye');return}PCFILE=f;document.getElementById('pcPrev').textContent='📎 Bill photo chuni gayi: '+(f.name||'photo')+' ('+Math.round(f.size/1024)+' KB)'}
 async function pcView(id){const x=P.find(p=>String(p.id)===String(id));if(!x||!x.bill_path)return;
- const w=window.open('','_blank');
+ const w=window.open('','_blank');if(w)w.opener=null;
  const{data,error}=await SB.storage.from('bills').createSignedUrl(x.bill_path,300);
- if(error||!data){if(w)w.close();return alert('Bill nahi khul paya: '+(error&&error.message||''))}
+ if(error||!data||!/^https:\/\//i.test(data.signedUrl||'')){if(w)w.close();return alert('Bill nahi khul paya: '+(error&&error.message||''))}
  if(w)w.location=data.signedUrl;else location.href=data.signedUrl}
 async function pcDel(id){const x=P.find(p=>String(p.id)===String(id));if(!x||!confirm('Ye purchase delete karein? (Agar iske saath payment di thi, to wo Payment tab se alag delete karni hogi.)'))return;
  const{error}=await SB.from('purchases').delete().eq('id',id);if(error)return alert(error.message);
@@ -238,7 +238,7 @@ function rPayment(){
  <button class="btn" onclick="addPayment()">Save payment</button></div>
  <div class="panel"><div class="panel-head"><h2>Payments</h2><span class="muted" style="font-size:12px">${L.length} payment · Kul <b>${inr(tot)}</b>${Object.keys(bm).length?' · '+Object.keys(bm).map(k=>esc(k)+' '+inr(bm[k])).join(' · '):''}</span></div>
  <div class="table-wrap"><table><thead><tr><th>DATE</th><th>VENDOR</th><th>AMOUNT</th><th>MODE</th><th>REFERENCE</th><th></th></tr></thead><tbody>
- ${L.map(x=>`<tr><td>${fd(x.pay_date)}</td><td><b>${esc(x.supplier)}</b></td><td>${inr(x.amount)}</td><td>${esc(x.mode||'')}</td><td>${esc(x.reference||'—')}</td><td><button class="btn danger small" onclick="del('vendor_payments','${x.id}')">Delete</button></td></tr>`).join('')||'<tr><td colspan="6" class="empty">Koi payment nahi.</td></tr>'}
+ ${L.map(x=>`<tr><td>${fd(x.pay_date)}</td><td><b>${esc(x.supplier)}</b></td><td>${inr(x.amount)}</td><td>${esc(x.mode||'')}</td><td>${esc(x.reference||'—')}</td><td><button class="btn danger small" onclick="del('vendor_payments','${esc(x.id)}')">Delete</button></td></tr>`).join('')||'<tr><td colspan="6" class="empty">Koi payment nahi.</td></tr>'}
  </tbody></table></div></div>`}
 function showDue(){const i=$('#yv').value;$('#ydue').innerHTML=i===''?'':'Abhi baaki: <b class="'+(stat(VL[i].k).b>0?'due':'ok')+'">'+inr(stat(VL[i].k).b)+'</b>'}
 async function addPayment(){
@@ -264,13 +264,13 @@ function rKharcha(){
   <div class="field"><label>MODE</label><select id=em>${modeOpts()}</select></div>
   <div class="field"><label>NOTE (optional)</label><input id=en></div>
  </div>
- <datalist id=heads>${HEADS.map(c=>`<option value="${c}">`).join('')}</datalist>
+ <datalist id=heads>${HEADS.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
  <button class="btn" onclick="addExpense()">Save kharcha</button></div>
  <div class="panel"><div class="panel-head"><h2>Kis cheez mein kitna gaya</h2><span class="muted" style="font-size:12px">Purchase items + Kharcha · <b>${inr(tot)}</b></span></div>
  ${K.map(h=>`<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:12px"><span>${esc(h.n)}</span><b>${inr(h.v)}</b></div><div class=bar style="width:${Math.max(3,h.v*100/mx)}%"></div></div>`).join('')||'<div class="empty">Abhi koi data nahi</div>'}</div>
  <div class="panel"><div class="panel-head"><h2>Kharcha entries</h2><span class="muted" style="font-size:12px">${L.length} entry · Kul <b>${inr(te)}</b></span></div>
  <div class="table-wrap"><table><thead><tr><th>DATE</th><th>KIS CHEEZ PAR</th><th>DETAIL</th><th>AMOUNT</th><th>MODE</th><th>NOTE</th><th></th></tr></thead><tbody>
- ${L.map(x=>`<tr><td>${fd(x.exp_date)}</td><td><b>${esc(x.head)}</b></td><td>${esc(x.item||'—')}</td><td>${inr(x.amount)}</td><td>${esc(x.mode||'')}</td><td>${esc(x.notes||'—')}</td><td><button class="btn danger small" onclick="del('kharcha','${x.id}')">Delete</button></td></tr>`).join('')||'<tr><td colspan="7" class="empty">Koi kharcha nahi.</td></tr>'}
+ ${L.map(x=>`<tr><td>${fd(x.exp_date)}</td><td><b>${esc(x.head)}</b></td><td>${esc(x.item||'—')}</td><td>${inr(x.amount)}</td><td>${esc(x.mode||'')}</td><td>${esc(x.notes||'—')}</td><td><button class="btn danger small" onclick="del('kharcha','${esc(x.id)}')">Delete</button></td></tr>`).join('')||'<tr><td colspan="7" class="empty">Koi kharcha nahi.</td></tr>'}
  </tbody></table></div></div>`}
 async function addExpense(){
  const h=$('#eh').value.trim(),amt=R($('#ea').value);

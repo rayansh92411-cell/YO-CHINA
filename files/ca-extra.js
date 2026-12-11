@@ -1,4 +1,4 @@
-/* YO CHINA: CA Excel ke liye Purchases / Vendor payments / Kharcha ki extra sheets.
+/* Yo China: CA Excel ke liye Purchases / Vendor payments / Kharcha ki extra sheets.
    admin.html aur owner.html ka Excel button isse use karta hai.
    Agar purchases ya nayi tables nahi milti to chupchaap skip ho jata hai. */
 window.caExtra=async function(db,inR,salesSub){
@@ -50,7 +50,7 @@ window.caPdf=async function(o){
  const tbl=(head,body,y,fs)=>doc.autoTable({startY:y,head:head?[head.map(cl)]:undefined,body,theme:'grid',margin:{left:30,right:30,bottom:34},styles:{fontSize:fs||8,cellPadding:3,lineColor:[230,224,216],lineWidth:.4,textColor:[33,29,27],overflow:'linebreak'},headStyles:{fillColor:RED,textColor:255,fontStyle:'bold'},alternateRowStyles:{fillColor:[250,247,243]}});
  const gen=new Date().toLocaleString('en-GB');
  /* Summary */
- let y=title('YO CHINA - Report','Period: '+cl(o.period)+'   |   Generated: '+gen);
+ let y=title('Yo China - Report','Period: '+cl(o.period)+'   |   Generated: '+gen);
  const nc=Math.max(...o.S.map(r=>r.length),1),SB=[];
  o.S.forEach(r=>{if(!r.length)return;
   const isTitle=r.length===1,isHead=r.length>1&&r.every(c=>typeof c==='string')&&r[0]!=='Period';
@@ -66,5 +66,5 @@ window.caPdf=async function(o){
   tbl(o.rows[0],o.rows.slice(1).map(r=>r.map((c,i)=>short&&i===0?String(c).slice(0,8):cell(c))),y2,7)}
  /* Purchases / Vendor Payments / Vendor Baaki / Kharcha */
  (o.sheets||[]).forEach(([n,a])=>{const y3=title(n,'Period: '+cl(o.period));tbl(a[0],a.slice(1).map(r=>r.map(cell)),y3,8)});
- const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(130,120,115);doc.text('YO CHINA  |  Page '+i+' / '+n,W-30,doc.internal.pageSize.getHeight()-16,{align:'right'})}
+ const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(130,120,115);doc.text('Yo China  |  Page '+i+' / '+n,W-30,doc.internal.pageSize.getHeight()-16,{align:'right'})}
  doc.save(o.file)};
