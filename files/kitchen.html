@@ -13,6 +13,68 @@ let GRP={};
 const NEXT={accepted:['preparing','Preparing shuru'],preparing:['ready','Ready for Pickup'],ready:['served','Completed']};
 let REM={};try{REM=JSON.parse(localStorage.getItem('rem')||'{}')}catch(e){}
 
+// ===== AUTO TIME SETTING (yahan minute badal sakte ho) =====
+// Har category ka time (minute). Naam menu ki category jaisa hi likhein.
+const CATEGORY_TIME={
+ 'Cold Drink':1,
+ 'Combo':15,
+ 'Dimsum':10,
+ 'Main Course Gravy':12,
+ 'Non Veg Yobox':15,
+ 'Yobox':15,
+ 'Noodles':12,
+ 'Rice':16,
+ 'Rolls':12,
+ 'Sea Food':20,
+ 'Shakes and Beverages':15,
+ 'Soup':10,
+ 'Starter':10,
+ 'Thai Food':15
+};
+let MENU_CAT=null;   // menu se item -> category (apne aap bharta hai)
+async function loadMenuCats(){
+ if(MENU_CAT)return;
+ const{data,error}=await SB.from('menu').select('id,name,category');
+ if(error||!data||!data.length)return;   // agli baar phir try hoga
+ MENU_CAT={};
+ data.forEach(m=>{MENU_CAT['id:'+m.id]=m.category;MENU_CAT['n:'+String(m.name).trim().toLowerCase()]=m.category});
+}
+function itemCat(i){
+ const M=MENU_CAT||{};
+ return i.category||M['id:'+i.id]||M['n:'+String(i.name||'').trim().toLowerCase()]||'';
+}
+const DEFAULT_TIME=15;   // category list me na mile to
+const QUEUE_TIME=1;      // pehle se chal rahi har PLATE ke liye extra minute
+let QUEUE=0;             // accepted + preparing orders ki total plates (apne aap ginta hai)
+const EXTRA={};          // -5 / +5 se kiya hua badlav
+
+function itemTime(i){
+ if(i.mrp===true)return 1;   // packed MRP item
+ const c=String(itemCat(i)).trim().toLowerCase();
+ const k=Object.keys(CATEGORY_TIME).find(k=>k.toLowerCase()===c);
+ return k?CATEGORY_TIME[k]:DEFAULT_TIME;
+}
+function plateCount(orders){
+ return orders.flatMap(o=>o.items||[]).filter(i=>i.mrp!==true).reduce((n,i)=>n+Number(i.qty||1),0);
+}
+function autoTime(orders){
+ const items=orders.flatMap(o=>o.items||[]);
+ const dish=items.length?Math.max(...items.map(itemTime)):DEFAULT_TIME;   // sabse lambi dish
+ const plates=items.filter(i=>i.mrp!==true).reduce((n,i)=>n+Number(i.qty||1),0);
+ const qty=Math.max(0,plates-2)*2;   // 2 plate ke baad har plate +2 min
+ const queue=QUEUE*QUEUE_TIME;
+ return {dish,qty,queue,total:dish+qty+queue};
+}
+function finalTime(key,orders){return Math.max(5,autoTime(orders).total+(EXTRA[key]||0))}
+function adjust(key,d){
+ EXTRA[key]=(EXTRA[key]||0)+d;
+ load();
+}
+function timeBox(fn,key,orders,label){
+ const t=autoTime(orders),m=finalTime(key,orders),b='min-height:44px;margin:3px';
+ return `<div style="margin:6px 0"><small>Dish ${t.dish} + plates ${t.qty} + line ${t.queue} min</small><br><button style="${b}" onclick="adjust('${key}',-5)">−5</button><button style="${b}" onclick="${fn}('${key}',${m})">${label} (${m} min)</button><button style="${b}" onclick="adjust('${key}',5)">+5</button></div>`;
+}
+
 function billOrders(g){return g.orders.filter(o=>o.status!=='placed')}
 function billItems(g){const a=[];billOrders(g).forEach(o=>(o.items||[]).forEach(i=>a.push(i)));return a}
 
@@ -133,6 +195,9 @@ async function load(){
   if(!pr.error){const M={};(pr.data||[]).forEach(p=>M[p.id]=p.whatsapp);data.forEach(o=>{if(M[o.id])o.whatsapp=M[o.id]})}
  }
 
+ await loadMenuCats();
+ QUEUE=plateCount((data||[]).filter(o=>o.status==='accepted'||o.status==='preparing'));
+
  // Group orders by same table + same customer (phone or name)
  GRP={};
  (data||[]).forEach(o=>{
@@ -177,7 +242,7 @@ async function load(){
 
   let btns='';
   if(placedIds.length){
-   btns+=`<button onclick="accGroup('${esc(g.key)}')">Accept${placedIds.length>1?' All ('+placedIds.length+')':''}</button><button class=bad onclick="rejGroup('${esc(g.key)}')">Reject${placedIds.length>1?' All':''}</button>`;
+   btns+=timeBox('accGroup',esc(g.key),g.orders.filter(o=>o.status==='placed'),placedIds.length>1?'Accept All':'Accept')+`<button class=bad onclick="rejGroup('${esc(g.key)}')">Reject${placedIds.length>1?' All':''}</button>`;
   }
   if(accIds.length){
    btns+=`<button onclick="setGroup('${esc(g.key)}','accepted','preparing')">Preparing shuru</button>`;
@@ -200,7 +265,7 @@ async function load(){
 
   return `<div class=card>
    <b>Table ${esc(g.table_number)}</b> · ${idLabel} · <small>${esc(statuses)}</small><br>
-   ${g.orders.map(o=>`<div style="border-top:1px dashed #ccc;margin-top:6px;padding-top:4px"><small>#${esc(String(o.id).slice(0,8))} · <b>${esc(o.status)}</b> · ₹${Number(o.amount||0)}</small><br>${(o.items||[]).map(i=>`${esc(i.name)} × ${Number(i.qty||1)}`).join('<br>')}${o.status==='placed'&&placedIds.length>1?`<br><button onclick="accOne('${idSafe(o.id)}')">Accept</button><button class=bad onclick="rejOne('${idSafe(o.id)}')">Reject</button>`:''}</div>`).join('')}<br>
+   ${g.orders.map(o=>`<div style="border-top:1px dashed #ccc;margin-top:6px;padding-top:4px"><small>#${esc(String(o.id).slice(0,8))} · <b>${esc(o.status)}</b> · ₹${Number(o.amount||0)}</small><br>${(o.items||[]).map(i=>`${esc(i.name)} × ${Number(i.qty||1)}`).join('<br>')}${o.status==='placed'&&placedIds.length>1?`${timeBox('accOne',idSafe(o.id),[o],'Accept')}<button class=bad onclick="rejOne('${idSafe(o.id)}')">Reject</button>`:''}</div>`).join('')}<br>
    <small>${esc(g.customer_name)} ${esc([...new Set(g.instructions)].join(' | '))}</small>
    ${g.freebies.length?`<br><b>🎁 Freebie: ${esc(g.freebies.join(', '))}</b>`:''}
    <br>₹${Number(totalAmt||0)} · ${esc(g.payment_method)}<br>
@@ -223,11 +288,10 @@ function setGroup(gk,fromStatus,toStatus){
  const ids=g.orders.filter(o=>o.status===fromStatus).map(o=>o.id);
  setMany(ids,toStatus);
 }
-function accGroup(gk){
+function accGroup(gk,min){
  const g=GRP[gk];if(!g)return;
  const ids=g.orders.filter(o=>o.status==='placed').map(o=>o.id);
- const m=prompt('Kitne minute lagenge? (jaise 20)','20');
- if(m&&+m>0)setMany(ids,'accepted',{prep_minutes:+m});
+ setMany(ids,'accepted',{prep_minutes:min});
 }
 function rejGroup(gk){
  const g=GRP[gk];if(!g)return;
@@ -236,10 +300,9 @@ function rejGroup(gk){
  if(r)setMany(ids,'rejected',{reject_reason:r});
 }
 function findOrder(id){for(const k in GRP){const o=GRP[k].orders.find(x=>idSafe(x.id)===idSafe(id));if(o)return o}return null}
-function accOne(id){
+function accOne(id,min){
  const o=findOrder(id);if(!o)return;
- const m=prompt('Kitne minute lagenge? (jaise 20)','20');
- if(m&&+m>0)setMany([o.id],'accepted',{prep_minutes:+m});
+ setMany([o.id],'accepted',{prep_minutes:min});
 }
 function rejOne(id){
  const o=findOrder(id);if(!o)return;
