@@ -1,5 +1,6 @@
 const SB=supabase.createClient('https://ljvaokidwqzimwpfzuid.supabase.co','sb_publishable_AAOXo4GDNsSxsFPwAqA7ig_qH6Mye8A');
 const $=s=>document.querySelector(s);
+const idSafe=s=>String(s??'').replace(/[^A-Za-z0-9_-]/g,'');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const st=document.createElement('style');st.textContent=`*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;font:15px system-ui,sans-serif;background:#0f0f12;color:#eee}header{background:#991b1b;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;color:#fbbf24}main,#login{max-width:900px;margin:auto;padding:14px}.card{background:#1c1c21;border:1px solid #3a2f1a;border-radius:12px;padding:14px;margin:10px 0}input,select,textarea{width:100%;padding:10px;margin:5px 0;border-radius:8px;border:1px solid #444;background:#111;color:#eee}button{background:#d97706;color:#fff;border:0;border-radius:8px;padding:9px 14px;font-weight:700;cursor:pointer;margin:2px}button.alt{background:#444}button.bad{background:#b91c1c}.row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #2a2a30}.big{position:fixed;bottom:10px;left:10px;right:10px;padding:14px;font-size:16px}.modal{position:fixed;inset:0;background:#000a;overflow:auto;padding:14px}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}.v{background:#16a34a}.n{background:#dc2626}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}small{color:#999}`;document.head.append(st);{const m=document.createElement('meta');m.name='robots';m.content='noindex,nofollow';document.head.append(m);const r=document.createElement('meta');r.name='referrer';r.content='no-referrer';document.head.append(r)}
 const safeCell=v=>{if(typeof v==='number')return Number.isFinite(v)?v:'';const s=String(v??'').replace(/[\r\n]+/g,' ');return/^[\s\u00A0]*[=+\-@\t\r]/.test(s)?"'"+s:s};
@@ -46,7 +47,7 @@ async function csvReport(){
  a.href=url;a.download='orders-report.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 
 /* ===== Excel report for CA (Admin + Owner dashboards) ===== */
-function loadXLSX(){return window.XLSX?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=()=>no(new Error('Excel library load nahi hui, internet check karein'));document.head.append(s)})}
+function loadXLSX(){return window.XLSX?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.integrity='sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw';s.crossOrigin='anonymous';s.onload=ok;s.onerror=()=>no(new Error('Excel library load nahi hui, internet check karein'));document.head.append(s)})}
 async function excelReport(){
  try{
   const m=(prompt('Kaunsa mahina? (jaise 2026-12). Sab orders ke liye khali chhodein','')??null);
@@ -64,7 +65,7 @@ async function excelReport(){
   const rows=[head,...list.map(x=>[x.o.id,x.d.toLocaleDateString('en-GB'),x.d.toLocaleTimeString('en-GB'),x.o.table_number,x.o.customer_name||'',String(x.o.whatsapp??''),x.o.consent?'Haan':'Nahi',x.o.payment_method,x.o.status,x.a,x.g,x.g,x.t])];
   const done=list.filter(x=>x.o.status==='served');
   const sum=(arr,f)=>r2(arr.reduce((s,x)=>s+f(x),0));
-  const S=[['Yo China - Sales Summary (sirf Completed/served orders)'],['Period',mm||'Sab orders'],[],
+  const S=[['YO CHINA - Sales Summary (sirf Completed/served orders)'],['Period',mm||'Sab orders'],[],
    ['Orders',done.length],['Subtotal',sum(done,x=>x.a)],['SGST 2.5%',sum(done,x=>x.g)],['CGST 2.5%',sum(done,x=>x.g)],['Total (with GST)',sum(done,x=>x.t)],[],
    ['Payment Method','Orders','Subtotal','SGST','CGST','Total']];
   const pm={};done.forEach(x=>{const k=x.o.payment_method||'-';(pm[k]=pm[k]||[]).push(x)});

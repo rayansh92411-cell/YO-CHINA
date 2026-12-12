@@ -1,0 +1,8 @@
+# Files that must never be public (Cloudflare Workers assets). Your *.sql setup files show your database design.
+*.sql
+*.md
+*.zip
+*.env
+.env*
+.git
+.DS_Store

@@ -1,5 +1,5 @@
-<!DOCTYPE html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#7f1717"><title>Purchase / Kharcha / Vendor | Yo China</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script><script src="config.js"></script>
+<!DOCTYPE html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#7f1717"><title>Purchase / Kharcha / Vendor | YO CHINA</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script><script src="config.js"></script>
 <style>
 
 :root{--red:#8b1e24;--deep:#641419;--gold:#c6a15b;--ink:#211d1b;--muted:#77716c;--bg:#f7f4ef;--paper:#fff;--line:#e9e2da;--green:#28734e;--shadow:0 12px 34px rgba(40,24,18,.07)}
@@ -36,7 +36,7 @@ body .panel small,body .stat small{color:var(--muted)}
 <div id=login></div>
 <div id=app class="app" hidden>
 <aside class="sidebar" id="sidebar">
-  <div class="logo"><div class="logo-mark">中</div><div><strong>Yo China</strong><small>ADMIN CONSOLE</small></div></div>
+  <div class="logo"><div class="logo-mark">中</div><div><strong>YO CHINA</strong><small>ADMIN CONSOLE</small></div></div>
   <div class="nav-label">WORKSPACE</div>
   <button class="nav-btn" onclick="location.href='admin.html'"><span>▦</span>Overview</button>
   <button class="nav-btn" onclick="location.href='admin.html'"><span>▤</span>Orders</button>
@@ -51,7 +51,7 @@ body .panel small,body .stat small{color:var(--muted)}
   <div class="side-bottom"><div class="nav-label">ACCOUNT</div><button class="nav-btn" onclick="logout()"><span>↪</span>Sign out</button></div>
 </aside>
 <main class="main">
- <div class="topbar"><div style="display:flex;gap:12px;align-items:flex-start"><button class="btn secondary mobile-menu" id="mobileMenu">☰</button><div><h1>Purchase / Kharcha / Vendor</h1><p>Yo China · Vendor hisaab aur kharcha</p></div></div><div class="top-actions"><button class="btn secondary" onclick="location.href='admin.html'">← Admin</button></div></div>
+ <div class="topbar"><div style="display:flex;gap:12px;align-items:flex-start"><button class="btn secondary mobile-menu" id="mobileMenu">☰</button><div><h1>Purchase / Kharcha / Vendor</h1><p>YO CHINA · Vendor hisaab aur kharcha</p></div></div><div class="top-actions"><button class="btn secondary" onclick="location.href='admin.html'">← Admin</button></div></div>
  <div class="toolbar" id="tabs"></div>
  <div class="toolbar"><span class="muted" style="font-size:11px;align-self:center">Mahina chunein (khali = sab). Vendor ka baaki hamesha poore hisaab ka hota hai.</span><input id=fm type=month style="max-width:190px" onchange="render()"></div>
  <div id=view></div>
@@ -183,7 +183,7 @@ function rPurchase(){
  $('#view').innerHTML=`<div class="panel"><div class="panel-head"><h2>Naya purchase</h2></div>${form}</div>
  <div class="panel"><div class="panel-head"><h2>Purchase list</h2><span class="muted" style="font-size:12px">${L.length} purchase · Kul <b>${inr(tot)}</b></span></div>
  <div class="table-wrap"><table><thead><tr><th>DATE</th><th>KIS SE</th><th>INVOICE</th><th>KYA</th><th>HSN</th><th>PACKING</th><th>KITNA</th><th>AMOUNT</th><th>BILL</th><th></th></tr></thead><tbody>
- ${L.map(x=>`<tr><td>${fd(x.purchase_date)}</td><td><b>${esc(x.supplier)}</b></td><td>${esc(x.invoice_no||'—')}</td><td>${esc(x.item)}</td><td>${esc(x.hsn_code||'—')}</td><td>${x.pack_size?esc(x.pack_size)+' × '+esc(x.pack_count):'—'}</td><td>${esc(x.quantity||'—')}</td><td>${inr(x.amount)}</td><td>${x.bill_path?`<button class="btn secondary small" onclick="pcView('${esc(x.id)}')">Bill dekhein</button>`:'—'}</td><td><button class="btn danger small" onclick="pcDel('${esc(x.id)}')">Delete</button></td></tr>`).join('')||'<tr><td colspan="10" class="empty">Koi purchase nahi.</td></tr>'}
+ ${L.map(x=>`<tr><td>${fd(x.purchase_date)}</td><td><b>${esc(x.supplier)}</b></td><td>${esc(x.invoice_no||'—')}</td><td>${esc(x.item)}</td><td>${esc(x.hsn_code||'—')}</td><td>${x.pack_size?esc(x.pack_size)+' × '+esc(x.pack_count):'—'}</td><td>${esc(x.quantity||'—')}</td><td>${inr(x.amount)}</td><td>${x.bill_path?`<button class="btn secondary small" onclick="pcView('${idSafe(x.id)}')">Bill dekhein</button>`:'—'}</td><td><button class="btn danger small" onclick="pcDel('${idSafe(x.id)}')">Delete</button></td></tr>`).join('')||'<tr><td colspan="10" class="empty">Koi purchase nahi.</td></tr>'}
  </tbody></table></div></div>`}
 function packTxt(){const sz=$('#pks').value,u=$('#pku').value,c=$('#pkc').value;if(!(+sz>0)||!(+c>0))return null;return{size:R(sz)+' '+u,count:+c,total:R(sz*c)+' '+u}}
 function showPack(){const p=packTxt();$('#ppack').textContent=p?'Packing: '+p.size+' × '+p.count+' = Total '+p.total:''}

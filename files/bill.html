@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self';"><title>Bill | Yo China</title>
-<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://ljvaokidwqzimwpfzuid.supabase.co; object-src 'none'; base-uri 'self';"><title>Bill | YO CHINA</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js" integrity="sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk" crossorigin="anonymous"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f3f3;font-family:system-ui,Arial,sans-serif;color:#222}
@@ -27,37 +28,37 @@ button{display:block;width:100%;margin-top:14px;padding:14px;border:0;border-rad
 <div class="wrap"><div class="bill" id="bill">Bill load ho raha hai...</div></div>
 <script>
 let D=null;
+const SBURL='https://ljvaokidwqzimwpfzuid.supabase.co',SBKEY='sb_publishable_AAOXo4GDNsSxsFPwAqA7ig_qH6Mye8A';
+/* Bill ka koi bhi amount link mein nahi hota. Link = bill.html#<random-uuid>. Poora bill server (bills table) se aata hai. */
 function sanitize(r){
- if(!r||typeof r!=='object'||!Array.isArray(r.i)||r.i.length>200)return null;
+ if(!r||typeof r!=='object'||!Array.isArray(r.items)||r.items.length>200)return null;
  const S=(v,n)=>String(v==null?'':v).slice(0,n);
  const N=(v,max)=>{v=Number(v);return isFinite(v)&&v>=0?Math.min(v,max):0};
- return{t:S(r.t,10),n:S(r.n,60),d:N(r.d,8.64e15),
-  o:(Array.isArray(r.o)?r.o:[]).slice(0,50).map(x=>S(x,12)),
-  p:S(r.p,40),s:N(r.s,1e7),c:N(r.c,1e7),
-  i:r.i.map(x=>Array.isArray(x)?[S(x[0],80),N(x[1],1e6),Math.min(999,Math.max(1,Math.floor(N(x[2],999))||1)),(x[3]===1||x[3]==='1')?1:0]:null).filter(Boolean)};
+ return{t:S(r.table,10),n:S(r.name,60),d:Date.parse(r.at)||0,
+  o:(Array.isArray(r.orders)?r.orders:[]).slice(0,50).map(x=>S(x,12)),
+  p:S(r.payment,40),s:N(r.subtotal,1e7),c:N(r.discount,1e7),m:N(r.mrp,1e7),g:N(r.gst,1e7),tot:N(r.total,1e7),
+  i:r.items.map(x=>x&&typeof x==='object'?[S(x.name,80),N(x.price,1e6),Math.min(999,Math.max(1,Math.floor(N(x.qty,999))||1)),x.mrp===true?1:0]:null).filter(Boolean)};
 }
-function decode(){
+function billId(){const h=decodeURIComponent(location.hash.slice(1)).trim().toLowerCase();return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(h)?h:null}
+async function load(){
+ const el=document.getElementById('bill'),id=billId();
+ const bad=()=>{el.innerHTML='<b>Bill link sahi nahi hai.</b><br><small>Kripya restaurant se sampark karein.</small>'};
+ if(!id||!window.supabase)return bad();
  try{
-  let h=location.hash.slice(1).replace(/-/g,'+').replace(/_/g,'/');
-  while(h.length%4)h+='=';
-  return sanitize(JSON.parse(decodeURIComponent(escape(atob(h)))));
- }catch(e){return null}
-}
-function calc(d){
- const sub=Number(d.s||0);
- const mrp=d.i.reduce((s,x)=>s+(x[3]===1?x[1]*x[2]:0),0);
- const tx=Math.max(0,sub-mrp);
- const gst=Math.round(tx*2.5)/100;
- return {sub,mrp,gst,tot:sub+gst*2};
+  const SB=window.supabase.createClient(SBURL,SBKEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+  const{data,error}=await SB.rpc('get_bill',{p_id:id});
+  D=error?null:sanitize(data);
+ }catch(e){D=null}
+ if(!D)return bad();
+ render();
+ setTimeout(function(){try{pdf(true)}catch(e){}},500);
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function render(){
- D=decode();
  const el=document.getElementById('bill');
- if(!D||!D.i){el.innerHTML='<b>Bill link sahi nahi hai.</b><br><small>Kripya restaurant se sampark karein.</small>';return;}
- const {sub,mrp,gst,tot}=calc(D);
+ const sub=D.s,mrp=D.m,gst=D.g,tot=D.tot;
  el.innerHTML=`
-  <h1>Yo China</h1>
+  <h1>YO CHINA</h1>
   <div class="sub">Digital Bill</div>
   <div class="meta">
    Table: <b>${esc(D.t)}</b><br>
@@ -78,17 +79,17 @@ function render(){
   <div class="note" style="margin-top:8px">Payment: ${esc(D.p)}</div>
   <div class="note" id="pdfmsg" style="text-align:center;margin-top:12px">📄 Aapka bill PDF download ho raha hai... Na ho to neeche button dabayein.</div>
   <button onclick="pdf()">⬇ PDF Download karein</button>
-  <div class="thanks">Dhanyavaad! Phir aaiyega - Yo China</div>`;
+  <div class="thanks">Dhanyavaad! Phir aaiyega - YO CHINA</div>`;
 }
 function pdf(auto){
  if(!D)return;
  if(!window.jspdf||!window.jspdf.jsPDF){if(auto===true){var m=document.getElementById('pdfmsg');if(m)m.textContent='PDF library load nahi hui. Internet check karke button dabayein.';return;}alert('PDF library load nahi hui, internet check karein.');return;}
  const {jsPDF}=window.jspdf;
  const doc=new jsPDF({unit:'pt',format:'a5'});
- const {sub,mrp,gst,tot}=calc(D);
+ const sub=D.s,mrp=D.m,gst=D.g,tot=D.tot;
  let y=36;
  doc.setFont('helvetica','bold');doc.setFontSize(16);
- doc.text('Yo China',210,y,{align:'center'});y+=18;
+ doc.text('YO CHINA',210,y,{align:'center'});y+=18;
  doc.setFont('helvetica','normal');doc.setFontSize(10);
  doc.text(`Table ${D.t}  |  Orders: ${D.o.map(x=>'#'+x).join(', ')}`,24,y);y+=14;
  if(D.n){doc.text(`Guest: ${D.n}`,24,y);y+=14;}
@@ -117,12 +118,11 @@ function pdf(auto){
  doc.text('TOTAL',24,y);doc.text('Rs.'+tot.toFixed(2),396,y,{align:'right'});y+=18;
  doc.setFont('helvetica','normal');doc.setFontSize(9.5);
  doc.text(`Payment: ${D.p}`,24,y);y+=22;
- doc.text('Dhanyavaad! Phir aaiyega - Yo China',210,y,{align:'center'});
- doc.save(`Yo-China-Bill-Table-${D.t}.pdf`);
+ doc.text('Dhanyavaad! Phir aaiyega - YO CHINA',210,y,{align:'center'});
+ doc.save(`YO-CHINA-Bill-Table-${String(D.t).replace(/[^\w-]/g,'')}.pdf`);
 }
-render();
-// Link khulte hi PDF apne aap download
-window.addEventListener('load',function(){if(D)setTimeout(function(){try{pdf(true)}catch(e){}},500)});
+// Link khulte hi bill server se aata hai aur PDF apne aap download hota hai
+window.addEventListener('load',load);
 </script>
 </body>
 </html>
