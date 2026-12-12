@@ -81,7 +81,7 @@
  <div class="panel"><div class="panel-head"><div><h2>Latest orders</h2><p>Operational visibility for the owner</p></div></div><div class="table-wrap"><table><thead><tr><th>ORDER</th><th>TABLE</th><th>CUSTOMER</th><th>AMOUNT</th><th>STATUS</th><th>CREATED</th></tr></thead><tbody id="latestOrders"></tbody></table></div></div>
  <p class="note">Order status is read-only here. Use the Admin Dashboard to add/edit menu items and update order statuses.</p>
 </section>
-<style>.tb{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.tb input,.tb select{padding:10px;border:1px solid #e9e2da;border-radius:10px;flex:1;min-width:140px}.qrg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}.qrc{border:1px solid #e9e2da;border-radius:12px;padding:10px;text-align:center}.qrc div{display:flex;justify-content:center;margin-top:6px}</style>
+<style>.tb{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.tb input,.tb select{padding:10px;border:1px solid #e9e2da;border-radius:10px;flex:1;min-width:140px}.qrg{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}.qrc canvas,.qrc img{max-width:100%;height:auto}.qrc{border:1px solid #e9e2da;border-radius:12px;padding:10px;text-align:center}.qrc div{display:flex;justify-content:center;margin-top:6px}</style>
 <section class="section" id="customers"><div class="grid">
 <div class="metric"><label>TOTAL CUSTOMERS</label><strong id="cTotal">0</strong><small>WhatsApp number wale</small></div>
 <div class="metric"><label>REPEAT CUSTOMERS</label><strong id="cRepeat">0</strong><small id="cRepeatPct">0%</small></div>
@@ -199,7 +199,7 @@ async function drawQr(){const b=$('qrUrl').value.trim(),n=Math.min(100,+$('qrN')
  const{data,error}=await db.rpc('table_links',{p_n:n});if(error)return toast(error.message);
  const T={};(data||[]).forEach(r=>{T[r.table_number]=r.token});
  $('qrBox').innerHTML='';
- for(let i=1;i<=n;i++){if(!T[i])continue;const d=document.createElement('div');d.className='qrc';d.innerHTML=`<b>Table ${i}</b><div></div>`;$('qrBox').append(d);new QRCode(d.lastChild,{text:b+'?table='+i+'&k='+T[i],width:130,height:130})}}
+ for(let i=1;i<=n;i++){if(!T[i])continue;const u=b+'?table='+i+'&k='+T[i];const d=document.createElement('div');d.className='qrc';d.innerHTML=`<b>Table ${i}</b><div></div>`;$('qrBox').append(d);new QRCode(d.lastChild,{text:u,width:240,height:240,correctLevel:QRCode.CorrectLevel.M});const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';a.textContent='Link kholein (test)';a.style.cssText='display:block;font-size:12px;margin-top:6px';d.append(a)}}
 $('qrGo').onclick=drawQr;
 setInterval(()=>{if(!$('appView').classList.contains('hidden'))load()},30000);
 </script>
