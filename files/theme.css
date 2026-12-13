@@ -1,0 +1,50 @@
+/* YO CHINA theme (index.html jaisa). Sirf screen par; print waisa hi rahega. */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
+@media screen{
+:root{--bg:#FAF3E9;--paper:#FFFCF7;--ink:#3A2418;--muted:#7D6B5D;--line:#EFE2CE;--gold:#C29443;--red:#B52B1E;--deep:#3A2418;--shadow:0 12px 32px rgba(94,64,32,.10)}
+body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif}
+h1,h2,h3,.head h1,.login h1,.login-card h1,.bill h1{font-family:"Playfair Display",Georgia,serif;color:var(--ink)}
+small{color:var(--muted)}
+input,select,textarea{background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:12px}
+input:focus,select:focus,textarea:focus{outline:2px solid #D8AE5E;outline-offset:0}
+button,.btn,.btn:hover,.bill~button,.wrap button{background:linear-gradient(135deg,#D8AE5E,#C29443);color:#2e1c12;border-radius:999px}
+button.alt,.btn.secondary{background:#F1E5D2;color:var(--ink)}
+button.bad,.btn.danger{background:var(--red);color:#fff}
+.btn.dark{background:var(--ink);color:#FDF6EC}
+#app>header{background:rgba(253,246,236,.96);color:var(--ink);border-bottom:1px solid rgba(201,154,69,.25);box-shadow:0 2px 18px rgba(120,84,40,.06);flex-wrap:wrap;gap:8px;z-index:4}
+.card,.bill{background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 24px rgba(94,64,32,.10)}
+.row{border-color:var(--line);flex-wrap:wrap}
+.modal{background:#2e1c12aa}
+.login-wrap,.login{background:radial-gradient(circle at 80% 15%,#EBD9B4,transparent 40%),var(--bg)}
+.login-card,#lf{background:var(--paper);border-radius:24px;box-shadow:0 26px 64px rgba(94,64,32,.20)}
+.logo-mark,.sidebar .logo-mark,.seal,.side .seal{background:linear-gradient(135deg,#CBA050,#B07F32);color:#2e1c12}
+.sidebar,.side{background:#FDF6EC;color:var(--ink);border-right:1px solid var(--line)}
+.logo small,.sidebar .logo small,.brand small,.side .brand small,.nav-label,.eyebrow{color:var(--muted)}
+.nav-btn,.side .nav{background:transparent;color:var(--ink);border-radius:999px}
+.nav-btn.active,.nav-btn:hover,.side .nav.active,.side .nav:hover{background:linear-gradient(135deg,#D8AE5E,#C29443);color:#2e1c12}
+img,canvas{max-width:100%}
+:has(>table):not(body){overflow-x:auto}
+}
+@media screen and (max-width:650px){
+input,select,textarea{font-size:16px!important}
+button{min-height:40px}
+}
+
+@media screen{
+.logo-mark,.seal,.sidebar .logo-mark,.side .seal{border-radius:50%;font-size:0;background:radial-gradient(circle at 32% 28%,#F1D9A2,#C29443 55%,#9C6F28);flex:none}
+.logo-mark::before,.seal::before,#app>header>b::before{content:"食";font:700 22px "Playfair Display",serif;color:#2e1c12}
+#app>header>b{display:flex;align-items:center;gap:10px;font:600 20px "Playfair Display",Georgia,serif}
+#app>header>b::before{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 32% 28%,#F1D9A2,#C29443 55%,#9C6F28)}
+.logo strong,.brand b{font-family:"Playfair Display",Georgia,serif;font-size:19px;letter-spacing:.04em}
+.topbar h1::after,.head h1::after,.login-card h1::after,.bill h1::after{content:"";display:block;width:64px;height:2px;margin-top:8px;background:linear-gradient(90deg,#C29443,transparent)}
+.bill h1::after,.bill h1{text-align:center}.bill h1::after{margin-inline:auto;background:linear-gradient(90deg,transparent,#C29443,transparent)}
+}
+/* index jaisa top navbar (tablet + PC); mobile par drawer waisa hi */
+@media screen and (min-width:651px){
+.sidebar,.side{position:sticky;inset:auto;top:0;width:auto;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px;padding:10px 18px;border:0;border-bottom:1px solid rgba(201,154,69,.25);background:rgba(253,246,236,.97);box-shadow:0 2px 18px rgba(120,84,40,.06)}
+.sidebar .logo,.side .brand{margin:0 16px 0 0;padding:0}
+.sidebar .nav-label,.side .eyebrow{display:none}
+.sidebar .nav-btn,.side .nav{width:auto;margin:0;padding:8px 12px}
+.side-bottom,.side-foot{margin:0 0 0 auto;display:flex;align-items:center;gap:8px}
+.main{margin:0 auto}
+}
