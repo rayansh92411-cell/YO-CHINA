@@ -383,7 +383,7 @@ select.filter-btn{padding-right:14px}
 /* ---------- Mobile cart bar ---------- */
 .mobile-cart-bar{
   position:fixed;left:16px;right:16px;bottom:16px;z-index:28;max-width:520px;margin:auto;
-  background:linear-gradient(135deg,var(--bg-2),var(--card));color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:11px 12px 11px 18px;
+  background:var(--white);color:var(--ink);border:1px solid var(--gold-light);border-radius:20px;padding:11px 12px 11px 18px;
   display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:var(--shadow-lg);
   transform:translateY(130%);opacity:0;pointer-events:none;transition:transform .3s ease,opacity .3s ease;
 }
@@ -393,34 +393,6 @@ select.filter-btn{padding-right:14px}
 .mcb-meta small{font-size:12px;color:var(--muted)}
 .mcb-btn{border:0;border-radius:999px;padding:12px 22px;background:linear-gradient(135deg,#D8AE5E,var(--gold));color:#2e1c12;font-size:13px;font-weight:600;white-space:nowrap}
 .mcb-btn:hover{background:var(--gold-hover);color:#fff}
-
-/* Promotional Card */
-.drawer-promo-card{
-  background:linear-gradient(135deg,var(--bg-2) 0%,var(--card) 100%);
-  border:1px solid var(--gold);
-  border-radius:var(--r-lg);
-  padding:16px;
-  margin-bottom:16px;
-  box-shadow:0 4px 12px rgba(183,131,50,.15);
-}
-.drawer-promo-icon{
-  width:32px;height:32px;margin-bottom:8px;
-}
-.drawer-promo-title{
-  font-size:18px;font-weight:700;color:var(--ink);
-  font-family:var(--serif);margin-bottom:8px;line-height:1.2;
-}
-.drawer-promo-text{
-  font-size:14px;color:var(--muted);line-height:1.4;
-  margin-bottom:12px;
-}
-.drawer-promo-code{
-  background:var(--gold);color:var(--ink);padding:8px 12px;border-radius:var(--r-sm);
-  font-size:16px;font-weight:700;display:inline-block;letter-spacing:1px;
-}
-.drawer-promo-note{
-  font-size:11px;color:var(--muted);margin-top:8px;text-align:center;
-}
 
 /* ---------- Cart drawer ---------- */
 .drawer-backdrop{position:fixed;inset:0;background:rgba(56,37,28,.38);backdrop-filter:blur(3px);z-index:40;opacity:0;pointer-events:none;transition:opacity .28s}
@@ -1114,17 +1086,10 @@ body{background:var(--bg)}
     </div>
   </div>
   <div class="drawer-body" id="cartBody">
-    <!-- Welcome Promotional Card -->
-<div class="drawer-promo-card" id="promoCard">
-  <div class="promo-icon drawer-promo-icon">🎉</div>
-  <h4 class="drawer-promo-title">Special Welcome!</h4>
-  <p class="drawer-promo-text">Get <strong>10% off</strong> on your first order. Use code:</p>
-  <div class="drawer-promo-code">WELCOME10</div>
-  <p class="drawer-promo-note">Valid till end of this month</p>
-</div>
     <div class="cart-empty">Your cart is empty.<br>Explore the menu to add dishes.</div>
   </div>
   <div class="drawer-foot">
+    <div class="promo-card" id="promoCard" hidden><span id="promoText"></span></div>
     <div class="total-line">
       <span>Subtotal</span>
       <strong id="cartSubtotal">₹0.00</strong>
@@ -1547,13 +1512,10 @@ function renderCart() {
   document.getElementById('cartSubtotal').textContent=money(subtotal);
   document.getElementById('clearCartBtn').hidden=cart.length===0;
 
-  const promoCard=document.getElementById('promoCard');
   const body=document.getElementById('cartBody');
   if(!cart.length){
-    body.innerHTML='<div class="cart-empty" style="padding-top:40px">Your cart is empty.<br>Explore the menu to add dishes.</div>';
-    promoCard.style.display='block';
+    body.innerHTML='<div class="cart-empty">Your cart is empty.<br>Explore the menu to add dishes.</div>';
   }else{
-    promoCard.style.display='block';
     const cards=cart.map(x=>{
       const m=menuItems.find(i=>i.id===x.id)||{};
       const thumbSrc=safeUrl(m.image);
@@ -1606,7 +1568,6 @@ function renderCart() {
     if(item){item.note=e.target.value;localStorage.cart=JSON.stringify(cart);}
   }));
 
-  const promoCard=document.getElementById('promoCard');
   const bar=document.getElementById('mobileCartBar');
   if(totalCount>0){
     document.getElementById('mcbItems').textContent=totalCount+(totalCount===1?' item':' items')+' in cart';
@@ -1615,7 +1576,6 @@ function renderCart() {
   }else{
     bar.classList.remove('show');
   }
-  promoCard.style.display=totalCount?'block':'none';
   renderSpecials();
   renderMenu();
 }
@@ -2155,28 +2115,5 @@ window.ycHero=function(items){
   }
 })();
 </script>
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-  const searchInput = document.querySelector('.search input');
-  const cartBar = document.querySelector('.mobile-cart-bar');
-
-  if (!searchInput || !cartBar) return;
-
-  // Hide cart bar when searching
-  searchInput.addEventListener('focus', function() {
-    cartBar.classList.remove('show');
-  });
-
-  // Show cart bar when typing stops (after 300ms blur delay)
-  let blurTimeout;
-  searchInput.addEventListener('blur', function() {
-    clearTimeout(blurTimeout);
-    blurTimeout = setTimeout(function() {
-      cartBar.classList.add('show');
-    }, 300);
-  });
-});
-</script>
-
 </body>
 </html>
