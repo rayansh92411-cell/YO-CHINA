@@ -950,6 +950,29 @@ button{cursor:pointer}
 }
 .fbtn:hover{background:rgba(255,255,255,.16)}
 
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const searchInput = document.querySelector('.search input');
+  const cartBar = document.querySelector('.mobile-cart-bar');
+
+  if (!searchInput || !cartBar) return;
+
+  // Hide cart bar when searching
+  searchInput.addEventListener('focus', function() {
+    cartBar.classList.remove('show');
+  });
+
+  // Show cart bar when typing stops (after 300ms blur delay)
+  let blurTimeout;
+  searchInput.addEventListener('blur', function() {
+    clearTimeout(blurTimeout);
+    blurTimeout = setTimeout(function() {
+      cartBar.classList.add('show');
+    }, 300);
+  });
+});
+</script>
+
 /* Floating Mobile Cart Bar */
 .mobile-cart-bar{
   position:fixed;
