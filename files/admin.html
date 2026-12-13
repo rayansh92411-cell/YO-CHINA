@@ -389,5 +389,5 @@ function startRealtime(){
  if(window._rt||!db)return;window._rt=1;
  db.channel('admin-orders').on('postgres_changes',{event:'*',schema:'public',table:'orders'},()=>{clearTimeout(window._rtT);window._rtT=setTimeout(()=>loadOrders().catch(()=>{}),400)}).subscribe()}
 </script>
-</body>
+<script src="bulk.js"></script></body>
 </html>
