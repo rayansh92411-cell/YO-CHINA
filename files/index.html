@@ -1354,12 +1354,26 @@ function renderMenu() {
   grid.querySelectorAll('[data-qty2]').forEach(btn=>btn.addEventListener('click',()=>changeQty(btn.dataset.qty2,Number(btn.dataset.delta))));
 }
 
+let bestKeys = [];
+async function loadBestsellers() {
+  try {
+    const { data, error } = await supabaseClient.rpc('top_sellers', { p_limit: 12 });
+    if (!error && Array.isArray(data)) bestKeys = data.map(r => String(r.item_key).toLowerCase());
+  } catch (e) {}
+  renderSpecials();
+}
+
 function renderSpecials() {
   const sec = document.getElementById('specialsSec');
   const row = document.getElementById('specialsRow');
   if (!sec || !row) return;
-  const picks = menuItems.filter(x => x.available !== false && x.image).slice(0, 8);
-  const list = picks.length >= 3 ? picks : menuItems.filter(x => x.available !== false).slice(0, 8);
+  /* Chef's Specials = 6 dishes: pinned dishes first, rest filled by best sellers */
+  const avail = menuItems.filter(x => x.available !== false);
+  const pinned = avail.filter(x => x.pinned);
+  const auto = bestKeys
+    .map(k => avail.find(x => String(x.id).toLowerCase() === k || String(x.name).toLowerCase() === k))
+    .filter((x, i, a) => x && !x.pinned && a.indexOf(x) === i);
+  const list = [...pinned, ...auto].slice(0, 6);
   if (!list.length) { sec.hidden = true; return; }
   sec.hidden = false;
   const keepLeft = row.scrollLeft;
@@ -1410,18 +1424,24 @@ async function loadMenu() {
   if(!supabaseClient){setDbStatus('Supabase library unavailable');return}
   setDbStatus('Connecting…');
   try {
-    const {data,error}=await supabaseClient.from('menu')
-      .select('id,name,category,price,veg,available,image,description')
+    let {data,error}=await supabaseClient.from('menu')
+      .select('id,name,category,price,veg,available,image,description,pinned')
       .eq('available',true).order('name');
+    if(error){ /* pinned column not created yet: load menu without it */
+      ({data,error}=await supabaseClient.from('menu')
+        .select('id,name,category,price,veg,available,image,description')
+        .eq('available',true).order('name'));
+    }
     if(error) throw error;
     menuItems=(data||[]).map(row=>({
       id:String(row.id),name:row.name,category:row.category||'Other',
       price:Number(row.price),veg:row.veg!==false,available:row.available!==false,
-      image:row.image||'',description:row.description||''
+      image:row.image||'',description:row.description||'',pinned:row.pinned===true
     }));
     setDbStatus('Supabase Connected',true);
     cart=cart.filter(c=>menuItems.some(m=>m.id===c.id)).map(c=>({...c,price:menuItems.find(m=>m.id===c.id).price}));
     renderCart();renderCategories();renderMenu();
+    loadBestsellers();
     if(window.ycHero)ycHero(menuItems);
     if(!menuItems.length) {
       document.getElementById('menuEmpty').innerHTML='<div class="empty-icon">🥢</div><h3>Your menu is currently empty</h3><p>Add dishes from the Admin Menu Management panel. Available dishes will appear here automatically.</p>';
