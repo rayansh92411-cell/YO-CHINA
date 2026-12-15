@@ -8,12 +8,12 @@ const safeAoa=aoa=>aoa.map(row=>row.map(safeCell));
 const logout=async()=>{await SB.auth.signOut();location.reload()};
 async function staffPage(roles,start){
  const L=$('#login'),A=$('#app');
- L.innerHTML=`<form id=lf class=card><h2>Staff Login</h2><input id=le type=email placeholder=Email required autocomplete=username><input id=lp type=password placeholder=Password required minlength=6 autocomplete=current-password><button>Login</button><button type=button id=ls class=alt>Sign up</button><p id=lm></p></form>`;
- let started=false,fails=0,lockUntil=0,lastSignup=0;
+ L.innerHTML=`<form id=lf class=card><h2>Staff Login</h2><input id=le type=email placeholder=Email required autocomplete=username><input id=lp type=password placeholder=Password required minlength=6 autocomplete=current-password><button>Login</button><p id=lm></p></form>`;
+ let started=false,fails=0,lockUntil=0;
  async function check(){
-  const{data:{session}}=await SB.auth.getSession();
-  if(!session){L.hidden=false;A.hidden=true;return}
-  const email=String(session.user.email||'').trim().toLowerCase();
+  const{data:{user},error:ue}=await SB.auth.getUser();
+  if(ue||!user){L.hidden=false;A.hidden=true;return}
+  const email=String(user.email||'').trim().toLowerCase();
   const{data}=await SB.from('staff').select('*').eq('email',email).eq('active',true).maybeSingle();
   if(!data||!roles.includes(data.role)){$('#lm').textContent='Is page ka access aapke paas nahi hai.';await SB.auth.signOut();L.hidden=false;A.hidden=true;return}
   L.hidden=true;A.hidden=false;if(!started){started=true;start(data)}}
@@ -26,14 +26,6 @@ async function staffPage(roles,start){
   const{error}=await SB.auth.signInWithPassword({email,password:pw});
   if(error){fails++;if(fails>=5){lockUntil=Date.now()+30000;fails=0}$('#lm').textContent=error.message}
   else{fails=0;check()}};
- $('#ls').onclick=async()=>{
-  if(Date.now()-lastSignup<15000){$('#lm').textContent='Thodi der baad dubara try karein.';return}
-  const email=$('#le').value.trim().toLowerCase(),pw=$('#lp').value;
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){$('#lm').textContent='Sahi email dalein.';return}
-  if(pw.length<10||!/[A-Za-z]/.test(pw)||!/[\d\W]/.test(pw)){$('#lm').textContent='Sign up ke liye kam se kam 10 akshar, letter aur number/symbol rakhein.';return}
-  lastSignup=Date.now();
-  const{error}=await SB.auth.signUp({email,password:pw});
-  $('#lm').textContent=error?error.message:'Account ban gaya. Mail confirm karna ho to karke Login karein.'};
  check()}
 
 async function csvReport(){
